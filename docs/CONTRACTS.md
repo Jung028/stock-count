@@ -1,0 +1,55 @@
+# Contracts
+
+Every interface that two parts of the system share is written here: ports, use cases, server functions, database objects and events. Agents read this before coding and update it **first** when adding or changing one.
+
+Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `deprecated`.
+
+## How to change a contract
+1. Edit the entry below, or add one, with status `proposed`.
+2. Add a row to the change log.
+3. Write the failing test, then the code. Set status `implemented`.
+4. Mention the change in the PR.
+
+## Ports (application -> infrastructure)
+| ID | Name | Signature | Owner feature | Status |
+|---|---|---|---|---|
+| C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | proposed |
+| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<void>`; `onHand() => Promise<OnHand[]>` | stock | proposed |
+| C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | proposed |
+| C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | proposed |
+| C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | proposed |
+| C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
+
+## Use cases (ui -> application)
+| ID | Name | Input -> Output | Status |
+|---|---|---|---|
+| U-001 | `recordCount` | spoken text -> `Draft` | proposed |
+| U-002 | `confirmDraft` | draft id -> `Movement[]` or `LineProblem[]` | proposed |
+| U-003 | `logSale` | product, size, quantity -> usage `Movement[]` | proposed |
+| U-004 | `buildOrders` | none -> one `OrderMessage` per supplier | proposed |
+
+## Domain types
+| Type | Fields | Rule |
+|---|---|---|
+| `StockItem` | id, name, unit, contentsMeasure, contentsSize, packSize, thresholdQty, targetQty, supplierId | |
+| `Movement` | id (bigint), itemId, change, kind, createdAt | add-only |
+| `Draft` / `DraftLine` | lines with resolution `pending`, `temporary` or `confirmed` | confirm only if `lineProblems()` is empty |
+| `OnHand` | itemId, qty, daysLeft | derived, never stored |
+
+## Server functions
+| ID | Name | Input -> Output | Notes | Status |
+|---|---|---|---|---|
+| S-001 | `parseText` | text -> `ParsedLine[]` | Anthropic claude-haiku-4-5, regex fallback on error | proposed |
+
+## Database objects
+| Object | Kind | Rule |
+|---|---|---|
+| `movements` | table | add-only, bigint id |
+| `stock_on_hand` | view | sum of `movements.change` per item |
+| `drafts`, `draft_lines` | tables | resolution pending, temporary, confirmed |
+| `stock_items`, `stock_item_aliases`, `suppliers` | tables | see System Analysis, section 10 |
+
+## Change log (append only)
+| Date | Contract | Change | Agent | Branch |
+|---|---|---|---|---|
+| 2026-11-29 | all | First draft from the System Analysis | Claude | chore/project-setup |
