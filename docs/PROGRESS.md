@@ -5,6 +5,7 @@ One line per finished step, newest first, under its phase. Format: `date: what c
 ## Phase 0: Setup
 - 2026-11-29: Added AGENTS.md, contracts, requirements, architecture, coding rules, tasks, logs and CI (T-000, chore/project-setup)
 - 2026-12-01: T-001 started on chore/app-scaffold. Spec and plan written; dependencies, tsconfig, empty feature folders and two tests added. Unfinished: eslint layer rule, home route, Vite/Tailwind config, lint/typecheck/build run.
+- 2026-12-01: Added the version 1 reference to this repo: prototype (prototype/), design canvas (design/canvas/) and the Rules, Decisions and PRD document (docs/product/).
 - 2026-12-01: Rewrote REQUIREMENTS.md (priorities, acceptance criteria, NFR-07..15, architectural decisions AD-01..17, open questions) and TASKS.md (task details, dependencies).
 
 ## Phase 1: Stock
