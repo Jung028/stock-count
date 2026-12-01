@@ -3,6 +3,7 @@
 One line per finished step, newest first, under its phase. Format: `date: what changed (task, branch)`.
 
 ## Phase 0: Setup
+- 2026-12-01: Added docs/DATA-RULES.md (DR-01..41: names, matching, units, recipes single or batch, stock, orders) (chore/app-scaffold)
 - 2026-12-01: Input pattern picks recorded in docs/UI-DECISIONS.md (button A, colour Current, size Standard, seven field picks). Prototype v72 updated for Review count and Log a sale; canvas not yet updated (chore/app-scaffold)
 - 2026-11-29: Added AGENTS.md, contracts, requirements, architecture, coding rules, tasks, logs and CI (T-000, chore/project-setup)
 - 2026-12-01: T-001 started on chore/app-scaffold. Spec and plan written; dependencies, tsconfig, empty feature folders and two tests added. Unfinished: eslint layer rule, home route, Vite/Tailwind config, lint/typecheck/build run.
