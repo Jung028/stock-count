@@ -2,7 +2,7 @@
 
 Nov 29, 2026 · @adam
 
-This document records every rule and decision made so far while building the Voice Stock Count prototype for Kopi & Co, then turns them into a PRD. The prototype (v58) is the source of truth for behaviour.
+This document records every rule and decision made so far while building the Voice Stock Count prototype for Kopi & Co, then turns them into a PRD. The prototype (`prototype/index.html`, v71 when this was copied into the repo) is the source of truth for behaviour.
 
 # Part 1: Rules and decisions
 
@@ -103,7 +103,7 @@ This document records every rule and decision made so far while building the Voi
 - Only items whose units can be converted are deducted on a sale. Others are skipped with a reason.
 - An item has one pack size, so recipes in both g and ml for the same item cannot both convert.
 - Voice counting, video recording and the ML model are described in the project's research and architecture docs and are not in this prototype's rules.
-- The project docs UI-DESIGN-RULES.md and ITEM-ALIASES.md do not yet contain the rules above.
+- UI rules and the alias spec now live in `docs/UI-RULES.md` and `docs/ITEM-ALIASES.md`. The rules above are not all copied into them yet.
 
 # Part 2: PRD
 

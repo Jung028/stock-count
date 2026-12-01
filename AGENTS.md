@@ -7,7 +7,8 @@ All agents (Claude Code, Codex, any other) work from this file. If you change ho
 2. `docs/REQUIREMENTS.md`: the task's requirement IDs.
 3. `docs/CONTRACTS.md`: every shared interface. Use it, do not guess.
 4. `docs/ARCHITECTURE.md` and `docs/CODING-RULES.md`: where code goes and how it looks.
-5. `docs/PROGRESS.md` and `docs/AGENT-ACTIONS-LOG.md`: what is done and what others just did.
+5. `docs/UI-RULES.md` and `docs/ITEM-ALIASES.md`: how screens behave and how item names link. Reference screens: `prototype/` and `design/canvas/`.
+6. `docs/PROGRESS.md` and `docs/AGENT-ACTIONS-LOG.md`: what is done and what others just did.
 
 ## The loop (Superpowers method)
 Every feature follows these steps. No skipping.
