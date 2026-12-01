@@ -23,4 +23,5 @@ Chosen by Adam on 2026-12-01 from `design/options/input-options.html`, using the
 ## Still open
 - UI rule 19 ("connected fields use a drop-down") conflicts with these picks. Not yet reworded; needs Adam's approval.
 - Prototype v72 applies: stepper, unit label with Change, swipe plus ✕ with Undo (Review count), segmented cup size (Log a sale). Delivery chips already existed. Not yet applied: button style and colour changes, item auto-match row, grouped lines.
+- v73 adds: item auto-match row (matched name + Change; doubtful lines keep the field), control outlines 3:1, faint text 4.5:1, 44 px tap areas on small controls.
 - Design canvas (`vsc.css`), UI rules 19 and 40, NFR-01 not yet updated.
