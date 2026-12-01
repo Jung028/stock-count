@@ -1,6 +1,6 @@
 <title>Voice Stock Count Prototype</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
 <style>
 /*MASTER-START*/
 
@@ -8,7 +8,7 @@
 :root{--bg:#FFFFFF;--surface:#FFFFFF;--line:#E3EBF1;--line2:#E3EBF1;--line3:#C8D6E1;--fg:#0A0A0A;--fg2:#0A0A0A;--muted:#55626D;--faint:#8795A1;
 --acc:#0A0A0A;--acc-d:#2B2B2B;--acc-s:#DDF0FC;--acc-t:#0A0A0A;--ember:#0B6FA8;--ring:#8CCBF2;--sky:#8FD0F5;
 --ok-bg:#DDF3E4;--ok:#14532D;--warn-bg:#FFF1C2;--warn:#6F4100;--bad-bg:#FDE0DD;--bad:#8E1C1B;--hover:#EEF7FD;--prog:#1E6B3A;
---font:'Figtree',system-ui,sans-serif;--head:'Bricolage Grotesque',sans-serif}
+--font:'Inter',system-ui,sans-serif;--head:'Inter',system-ui,sans-serif}
 :root{--fs-micro:11px;--fs-cap:12px;--fs-sm:13px;--fs-md:14px;--fs-base:15px;--fs-lg:16px;--fs-xl:18px;--fs-brand:22px;--fs-h2:26px;--fs-stat:32px;--fs-h1:36px;--fw-body:500;--fw-medium:600;--fw-bold:700;--fw-display:800;--btn-sm:36px;--btn-md:44px;--btn-lg:56px;--field-h:44px}
 *{box-sizing:border-box}
 :root{color-scheme:light}
@@ -246,6 +246,44 @@ input[type=date].inp{-webkit-appearance:none;appearance:none;min-width:0;max-wid
 .btn.sm,.chip,.seg button,.lnk{position:relative}
 .btn.sm::after,.chip::after,.seg button::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(44px,100%);transform:translateY(-50%)}
 .lnk{min-height:44px;padding:0 4px}
+
+/* v74: follows docs/UI-STRUCTURE.md (US-01..30) and the UI v2 canvas. Same layout and behaviour; new tokens, type, sizes and focus. */
+:root{--font:'Inter',system-ui,sans-serif;--head:'Inter',system-ui,sans-serif;
+--fg:#0A0A0A;--fg2:#0A0A0A;--muted:#5B6470;--faint:#5B6470;--line:#E2E6EA;--line2:#E2E6EA;--line3:#6B7B88;--edge:#6B7B88;
+--ember:#2150B8;--ring:#2150B8;--sky:#0A0A0A;--acc-s:#F4F6F8;--hover:#F4F6F8;--acc-d:#2B2B2B;
+--ok-bg:#E6F4EC;--ok:#067647;--warn-bg:#FEF0C7;--warn:#B54708;--bad-bg:#FDE8E6;--bad:#B42318;
+--fs-micro:12px;--fs-cap:12px;--fs-sm:14px;--fs-md:15px;--fs-base:17px;--fs-lg:17px;--fs-xl:18px;--fs-h2:24px;--fs-h1:32px;
+--btn-sm:44px;--btn-md:44px;--btn-lg:56px;--field-h:48px}
+body{line-height:1.35}
+h1,.mh h2,.big,.stat .v{letter-spacing:0}
+.eye,.brand span{letter-spacing:.12em}
+.cap{font-family:var(--font);letter-spacing:.12em}
+/* US-09, focus: one visible 3px ring, 7.2:1 */
+.btn:focus-visible,.nav:focus-visible,.row:focus-visible,.x:focus-visible,.chip:focus-visible,.lnk:focus-visible,.seg button:focus-visible,.tabs button:focus-visible{box-shadow:none;outline:3px solid #2150B8;outline-offset:2px}
+.sel:focus,.inp:focus,.search:focus-within{border-color:var(--acc);box-shadow:none;outline:3px solid #2150B8;outline-offset:2px}
+/* parts */
+.card{border-color:var(--edge)}
+.msg,.sz{background:#F4F6F8;border-color:#E2E6EA}
+.x{width:44px;height:44px}
+.search{height:48px}
+.inp.mini,.sel.mini{height:44px;border-radius:12px}
+.list .t .invq .inp,.list .t .invq .sel,.invcr .sel,.invcr .inp{height:44px}
+.step .inp{height:44px}
+.nav.on{background:#F4F6F8;color:#0A0A0A}
+.nav .bd{background:#0A0A0A;color:#fff}
+.mic{background:#0A0A0A;color:#fff;box-shadow:0 0 0 10px #E2E6EA}
+.mic.rec{background:#B42318;animation:pulse2 1.4s infinite}@keyframes pulse2{50%{box-shadow:0 0 0 20px #E2E6EA}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.bar{background:#E2E6EA}
+.ov{background:rgba(10,10,10,.5)}
+.modal{border-radius:20px}
+.cbl button:hover,.cbkl button:hover{background:#F4F6F8}
+/* US-07, US-30: tab bar 52 px, 12 px words, toast clears it */
+@media (max-width:860px){
+ .tabs button{min-height:52px;justify-content:center;font-size:12px}
+ .tabs{padding-top:6px}
+ .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));border-radius:14px}
+}
 /*MASTER-END*/
 </style>
 <div class="app" id="app"></div>
