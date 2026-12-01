@@ -3,6 +3,7 @@
 One line per finished step, newest first, under its phase. Format: `date: what changed (task, branch)`.
 
 ## Phase 0: Setup
+- 2026-12-01: Prototype v76: Review count rows rebuilt as the standard line (name, status, ✕; stepper; links; Add as new item / Skip chips; progress bar) (chore/app-scaffold)
 - 2026-12-01: Prototype v75: Home rebuilt as Today (running low, next delivery, quick actions); New order lines use one row pattern with Add/Picked chip and stepper (chore/app-scaffold)
 - 2026-12-01: Prototype v74 restyled to the UI v2 standard (Inter, tokens, 44 px targets, focus ring); layout and behaviour unchanged (chore/app-scaffold)
 - 2026-12-01: Added docs/UI-STRUCTURE.md (US-01..30: page anatomy, tokens, parts, patterns) and canvas board 9; copied the v2 canvas to design/ui-v2/; focus ring changed to #2150B8 (7.2:1, old one was 2.1:1) (chore/app-scaffold)

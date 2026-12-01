@@ -2,7 +2,7 @@
 
 Single-file clickable prototype of Voice Stock Count. It is the reference for how screens behave. Rebuild it in the real app; do not copy its code.
 
-- `index.html`: the prototype (v75: Home is now the "Today" screen and New order uses the standard line rows; v74: restyled to the UI v2 standard in docs/UI-STRUCTURE.md, with Inter, new tokens, 44 px targets and the blue focus ring; v73 input patterns and auto-match row kept). Open it in a browser. Voice, invoice reading and AI lookup are simulated.
+- `index.html`: the prototype (v76: Review count rows use the standard line; v75: Home is now the "Today" screen and New order uses the standard line rows; v74: restyled to the UI v2 standard in docs/UI-STRUCTURE.md, with Inter, new tokens, 44 px targets and the blue focus ring; v73 input patterns and auto-match row kept). Open it in a browser. Voice, invoice reading and AI lookup are simulated.
 - `design-source/master.css`: the one master style file. `build.py` injects it into `index.html` between `/*MASTER-START*/` and `/*MASTER-END*/`. `utilities.css` holds the shared utility classes. `ui-v2.css` is the v74 override layer (already injected at the end of the master block in `index.html`; add it to `master.css` when rebuilding).
 - Published copy: https://claude.ai/artifact/CCT9HaRrrnroMRE4sh2sFH (private to the owner).
 
