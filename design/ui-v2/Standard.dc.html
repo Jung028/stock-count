@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Standard structure</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+.eye{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2150B8}
+.h2{margin:0;font-size:20px;font-weight:800}
+.mut{color:#5B6470;font-size:14px}
+.lbl{font-size:14px;font-weight:700;color:#5B6470}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.ok{background:#E6F4EC;color:#067647}.warn{background:#FEF0C7;color:#B54708}.bad{background:#FDE8E6;color:#B42318}
+.btn{height:56px;border-radius:999px;border:0;background:#0A0A0A;color:#fff;font-size:17px;font-weight:700;width:100%}
+.b2{height:44px;border-radius:999px;border:1px solid #6B7B88;background:#fff;color:#0A0A0A;font-weight:700;padding:0 18px;font-size:15px}
+.chip{height:44px;padding:0 16px;border-radius:999px;border:1px solid #6B7B88;background:#fff;font-weight:700;font-size:15px;color:#0A0A0A}
+.chip.on{background:#0A0A0A;border-color:#0A0A0A;color:#fff}
+.rb{width:44px;height:44px;border-radius:999px;border:1px solid #6B7B88;background:#fff;color:#0A0A0A;font-size:22px;padding:0;display:grid;place-items:center}
+.num{width:64px;height:44px;border:1px solid #6B7B88;border-radius:12px;text-align:center;font:inherit;font-weight:700;font-size:18px;box-sizing:border-box}
+.seg{display:flex;border:1px solid #6B7B88;border-radius:999px;padding:4px;gap:4px}
+.seg span{flex:1;min-height:44px;display:grid;place-items:center;border-radius:999px;font-weight:700;font-size:15px}
+.card{border:1px solid #6B7B88;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.soft{background:#F4F6F8;border-radius:16px;padding:14px 16px}
+.warnbox{border:2px solid #B54708;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sw{display:flex;gap:10px;align-items:center;font-size:14px}
+.sw i{width:56px;height:36px;border-radius:8px;border:1px solid #E2E6EA;display:block;flex-shrink:0}
+.tag{background:#0A0A0A;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px}
+.an{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+</style>
+</helmet>
+<div style="width:1180px;box-sizing:border-box;background:#fff;color:#0A0A0A;font-size:17px;line-height:1.35;padding:32px;display:grid;grid-template-columns:420px 1fr;gap:40px">
+
+<div class="sec" style="gap:16px">
+<div><div class="eye">Page anatomy</div><h1 style="margin:6px 0 0;font-size:30px;font-weight:800;line-height:1.1">Every screen, same order</h1></div>
+<div style="width:390px;border:1px solid #6B7B88;border-radius:20px;overflow:hidden;background:#fff">
+<div style="padding:24px 20px 16px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="eye">Fridge · 7:42am</div><div style="margin-top:6px;font-size:30px;line-height:1.1;font-weight:800">Check your count</div><div style="margin-top:6px;color:#5B6470;font-size:15px">Nothing changes until you confirm.</div></div><button class="rb" aria-label="Back" style="font-size:18px;flex-shrink:0">←</button></div>
+<div style="display:flex;align-items:center;gap:10px"><div style="flex-grow:1;height:8px;border-radius:99px;background:#E2E6EA;overflow:hidden"><div style="width:60%;height:100%;background:#0A0A0A"></div></div><span class="mut" style="font-weight:700">3 of 5 ready</span></div>
+<div style="padding:14px 0;border-top:1px solid #E2E6EA;border-bottom:1px solid #E2E6EA;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px"><div style="flex-grow:1"><b>Oat milk</b><div class="mut">Heard “two cartons of oat milk”</div></div><span class="pill ok">Sure</span><button class="rb" style="font-size:18px">✕</button></div>
+<div style="display:flex;align-items:center;gap:8px"><button class="rb">−</button><input class="num" value="2" aria-label="Quantity"><button class="rb">+</button><b style="margin-left:6px">cartons</b><span style="color:#2150B8;font-weight:700;font-size:14px;padding:0 4px">Change</span></div>
+</div>
+<button class="btn">Confirm 3 lines</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #E2E6EA;padding:6px 4px 14px;font-size:12px;font-weight:600;color:#5B6470;text-align:center"><span>⌂<br>Home</span><span>▦<br>Stock</span><span>◐<br>Menu</span><span>≡<br>Orders</span><span>⋯<br>More</span></div>
+</div>
+<div class="sec" style="gap:8px">
+<div class="an"><span class="tag">US-01..03</span>Eyebrow, title and subtitle say where you are and what happens next.</div>
+<div class="an"><span class="tag">US-04</span>✕ leaves and drops changes. ← goes up one level. 44 px, top right.</div>
+<div class="an"><span class="tag">US-15..17</span>The line: name and status on top, then amount, unit and Change.</div>
+<div class="an"><span class="tag">US-06</span>One black main action, 56 px. Everything else is outlined or a link.</div>
+<div class="an"><span class="tag">US-07</span>Tab bar shows on main screens and is hidden inside a flow.</div>
+</div>
+</div>
+
+<div class="sec" style="gap:24px">
+<div><div class="eye">Tokens and parts</div><h1 style="margin:6px 0 0;font-size:30px;font-weight:800;line-height:1.1">Only these</h1></div>
+
+<div class="sec"><div class="h2">Colour (contrast on white)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px">
+<div class="sw"><i style="background:#0A0A0A"></i><span><b>Ink #0A0A0A</b><br><span class="mut">Text, main action · 19.8:1</span></span></div>
+<div class="sw"><i style="background:#5B6470"></i><span><b>Muted #5B6470</b><br><span class="mut">Hints, labels · 6.0:1</span></span></div>
+<div class="sw"><i style="background:#2150B8"></i><span><b>Link #2150B8</b><br><span class="mut">Links, eyebrow, focus · 7.2:1</span></span></div>
+<div class="sw"><i style="background:#6B7B88"></i><span><b>Edge #6B7B88</b><br><span class="mut">Control outlines · 4.4:1</span></span></div>
+<div class="sw"><i style="background:#E6F4EC;border-color:#067647"></i><span><b>Ok</b> <span class="mut">#067647 on #E6F4EC · 5.0:1</span></span></div>
+<div class="sw"><i style="background:#FEF0C7;border-color:#B54708"></i><span><b>Warn</b> <span class="mut">#B54708 on #FEF0C7 · 4.8:1</span></span></div>
+<div class="sw"><i style="background:#FDE8E6;border-color:#B42318"></i><span><b>Bad</b> <span class="mut">#B42318 on #FDE8E6 · 5.6:1</span></span></div>
+<div class="sw"><i style="background:#F4F6F8"></i><span><b>Soft #F4F6F8</b><br><span class="mut">Quiet panels</span></span></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill ok">Sure</span><span class="pill ok">OK</span><span class="pill warn">Check</span><span class="pill warn">New item</span><span class="pill warn">Low</span><span class="pill bad">Out</span><span class="pill ok">Ordered</span></div>
+<div class="mut">US-08: every status has a word. US-09: text 4.5:1, outlines 3:1.</div>
+</div>
+
+<div class="sec"><div class="h2">Type, size and shape</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:15px">
+<div><span style="font-size:30px;font-weight:800;line-height:1.1">Title</span><br><span class="mut">30 to 32 / 800</span></div>
+<div><b>Name</b> and body<br><span class="mut">17 / 700 and 500</span></div>
+<div>Sub text<br><span class="mut">15 / 500, muted</span></div>
+<div><span class="mut">Hint and label</span><br><span class="mut">14 / 500 and 700</span></div>
+</div>
+<div class="mut">Tap target 44 px (main action 56, field 48). Gaps 16 / 10 / 8. Cards and panels radius 16, fields 12, buttons round.</div>
+</div>
+
+<div class="sec"><div class="h2">Buttons, chips, segments, steppers</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" style="width:200px">Main action</button><button class="b2">Outlined</button><span style="color:#2150B8;font-weight:700;font-size:14px">Link</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip on">Fri 4 Dec</button><button class="chip">Tue 8 Dec</button><button class="chip">Other date</button></div>
+<div class="seg" style="max-width:380px"><span style="background:#0A0A0A;color:#fff">Medium<br><small style="font-weight:600;font-size:13px">300 ml</small></span><span>Large<br><small style="font-weight:600;font-size:13px">400 ml</small></span></div>
+<div style="display:flex;align-items:center;gap:8px"><button class="rb">−</button><input class="num" value="0.5" aria-label="Quantity"><button class="rb">+</button><b style="margin-left:6px">bag</b></div>
+</div>
+
+<div class="sec"><div class="h2">Panels</div>
+<div class="soft"><b>Quiet panel</b><div class="mut">Hints, previews, “counted in”.</div></div>
+<div class="warnbox"><div style="display:flex;align-items:center"><b style="flex-grow:1">“beans”</b><span class="pill warn">Check</span></div><div class="lbl">Which one did you mean?</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip">Coffee beans</button><button class="chip">Green beans</button><button class="chip">New item</button></div></div>
+<div class="soft" style="display:flex;align-items:center;padding:6px 6px 6px 14px"><span style="flex-grow:1;font-size:15px"><b>Eggs</b> removed</span><span style="color:#2150B8;font-weight:700;padding:0 14px">Undo</span></div>
+<div class="mut">US-18: close matches are never auto-picked. US-19: unfixed lines stay after Confirm. US-26: remove shows Undo, no pop-up.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

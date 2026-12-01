@@ -3,6 +3,7 @@
 One line per finished step, newest first, under its phase. Format: `date: what changed (task, branch)`.
 
 ## Phase 0: Setup
+- 2026-12-01: Added docs/UI-STRUCTURE.md (US-01..30: page anatomy, tokens, parts, patterns) and canvas board 9; copied the v2 canvas to design/ui-v2/; focus ring changed to #2150B8 (7.2:1, old one was 2.1:1) (chore/app-scaffold)
 - 2026-12-01: Added docs/DATA-RULES.md (DR-01..41: names, matching, units, recipes single or batch, stock, orders) (chore/app-scaffold)
 - 2026-12-01: Input pattern picks recorded in docs/UI-DECISIONS.md (button A, colour Current, size Standard, seven field picks). Prototype v72 updated for Review count and Log a sale; canvas not yet updated (chore/app-scaffold)
 - 2026-11-29: Added AGENTS.md, contracts, requirements, architecture, coding rules, tasks, logs and CI (T-000, chore/project-setup)

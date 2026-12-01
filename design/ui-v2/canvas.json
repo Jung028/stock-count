@@ -1,0 +1,124 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-01T11:10:00Z"
+ },
+ "title": "Voice Stock Count UI",
+ "launch": {
+  "view": "focused",
+  "file": "App.dc.html"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 Home"
+  },
+  "Count.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 Count by voice"
+  },
+  "Review.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1320,
+   "title": "3 Review count"
+  },
+  "Stock.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4 Stock, grouped"
+  },
+  "Sale.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "5 Log a sale"
+  },
+  "Order.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "6 New order"
+  },
+  "Orders.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "7 Order messages"
+  },
+  "App.dc.html": {
+   "x": 0,
+   "y": 1440,
+   "w": 390,
+   "h": 844,
+   "title": "8 Working app (test run)",
+   "is_interactive": true
+  },
+  "Standard.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 1180,
+   "h": 1240,
+   "title": "9 Standard structure"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Count.dc.html",
+  "Review.dc.html",
+  "Stock.dc.html",
+  "Sale.dc.html",
+  "Order.dc.html",
+  "Orders.dc.html",
+  "Standard.dc.html",
+  "App.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "Voice Stock Count: phone UI built from the research",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "n1": {
+   "x": 0,
+   "y": -140,
+   "w": 560,
+   "size": "s",
+   "fill": "gray",
+   "text": "Built goal-first: every field is filled by the cheapest honest method (derive, prefill, capture, chips, typed number) and a drop-down is the last resort. Controls 44 px, text 4.5:1, outlines 3:1, status always a word."
+  },
+  "n2": {
+   "x": 470,
+   "y": 1440,
+   "w": 420,
+   "size": "s",
+   "fill": "blue",
+   "text": "Board 8 is the working app. Open it with Play (or the focused view) and test every screen: count by voice or typing, review, stock, menu, sale, orders, invoice, suppliers, history, reports."
+  },
+  "n3": {
+   "x": 3290,
+   "y": -140,
+   "w": 560,
+   "size": "s",
+   "fill": "green",
+   "text": "Board 9 is the standard every screen follows: page anatomy, tokens and parts. Written up in docs/UI-STRUCTURE.md (rules US-01 to US-30)."
+  }
+ },
+ "designSystems": []
+}
