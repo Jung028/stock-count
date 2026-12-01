@@ -27,6 +27,8 @@ An iteration is one step of a plan. After each one, in the same commit:
 - `docs/CONTRACTS.md`: if any interface was added or changed, update it first, then the code.
 - `docs/REQUIREMENTS.md`: update the status of requirements you finished.
 
+- `docs/research/` and `design/options/`: if you changed a design choice, research doc or option page, re-export the copy there (see `docs/research/README.md`).
+
 A step is not done until the records match the code.
 
 ## Hard rules
