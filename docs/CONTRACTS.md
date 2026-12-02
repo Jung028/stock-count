@@ -16,7 +16,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | implemented |
 | C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<void>`; `onHand() => Promise<OnHand[]>` | stock | implemented |
 | C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | proposed |
-| C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | proposed |
+| C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | implemented (`list`, `findByAlias`); `upsert` still proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | implemented |
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
 
@@ -57,3 +57,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-02 | `stock_items`, `stock_item_aliases`, `suppliers` | Implemented: first migration, status proposed -> implemented | Claude | chore/supabase-base |
 | 2026-12-02 | `C-002`, `movements`, `stock_on_hand` | Implemented: ledger migration (add-only trigger, on-hand view), `MovementRepository`, status proposed -> implemented | Claude | feature/ledger |
 | 2026-12-02 | `C-001`, `C-005`, `S-001`, `ParsedLine` | Implemented: regex parser, AI parser (Anthropic, untested live), `parseText` fallback composition, `SpeechInput`, status proposed -> implemented | Claude | feature/voice-parse |
+| 2026-12-03 | `C-004` | Implemented `list()` and `findByAlias(name)` (name/case/punctuation/plural, then saved alias). `upsert()` stays proposed, deferred to T-014's confirm flow | Claude | feature/alias-match |
