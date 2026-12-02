@@ -3,6 +3,7 @@
 One line per finished step, newest first, under its phase. Format: `date: what changed (task, branch)`.
 
 ## Phase 0: Setup
+- 2026-12-02: T-002 done on `chore/supabase-base`: migration for `suppliers`, `stock_items`, `stock_item_aliases`; server-only `src/shared/infrastructure/db.ts` (Bun.sql, `DATABASE_URL`); local dev via Supabase CLI; CI gets a `postgres:16` service. Phase 0 complete. Along the way: fixed a corrupted Docker VM disk caused by the machine running out of disk space (see `/clear-space`, freed ~19G total).
 - 2026-12-02: T-001 done on `chore/app-scaffold-finish`: ESLint layer rule, Vite + TanStack Start + Tailwind v4 config, home route. Downgraded `typescript` to `^6.0.3` for typescript-eslint compatibility. `lint`, `typecheck`, `test`, `build` all green; home route verified in browser.
 - 2026-12-02: `chore/app-scaffold` merged into `main` (PR #1). T-001 still `doing`: `bun test` fails (no eslint.config.js, no home route); no vite.config.ts or Tailwind config yet. Continuing on `chore/app-scaffold-finish`.
 - 2026-12-01: Prototype v76: Review count rows rebuilt as the standard line (name, status, ✕; stepper; links; Add as new item / Skip chips; progress bar) (chore/app-scaffold)

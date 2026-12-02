@@ -47,9 +47,10 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | `movements` | table | add-only, bigint id |
 | `stock_on_hand` | view | sum of `movements.change` per item |
 | `drafts`, `draft_lines` | tables | resolution pending, temporary, confirmed |
-| `stock_items`, `stock_item_aliases`, `suppliers` | tables | see System Analysis, section 10 |
+| `stock_items`, `stock_item_aliases`, `suppliers` | tables | implemented, `supabase/migrations/20261202054851_stock_base.sql`. `suppliers` is minimal (id, name) until T-031 adds delivery day, lead days and message template. |
 
 ## Change log (append only)
 | Date | Contract | Change | Agent | Branch |
 |---|---|---|---|---|
 | 2026-11-29 | all | First draft from the System Analysis | Claude | chore/project-setup |
+| 2026-12-02 | `stock_items`, `stock_item_aliases`, `suppliers` | Implemented: first migration, status proposed -> implemented | Claude | chore/supabase-base |

@@ -6,7 +6,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 ## Phase summary
 | Phase | Area | Outcome when the phase is done | Status |
 |---|---|---|---|
-| 0 | Project setup | A green, empty app with CI, layer rules and a database | doing (T-001 done, T-002 todo) |
+| 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
 | 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | todo |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
@@ -18,7 +18,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 |---|---|---|---|---|---|---|
 | T-000 | 0 | Repo setup: agent files, docs, CI | none | chore/project-setup | none | review |
 | T-001 | 0 | App scaffold | NFR-06 | chore/app-scaffold-finish | T-000 | done |
-| T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | todo |
+| T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | done |
 | T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | todo |
 | T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | todo |
 | T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | todo |
@@ -66,6 +66,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** Database objects `stock_items`, `stock_item_aliases`, `suppliers`.
 - **Tests:** Integration: the migration applies to an empty database; the client reads an inserted row.
 - **Done when:** Migrations run from scratch, and a search finds no keys in the repo (NFR-04).
+- **Status note:** Done on `chore/supabase-base`. Local dev via Supabase CLI (`bunx supabase start`; no cloud project, see spec for why), not a hosted Supabase project — one can be linked later by pointing `DATABASE_URL` at it, no code changes needed. Migration `supabase/migrations/20261202054851_stock_base.sql` creates `suppliers`, `stock_items`, `stock_item_aliases` (minimal `suppliers`; T-031 adds its order fields). Server-only client `src/shared/infrastructure/db.ts` (`Bun.sql`, keyed only by `DATABASE_URL`). CI runs the same migration against a `postgres:16` service container. Adam still needs to add `DATABASE_URL=` to `.env.example` himself (agent had no file access this session).
 
 ### T-010 Stock domain
 - **Goal:** The business rules for stock, with no framework code.
