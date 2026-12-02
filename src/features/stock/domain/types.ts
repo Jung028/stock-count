@@ -27,3 +27,17 @@ export interface Draft {
   id: string;
   lines: DraftLine[];
 }
+
+export type MovementKind = "count" | "sale" | "delivery" | "correction";
+
+export interface NewMovement {
+  itemId: number;
+  change: number;
+  kind: MovementKind;
+}
+
+export interface OnHand {
+  itemId: number;
+  qty: number;
+  daysLeft: number | null;
+}

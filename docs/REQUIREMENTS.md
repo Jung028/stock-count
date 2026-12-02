@@ -41,7 +41,7 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | FR-03 | Match spoken names to items through aliases | A known alias resolves to one item; an unknown name stays `pending` and is never guessed | Must | 1 | todo |
 | FR-04 | Show a draft for review; the person can fix any line | Every line can be edited, removed or added; nothing is written to the ledger yet | Must | 1 | todo |
 | FR-05 | Confirm a draft only when `lineProblems()` is empty; confirmed lines become ledger rows | Confirm is disabled, with reasons shown, while any line has a problem; confirm writes rows in one step | Must | 1 | doing (T-010: `lineProblems()` built; T-014 wires it to the UI and ledger write) |
-| FR-06 | Show stock on hand as the sum of the ledger | Every number on hand equals the sum of its `movements`; there is no stored or editable total | Must | 1 | todo |
+| FR-06 | Show stock on hand as the sum of the ledger | Every number on hand equals the sum of its `movements`; there is no stored or editable total | Must | 1 | doing (T-011: `stock_on_hand` view and `MovementRepository.onHand()` built; no screen shows it yet) |
 | FR-07 | Add delivery lines from an invoice, typed or photographed | Lines go through the same draft, review and confirm path as counts | Must | 1 | todo |
 | FR-08 | Skip invoice lines dated before the latest count | Skipped lines are listed with the reason; the person can override | Must | 1 | todo |
 | FR-18 | Items not in the stock list can be added as new, or linked to an existing item, from the review screen | A new item needs name, unit and pack size before confirm; linking adds an alias | Should | 1 | todo |
@@ -90,12 +90,12 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 |---|---|---|---|---|
 | NFR-01 | Works on a phone, one hand, in a busy kitchen | Main actions reachable in the lower half of a 390 x 844 screen; touch targets at least 44 px; no hover-only controls | Must | todo |
 | NFR-02 | Counting still works when the AI is down | With the AI blocked, a count still parses by regex and confirms | Must | todo |
-| NFR-03 | Every stock number can be traced to ledger rows | Any number on screen can open the rows that make it | Must | todo |
+| NFR-03 | Every stock number can be traced to ledger rows | Any number on screen can open the rows that make it | Must | doing (T-011: on-hand is a live sum over `movements`, nothing stored; no screen to open the rows from yet) |
 | NFR-04 | No secrets in the repo; keys only in environment variables | Secret scan on every PR; `.env.example` lists every variable | Must | doing (T-002: db keyed only by `DATABASE_URL`, no secret scan step yet) |
 | NFR-05 | UI follows the master design system | Colours, type and spacing come from the shared tokens; no one-off styles | Must | todo |
 | NFR-06 | Lint, typecheck and all tests pass before merge | CI runs the same commands and blocks the merge | Must | done |
 | NFR-07 | Speed: a count of 20 lines parses and shows a draft in under 3 seconds on a normal mobile connection | Timed in an integration test with the AI fake | Should | todo |
-| NFR-08 | Data safety: add-only ledger; daily database backups; restore tested once | Update and delete on `movements` are refused by the database; a restore is recorded in the log | Must | todo |
+| NFR-08 | Data safety: add-only ledger; daily database backups; restore tested once | Update and delete on `movements` are refused by the database; a restore is recorded in the log | Must | doing (T-011: trigger refuses UPDATE/DELETE on `movements`, tested; no backup/restore schedule yet) |
 | NFR-09 | Privacy: store only text, not audio; photos are deleted after reading unless the person keeps them | No audio is saved; photo retention is set in settings | Must | todo |
 | NFR-10 | Accuracy: voice and invoice lines are never written without a person confirming | No code path writes `movements` from a draft that is not confirmed | Must | todo |
 | NFR-11 | Browser support: current Safari on iPhone and current Chrome on Android; voice falls back to typing where the Web Speech API is missing | Manual check on both; automated check that the typing path works | Must | todo |

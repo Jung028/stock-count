@@ -7,7 +7,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | Phase | Area | Outcome when the phase is done | Status |
 |---|---|---|---|
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
-| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010 done) |
+| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010, T-011 done) |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
@@ -20,7 +20,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-001 | 0 | App scaffold | NFR-06 | chore/app-scaffold-finish | T-000 | done |
 | T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | done |
 | T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | done |
-| T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | todo |
+| T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | done |
 | T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | todo |
 | T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | todo |
 | T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | todo |
@@ -82,6 +82,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** C-002, `movements`, `stock_on_hand`.
 - **Tests:** Unit: repository against a fake. Integration: add rows, then read on hand; updates and deletes are refused.
 - **Done when:** A correction is a new row, and every number on hand traces to rows.
+- **Status note:** Done on `feature/ledger`. Migration `supabase/migrations/20261202093610_movements.sql`: `movements` (add-only, `kind` check in count/sale/delivery/correction), a trigger that raises on `UPDATE`/`DELETE`, and the `stock_on_hand` view. `src/features/stock/infrastructure/movement-repository.ts` implements C-002 (`add`, `onHand`); `NewMovement`/`OnHand` added to `src/features/stock/domain/types.ts`. 4 integration tests (sum, running total, UPDATE refused, DELETE refused). `OnHand.daysLeft` is `null` for now (T-030 fills it in). Found and worked around a real bug along the way: `expect(promise).rejects.toThrow()` against a query that fails from a Postgres trigger-raised exception sent `bun test` into an hour-long CPU spin; a plain `try/catch` assertion does not trigger it. No UI shows stock on hand yet, so FR-06/NFR-03 stay `doing` until a screen does.
 
 ### T-012 Voice input and text parser
 - **Goal:** Turn speech into item lines, even when the AI is down (NFR-02).

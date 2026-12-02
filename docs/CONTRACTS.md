@@ -14,7 +14,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | ID | Name | Signature | Owner feature | Status |
 |---|---|---|---|---|
 | C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | proposed |
-| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<void>`; `onHand() => Promise<OnHand[]>` | stock | proposed |
+| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<void>`; `onHand() => Promise<OnHand[]>` | stock | implemented |
 | C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | proposed |
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | proposed |
@@ -44,8 +44,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 ## Database objects
 | Object | Kind | Rule |
 |---|---|---|
-| `movements` | table | add-only, bigint id |
-| `stock_on_hand` | view | sum of `movements.change` per item |
+| `movements` | table | implemented, `supabase/migrations/20261202093610_movements.sql`. Add-only, bigint id; `UPDATE`/`DELETE` refused by a trigger. |
+| `stock_on_hand` | view | implemented, same migration. Sum of `movements.change` per item. |
 | `drafts`, `draft_lines` | tables | resolution pending, temporary, confirmed |
 | `stock_items`, `stock_item_aliases`, `suppliers` | tables | implemented, `supabase/migrations/20261202054851_stock_base.sql`. `suppliers` is minimal (id, name) until T-031 adds delivery day, lead days and message template. |
 
@@ -54,3 +54,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 |---|---|---|---|---|
 | 2026-11-29 | all | First draft from the System Analysis | Claude | chore/project-setup |
 | 2026-12-02 | `stock_items`, `stock_item_aliases`, `suppliers` | Implemented: first migration, status proposed -> implemented | Claude | chore/supabase-base |
+| 2026-12-02 | `C-002`, `movements`, `stock_on_hand` | Implemented: ledger migration (add-only trigger, on-hand view), `MovementRepository`, status proposed -> implemented | Claude | feature/ledger |
