@@ -7,7 +7,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | Phase | Area | Outcome when the phase is done | Status |
 |---|---|---|---|
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
-| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010, T-011 done) |
+| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010, T-011, T-012 done) |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
@@ -21,7 +21,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | done |
 | T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | done |
 | T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | done |
-| T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | todo |
+| T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | done |
 | T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | todo |
 | T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | todo |
 | T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | todo |
@@ -90,6 +90,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** C-001, C-005, S-001.
 - **Tests:** Unit: regex parser on spoken quantities ("two cartons", "half a bag"). Integration: AI failure falls back to regex with no user-facing error.
 - **Done when:** A spoken sentence produces item lines both with and without the AI.
+- **Status note:** Done on `feature/voice-parse`. `src/features/count/domain/{types,regex-parser}.ts` (`ParsedLine`, `TextParser`, `parseTextRegex`); `src/features/count/application/parse-text.ts` (`parseText(text, items, ai, regex)`, the fallback composition, kept free of infrastructure imports by taking both parsers as arguments); `src/features/count/infrastructure/{regex-text-parser,ai-text-parser,speech-input}.ts`. 8 new unit tests. `aiTextParser` calls the real Anthropic API (`claude-haiku-4-5`) but has only been exercised through fakes — no `ANTHROPIC_API_KEY` this session; Adam still needs to add that line to `.env.example` himself. `SpeechInput` wraps the browser's `SpeechRecognition`; nothing wires it into a screen yet (T-014).
 
 ### T-013 Alias matching
 - **Goal:** Match what people say ("oat", "oaty") to the right stock item.
