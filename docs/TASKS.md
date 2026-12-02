@@ -7,7 +7,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | Phase | Area | Outcome when the phase is done | Status |
 |---|---|---|---|
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
-| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010, T-011, T-012 done) |
+| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010, T-011, T-012, T-013 done) |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
@@ -22,7 +22,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | done |
 | T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | done |
 | T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | done |
-| T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | todo |
+| T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | done |
 | T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | todo |
 | T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | todo |
 | T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | todo |
@@ -98,6 +98,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** C-004.
 - **Tests:** Unit: exact, case, plural and unknown names. Integration: parsed lines resolve to stored items.
 - **Done when:** Known aliases match, and unknown names are flagged, never guessed.
+- **Status note:** Done on `feature/alias-match`. `src/features/stock/domain/alias-matching.ts` (`normalizeName` — lower case, punctuation stripped, simple plural folded; `findMatchingItem`, pure, checks item names then saved aliases); `src/features/stock/infrastructure/stock-item-repository.ts` (`list`, `findByAlias`, both against the real DB); `src/features/count/application/match-lines.ts` (`matchLines(lines, findByAlias)`, the application-layer matcher, kept free of infrastructure imports by taking the lookup as an argument, same pattern as `parseText`). 8 new unit tests, 4 new integration tests (44/44 total, run twice for migration idempotency), lint/typecheck/build all pass. `StockItemRepository.upsert()` stays `proposed`: creating a new item is a person's decision, not matching, and belongs to T-014. DR-08's fuzzy "Check" tier (three closest items on a near-miss) is not built — T-013 only distinguishes exact match from no match, per its own "Done when"; worth a task of its own later. No screen shows a `pending` line yet (T-014).
 
 ### T-014 Draft, review and confirm
 - **Goal:** Nothing reaches the ledger without a person checking it.
