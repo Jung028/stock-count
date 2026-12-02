@@ -7,7 +7,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | Phase | Area | Outcome when the phase is done | Status |
 |---|---|---|---|
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
-| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | todo |
+| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010 done) |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
@@ -19,7 +19,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-000 | 0 | Repo setup: agent files, docs, CI | none | chore/project-setup | none | review |
 | T-001 | 0 | App scaffold | NFR-06 | chore/app-scaffold-finish | T-000 | done |
 | T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | done |
-| T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | todo |
+| T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | done |
 | T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | todo |
 | T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | todo |
 | T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | todo |
@@ -74,6 +74,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** Domain types, section "Domain types". Update first if a field changes.
 - **Tests:** Unit: unit maths for loose, carton and pack items; `lineProblems()` for each problem type; confirmed and temporary lines.
 - **Done when:** All rules covered by unit tests, and the domain imports nothing from outside itself.
+- **Status note:** Done on `feature/stock-domain`. `src/features/stock/domain/{types,unit-maths,line-problems}.ts`. 10 unit tests (loose/carton/pack/carton-of-packs unit maths; unmatched/invalid-quantity/both/clean `lineProblems` cases). Domain has no imports (enforced by `eslint.config.js`).
 
 ### T-011 Ledger
 - **Goal:** Stock on hand is always a sum of add-only rows (NFR-03).

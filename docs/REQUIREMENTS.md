@@ -40,7 +40,7 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | FR-02 | Parse text into item lines with quantities and units (AI, regex fallback) | "two cartons of oat milk and half a bag of beans" gives two lines with item, quantity, unit; if the AI fails, the regex parser still returns lines | Must | 1 | todo |
 | FR-03 | Match spoken names to items through aliases | A known alias resolves to one item; an unknown name stays `pending` and is never guessed | Must | 1 | todo |
 | FR-04 | Show a draft for review; the person can fix any line | Every line can be edited, removed or added; nothing is written to the ledger yet | Must | 1 | todo |
-| FR-05 | Confirm a draft only when `lineProblems()` is empty; confirmed lines become ledger rows | Confirm is disabled, with reasons shown, while any line has a problem; confirm writes rows in one step | Must | 1 | todo |
+| FR-05 | Confirm a draft only when `lineProblems()` is empty; confirmed lines become ledger rows | Confirm is disabled, with reasons shown, while any line has a problem; confirm writes rows in one step | Must | 1 | doing (T-010: `lineProblems()` built; T-014 wires it to the UI and ledger write) |
 | FR-06 | Show stock on hand as the sum of the ledger | Every number on hand equals the sum of its `movements`; there is no stored or editable total | Must | 1 | todo |
 | FR-07 | Add delivery lines from an invoice, typed or photographed | Lines go through the same draft, review and confirm path as counts | Must | 1 | todo |
 | FR-08 | Skip invoice lines dated before the latest count | Skipped lines are listed with the reason; the person can override | Must | 1 | todo |

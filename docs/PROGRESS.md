@@ -19,7 +19,7 @@ One line per finished step, newest first, under its phase. Format: `date: what c
 - 2026-12-01: Rewrote REQUIREMENTS.md (priorities, acceptance criteria, NFR-07..15, architectural decisions AD-01..17, open questions) and TASKS.md (task details, dependencies).
 
 ## Phase 1: Stock
-_Not started._
+- 2026-12-02: T-010 done on `feature/stock-domain`: `StockItem`, `Draft`/`DraftLine` types, `unitsAdded()` (DR-22), `lineProblems()` (DR-12, DR-33). 10 unit tests, no dependencies in or out of the domain layer.
 
 ## Phase 2: Menu
 _Not started._
