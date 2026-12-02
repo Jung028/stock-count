@@ -18,6 +18,7 @@ Every feature follows these steps. No skipping.
 4. **Execute**: follow the plan step by step. Write the test first, then the code.
 5. **Test**: unit tests for every unit, integration tests for every feature. All must pass, with lint and typecheck.
 6. **Update the records** (see below), commit, open a PR.
+7. **Push and wait**: push the branch and open the PR. Wait until it is merged into `main` before branching for the next feature. Do not start a second feature branch while one is still open.
 
 ## Update the records on every iteration
 An iteration is one step of a plan. After each one, in the same commit:
@@ -33,6 +34,7 @@ A step is not done until the records match the code.
 
 ## Hard rules
 - Never push to `main`. Open a PR from your feature branch.
+- One feature branch in flight at a time: after pushing and opening a PR, wait for it to merge into `main` before creating the next feature branch.
 - Never commit secrets. Use `.env` and keep `.env.example` current.
 - Never edit the ledger rows or write stock on hand directly. Stock is a sum of `movements`.
 - Do not change a contract silently. A contract change needs a row in the contracts change log and a note in the PR.
