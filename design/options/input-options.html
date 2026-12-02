@@ -1,0 +1,260 @@
+<title>Input Pattern Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a purpose statement per field, then 2-3 working ways to fill it in, with the reasoning and sources under each. One light look, as UI rule 1 requires. */
+:root{--bg:#FFFFFF;--fg:#0A0A0A;--muted:#4E5B66;--line:#E3EBF1;--edge:#6B7B88;--sky:#8FD0F5;--sky-s:#DDF0FC;--hover:#EEF7FD;--link:#0B6FA8;--ok:#14532D;--ok-bg:#DDF3E4;--warn:#8A3F06;--warn-bg:#FFEBD6;--bad:#8E1C1B;--bad-bg:#FDE0DD;--pri:#0A0A0A;--ring:#8CCBF2;--r:999px;--fs:15px;--fb:13px;--font:'Figtree',system-ui,sans-serif;--head:'Bricolage Grotesque',system-ui,sans-serif;color-scheme:light}
+.wrap[data-pal="coffee"]{--pri:#3B2A20;--sky:#E8C9A0;--sky-s:#F5EBDD;--hover:#FAF4EC;--link:#8A4B1F;--ring:#E3BF8E;--line:#EDE3D6;--muted:#5E4F44}
+.wrap[data-pal="forest"]{--pri:#14532D;--sky:#A8DDB8;--sky-s:#E1F3E7;--hover:#F0F9F3;--link:#1F7A43;--ring:#9FD6B1;--line:#DCEBE1;--muted:#44574B}
+.wrap[data-pal="navy"]{--pri:#12284A;--sky:#9DB8F0;--sky-s:#E3EBFA;--hover:#F1F5FD;--link:#2150B8;--ring:#9DB8F0;--line:#DEE5F3;--muted:#4C586E}
+.wrap[data-pal="ember"]{--pri:#1F1F1F;--sky:#FFB77A;--sky-s:#FFEBD9;--hover:#FFF5EB;--link:#B24A00;--ring:#FFC999;--line:#F1E6DB;--muted:#5E544B}
+.wrap[data-size="s"]{--fs:14px;--fb:12.5px}.wrap[data-size="l"]{--fs:16px;--fb:14px}
+.wrap[data-btn="B"]{--r:10px}.wrap[data-btn="C"]{--r:10px}.wrap[data-btn="D"]{--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:var(--fs);font-weight:500;line-height:1.45;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:28px;font-size:var(--fs)}
+h1{font-family:var(--head);font-weight:800;font-size:34px;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--head);font-weight:800;font-size:23px;line-height:1.1;margin:0;text-wrap:balance}
+h3{font-size:15px;font-weight:700;margin:0}
+p{margin:0}a{color:var(--link);text-underline-offset:2px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.lede{color:var(--muted);max-width:66ch;margin-top:8px}
+.look{border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+@media (min-width:820px){.look{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 6px 14px -10px rgba(10,10,10,.35)}}
+.look .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font:700 11px var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);min-width:78px}
+.blk{border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.eyebrow{font:700 12px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--link)}
+.purpose{background:var(--sky-s);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;max-width:78ch}
+.purpose b{font:700 11px var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:stretch}
+.var{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0;background:#fff}
+.var.pick{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.vh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.best{font:700 10.5px var(--font);letter-spacing:.06em;text-transform:uppercase;background:var(--ok-bg);color:var(--ok);border-radius:999px;padding:3px 9px}
+.demo{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--hover);display:flex;flex-direction:column;gap:10px;min-height:96px;min-width:0}
+.why{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}.why p{margin:0}.why b{color:var(--fg)}
+.use{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;background:#fff}
+.use input{width:20px;height:20px;accent-color:var(--pri);margin:0}
+.use:has(input:checked){background:var(--pri);color:#fff;border-color:var(--pri)}
+.use:has(input:checked) input{accent-color:#fff}
+/* buttons: look is small, tap area stays 44px */
+.b{position:relative;height:36px;padding:0 14px;font:500 var(--fb) var(--font);border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:var(--r);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.b::after,.chip::after,.seg button::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(44px,100%);transform:translateY(-50%)}
+.b.q{background:#fff;color:var(--pri)}
+.b.sm{height:30px;padding:0 10px;font-size:12.5px}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.b.bad{background:#fff;color:var(--bad);border-color:var(--bad)}
+.wrap[data-btn="B"] .b.q{background:var(--sky-s);border-color:transparent}
+.wrap[data-btn="C"] .b{background:var(--sky);color:var(--pri);border:1.5px solid var(--pri)}.wrap[data-btn="C"] .b.q{background:#fff}
+.wrap[data-btn="D"] .b{border:2px solid var(--pri);box-shadow:0 3px 0 var(--pri);margin-bottom:3px}.wrap[data-btn="D"] .b.q{background:#fff;color:var(--pri)}.wrap[data-btn="D"] .b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--pri)}
+.wrap[data-btn="B"] .b.bad,.wrap[data-btn="C"] .b.bad,.wrap[data-btn="D"] .b.bad{background:#fff;color:var(--bad);border-color:var(--bad);box-shadow:none}
+.chip{position:relative;height:32px;padding:0 12px;border:1px solid var(--edge);background:#fff;color:var(--fg);border-radius:999px;font:500 var(--fb) var(--font);cursor:pointer;display:inline-flex;align-items:center}
+.chip[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.seg{display:flex;width:100%;border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;background:#fff}
+.seg button{position:relative;flex:1;height:36px;padding:0 8px;border:0;border-right:1px solid var(--edge);background:#fff;font:500 var(--fb) var(--font);cursor:pointer;color:var(--fg)}.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--pri);color:#fff}
+.inp{height:44px;border:1px solid var(--edge);border-radius:10px;padding:0 12px;font:500 var(--fs) var(--font);background:#fff;color:var(--fg);min-width:0;width:100%}
+select.inp{appearance:auto}
+.fl{display:flex;flex-direction:column;gap:5px}.fl label,.fl .l{font:600 12.5px var(--font);color:var(--muted)}
+.stp{display:flex;align-items:center;gap:8px}.stp .inp{width:84px;text-align:center;font-weight:600}.stp .u{color:var(--muted);font-size:13px}
+.stp .b{width:44px;padding:0;height:44px;font-size:20px}.stp .b::after{height:44px}
+.pill{border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.line{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.said{font-size:12.5px;color:var(--muted)}
+.namebtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:1px solid var(--edge);border-radius:10px;background:#fff;padding:0 12px;font:600 var(--fs) var(--font);color:var(--fg);cursor:pointer;text-align:left}.namebtn .ch{margin-left:auto;color:var(--link);font-size:12.5px}
+.panel{border:1px solid var(--edge);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.res{display:flex;flex-direction:column;gap:2px;max-height:190px;overflow:auto}.res button{min-height:44px;text-align:left;border:0;background:transparent;font:500 var(--fs) var(--font);padding:0 10px;border-radius:8px;cursor:pointer;color:var(--fg)}.res button:hover{background:var(--hover)}
+.rw{background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column}
+.rw .top{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent;font:500 var(--fs) var(--font);color:var(--fg)}
+.rw .nm{flex:1;min-width:0;font-weight:600}.rw .qv{font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap}
+.rw .more{padding:4px 10px 12px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)}
+.grpd{border:1px solid var(--line);border-radius:12px;background:#fff}.grpd>summary{min-height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;font-weight:700;list-style:none}.grpd>summary::-webkit-details-marker{display:none}.grpd>summary::after{content:"+";margin-left:auto;font-size:18px}.grpd[open]>summary::after{content:"\2212"}
+.grpd .inner{padding:0 8px 8px;display:flex;flex-direction:column;gap:6px}
+.sw{position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--bad-bg)}
+.sw .under{position:absolute;right:0;top:0;bottom:0;width:96px;display:flex;align-items:center;justify-content:center}
+.sw .under button{height:100%;width:100%;border:0;background:var(--bad);color:#fff;font:600 13px var(--font);cursor:pointer}
+.sw .over{position:relative;background:#fff;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;touch-action:pan-y;transition:transform .15s ease;user-select:none}
+.sw .over.drag{transition:none}
+.toast{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--pri);color:#fff;border-radius:10px;padding:6px 6px 6px 12px;font-size:13px}
+.toast .b{background:#fff;color:var(--pri);border-color:#fff;box-shadow:none;margin:0}
+.picks{border:2px solid var(--pri);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.picks ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.picks li{display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}.picks li span:first-child{min-width:150px;font-weight:700}.picks li .none{color:var(--muted);font-weight:400}
+textarea.cp{position:absolute;left:-9999px;top:0}
+@media (prefers-reduced-motion:reduce){.sw .over{transition:none}}
+</style>
+
+<div class="wrap" id="app" data-btn="A" data-pal="now" data-size="m">
+
+<header>
+<h1>Input pattern options</h1>
+<p class="lede">Each block starts with what the app must know (the purpose), then lets you try two or three ways to fill it in. Under each one is the reasoning and where it comes from. Pick one per block. Your picks gather at the bottom. The full research is in <a href="https://claude.ai/artifact/68Qae6Dj61evsrEYUTSSm6">Mobile Inventory UI Research</a>.</p>
+</header>
+
+<section class="look" aria-label="Look settings">
+<div class="grp"><span class="lab">Button style</span><span id="g-btn" class="grp"></span></div>
+<div class="grp"><span class="lab">Colour</span><span id="g-pal" class="grp"></span></div>
+<div class="grp"><span class="lab">Text size</span><span id="g-size" class="grp"></span></div>
+</section>
+
+<div id="blocks" class="wrap" style="gap:22px"></div>
+
+<section class="picks" aria-labelledby="pk">
+<h2 id="pk">Your choices</h2>
+<ul id="picklist"></ul>
+<div class="grp" style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="copy" type="button">Copy as text</button><button class="b q" id="reset" type="button">Clear all</button><span id="copied" class="said" aria-live="polite"></span></div>
+<textarea class="cp" id="cptext" aria-hidden="true" tabindex="-1"></textarea>
+</section>
+</div>
+
+<script>
+(function(){
+var A=function(u,t){return '<a href="'+u+'">'+t+'</a>'};
+var S={nng_step:A('https://www.nngroup.com/articles/input-steppers/','NN/g on steppers'),bay_qty:A('https://baymard.com/blog/auto-update-users-quantity-changes','Baymard on quantity fields'),nng_dd:A('https://www.nngroup.com/articles/drop-down-menus/','NN/g on drop-downs'),ho:A('https://design.homeoffice.gov.uk/design-system/patterns/help-users-to/long-lists','UK Home Office on long lists'),bay_ac:A('https://baymard.com/blog/autocomplete-design','Baymard on autocomplete'),zuko:A('https://www.zuko.io/blog/how-to-use-defaults-to-optimize-your-form-ux','Zuko on defaults'),smash:A('https://www.smashingmagazine.com/2018/08/best-practices-for-mobile-form-design/','Smashing on mobile forms'),nng_date:A('https://www.nngroup.com/articles/date-input/','NN/g on date input'),nng_tab:A('https://www.nngroup.com/articles/mobile-tables/','NN/g on mobile tables'),nng_sw:A('https://www.nngroup.com/articles/contextual-swipe/','NN/g on swipe'),w257:A('https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements','WCAG 2.5.7'),w258:A('https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html','WCAG target size')};
+var ITEMS=['Condensed Milk','Carnation Milk','Fresh Milk','Oat Milk','Coffee Beans','Cream 1L','Sugar 1kg','Cups 8oz','Cups 12oz','Matcha Powder'];
+var UNITS=['can','bottle','pack','sleeve','carton','bag','g','ml'];
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function score(q,it){q=q.toLowerCase();var n=it.toLowerCase(),s=0;q.split(/\s+/).forEach(function(w){if(!w)return;if(n.indexOf(w)>-1)s+=3;else if(n.indexOf(w.slice(0,3))>-1)s+=2;var c=0;for(var i=0;i<w.length;i++)if(n.indexOf(w[i])>-1)c++;s+=c/(w.length+8)});return s}
+function closest(q,k){return ITEMS.slice().sort(function(a,b){return score(q,b)-score(q,a)}).slice(0,k)}
+function search(q){q=q.toLowerCase().trim();if(!q)return ITEMS.slice(0,5);return ITEMS.filter(function(i){return i.toLowerCase().indexOf(q)>-1}).slice(0,6)}
+function unitSel(id,v){return '<select class="inp" id="'+id+'" aria-label="Unit">'+UNITS.map(function(u){return '<option'+(u===v?' selected':'')+'>'+u+'</option>'}).join('')+'</select>'}
+function stepper(id,v,u){return '<div class="stp"><button type="button" class="b q" data-step="-1" aria-label="Less">−</button><input class="inp" id="'+id+'" inputmode="decimal" value="'+v+'" aria-label="Amount"><button type="button" class="b q" data-step="1" aria-label="More">+</button>'+(u?'<span class="u">'+u+'</span>':'')+'</div>'}
+function bindStep(el){
+ el.addEventListener('click',function(e){var b=e.target.closest('[data-step]');if(!b||!el.contains(b))return;var inp=b.parentNode.querySelector('input');var v=Math.max(0,(parseFloat(inp.value)||0)+parseInt(b.dataset.step,10));inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));sync(b.parentNode)});
+ el.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches('.stp input'))e.target.select()});
+ el.addEventListener('input',function(e){if(e.target.matches&&e.target.matches('.stp input'))sync(e.target.parentNode)});
+ el.querySelectorAll('.stp').forEach(sync);
+}
+function sync(st){var i=st.querySelector('input'),m=st.querySelector('[data-step="-1"]');if(m)m.disabled=!(parseFloat(i.value)>0)}
+
+/* ---------- demos ---------- */
+function itemSelect(el,id){el.innerHTML='<div class="fl"><label for="'+id+'">Item</label><select class="inp" id="'+id+'"><option>Choose an item</option>'+ITEMS.map(function(i){return '<option>'+i+'</option>'}).join('')+'</select></div>'}
+function itemAuto(el,id){
+ var L=[{said:'oat milk',val:'Oat Milk',st:'Sure'},{said:'carnation mlk',val:'Carnation Milk',st:'Check'}],open=-1;
+ function draw(){el.innerHTML=L.map(function(l,i){return '<div class="line"><div class="said">Heard: “'+esc(l.said)+'”</div><button type="button" class="namebtn" data-i="'+i+'" aria-expanded="'+(open===i)+'">'+esc(l.val)+'<span class="pill '+(l.st==='Sure'?'ok':'warn')+'">'+l.st+'</span><span class="ch">Change</span></button>'+(open===i?'<div class="panel"><span class="said">Closest names</span><div style="display:flex;gap:6px;flex-wrap:wrap">'+closest(l.said,3).map(function(n){return '<button type="button" class="chip" data-pick="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div><label class="said" for="'+id+'s">Or search</label><input class="inp" id="'+id+'s" placeholder="Type to search" autocomplete="off"><div class="res" id="'+id+'r"></div></div>':'')+'</div>'}).join('')}
+ function res(q){var r=$('#'+id+'r',el);if(r)r.innerHTML=search(q).map(function(n){return '<button type="button" data-pick="'+esc(n)+'">'+esc(n)+'</button>'}).join('')}
+ el.addEventListener('click',function(e){var n=e.target.closest('.namebtn');if(n){var i=+n.dataset.i;open=open===i?-1:i;draw();if(open>-1)res('');return}var p=e.target.closest('[data-pick]');if(p&&open>-1){L[open].val=p.dataset.pick;L[open].st='Sure';open=-1;draw()}});
+ el.addEventListener('input',function(e){if(e.target.id===id+'s')res(e.target.value)});
+ draw()}
+function itemType(el,id){
+ el.innerHTML='<div class="fl"><label for="'+id+'">Item</label><input class="inp" id="'+id+'" placeholder="Start typing, e.g. oat" autocomplete="off"></div><div class="res" id="'+id+'r"></div>';
+ var inp=$('#'+id,el),r=$('#'+id+'r',el);
+ function draw(){var q=inp.value;r.innerHTML=q?search(q).map(function(n){return '<button type="button" data-pick="'+esc(n)+'">'+esc(n)+'</button>'}).join('')||'<span class="said">No match. Add as a new item?</span>':''}
+ inp.addEventListener('input',draw);r.addEventListener('click',function(e){var p=e.target.closest('[data-pick]');if(p){inp.value=p.dataset.pick;r.innerHTML=''}})}
+
+function qtyField(el,id){el.innerHTML='<div class="fl"><label for="'+id+'">Fresh Milk, how many bottles</label><input class="inp" id="'+id+'" type="number" inputmode="decimal" min="0" value="6"></div>'}
+function qtyStep(el,id){el.innerHTML='<div class="fl"><span class="l">Fresh Milk</span>'+stepper(id,6,'bottle')+'</div>';bindStep(el)}
+function qtyChips(el,id){el.innerHTML='<div class="fl"><span class="l">Fresh Milk</span>'+stepper(id,6,'bottle')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Quick amounts">'+[1,2,6,12].map(function(n){return '<button type="button" class="chip" data-q="'+n+'">'+n+'</button>'}).join('')+'<button type="button" class="chip" data-q="4">Same as last: 4</button></div>';bindStep(el);
+ el.addEventListener('click',function(e){var c=e.target.closest('[data-q]');if(!c)return;var i=$('#'+id,el);i.value=c.dataset.q;sync(i.parentNode)})}
+
+function unitSelect(el,id){el.innerHTML='<div class="fl"><label for="'+id+'">Unit</label>'+unitSel(id,'can')+'</div>'}
+function unitInherit(el,id){
+ var u='can',open=false,more=false;
+ function draw(){el.innerHTML='<div class="line"><div class="said">Condensed Milk is already stored as a <b>can</b>, so the line uses it.</div><div style="display:flex;align-items:center;gap:10px"><span style="font-weight:600;font-size:18px">12</span><button type="button" class="b q sm" id="'+id+'b" aria-expanded="'+open+'">'+u+' · Change</button></div>'+(open?'<div class="panel"><div style="display:flex;gap:6px;flex-wrap:wrap">'+UNITS.slice(0,5).map(function(x){return '<button type="button" class="chip" data-u="'+x+'" aria-pressed="'+(x===u)+'">'+x+'</button>'}).join('')+'<button type="button" class="chip" data-more="1">More…</button></div>'+(more?'<div class="fl"><label for="'+id+'m">All units</label>'+unitSel(id+'m',u)+'<button type="button" class="b q sm" style="align-self:flex-start">Create new unit</button></div>':'')+'</div>':'')+'</div>'}
+ el.addEventListener('click',function(e){if(e.target.closest('#'+id+'b')){open=!open;draw();return}var c=e.target.closest('[data-u]');if(c){u=c.dataset.u;open=false;more=false;draw();return}if(e.target.closest('[data-more]')){more=true;draw()}});
+ el.addEventListener('change',function(e){if(e.target.id===id+'m'){u=e.target.value;open=false;more=false;draw()}});draw()}
+function unitChips(el,id){var u='can';function draw(){el.innerHTML='<div class="fl"><span class="l" id="'+id+'l">Unit</span><div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-labelledby="'+id+'l">'+UNITS.map(function(x){return '<button type="button" class="chip" data-u="'+x+'" aria-pressed="'+(x===u)+'">'+x+'</button>'}).join('')+'</div></div>'}
+ el.addEventListener('click',function(e){var c=e.target.closest('[data-u]');if(c){u=c.dataset.u;draw()}});draw()}
+
+var SIZES=[['Small','8 oz'],['Medium','12 oz'],['Large','16 oz']];
+function cupSelect(el,id){el.innerHTML='<div class="fl"><label for="'+id+'">Cup size</label><select class="inp" id="'+id+'">'+SIZES.map(function(s){return '<option>'+s[0]+'</option>'}).join('')+'</select></div>'}
+function cupSeg(el,id){var v=1;function draw(){el.innerHTML='<div class="fl"><span class="l">Cup size</span><div class="seg" role="group" aria-label="Cup size">'+SIZES.map(function(s,i){return '<button type="button" data-v="'+i+'" aria-pressed="'+(i===v)+'">'+s[0]+'</button>'}).join('')+'</div></div>'}
+ el.addEventListener('click',function(e){var c=e.target.closest('[data-v]');if(c){v=+c.dataset.v;draw()}});draw()}
+function cupTiles(el,id){var v=1;function draw(){el.innerHTML='<div class="fl"><span class="l">Cup size</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+SIZES.map(function(s,i){return '<button type="button" data-v="'+i+'" aria-pressed="'+(i===v)+'" class="chip" style="height:60px;border-radius:12px;flex-direction:column;justify-content:center;gap:0"><b>'+s[0]+'</b><span style="font-size:12px;opacity:.85">'+s[1]+'</span></button>'}).join('')+'</div></div>'}
+ el.addEventListener('click',function(e){var c=e.target.closest('[data-v]');if(c){v=+c.dataset.v;draw()}});draw()}
+
+function nextDays(){var out=[],d=new Date();d.setHours(12,0,0,0);while(out.length<4){d.setDate(d.getDate()+1);var w=d.getDay();if(w===1||w===3||w===5)out.push(new Date(d))}return out}
+function fmt(d){return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function dateNative(el,id){el.innerHTML='<div class="fl"><label for="'+id+'">Delivery date</label><input class="inp" type="date" id="'+id+'" value="'+iso(nextDays()[0])+'"></div><span class="said">Any day can be picked, including days Metro Dairy does not deliver.</span>'}
+function dateChips(el,id){var days=nextDays(),sel=0,other=false;function draw(){el.innerHTML='<span class="said">Metro Dairy delivers Mon, Wed and Fri. Next ones:</span><div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Delivery date">'+days.map(function(d,i){return '<button type="button" class="chip" data-d="'+i+'" aria-pressed="'+(!other&&sel===i)+'">'+fmt(d)+(i===0?' · soonest':'')+'</button>'}).join('')+'<button type="button" class="chip" data-o="1" aria-pressed="'+other+'">Other date</button></div>'+(other?'<div class="fl"><label for="'+id+'o">Pick or type a date</label><input class="inp" type="date" id="'+id+'o"></div>':'')}
+ el.addEventListener('click',function(e){var c=e.target.closest('[data-d]');if(c){sel=+c.dataset.d;other=false;draw();return}if(e.target.closest('[data-o]')){other=true;draw()}});draw()}
+
+var ROWS=[{n:'Fresh Milk',q:6,u:'bottle',g:'Fridge',st:'Sure'},{n:'Cream 1L',q:2,u:'bottle',g:'Fridge',st:'Check'},{n:'Condensed Milk',q:12,u:'can',g:'Fridge',st:'Sure'},{n:'Oat Milk',q:4,u:'carton',g:'Fridge',st:'Check'},{n:'Coffee Beans',q:3,u:'bag',g:'Dry store',st:'Check'},{n:'Sugar 1kg',q:2,u:'bag',g:'Dry store',st:'Sure'},{n:'Cups 8oz',q:4,u:'sleeve',g:'Dry store',st:'Check'}];
+function clone(){return ROWS.map(function(r){return Object.assign({},r)})}
+function pill(r){return '<span class="pill '+(r.st==='Sure'?'ok':'warn')+'">'+r.st+'</span>'}
+function listOpen(el,id){var R=clone();el.innerHTML='<div style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto">'+R.map(function(r,i){return '<div class="line"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+r.n+'</b>'+pill(r)+'</div><div class="stp">'+'<button type="button" class="b q" data-step="-1" aria-label="Less">−</button><input class="inp" inputmode="decimal" value="'+r.q+'" aria-label="Amount of '+r.n+'"><button type="button" class="b q" data-step="1" aria-label="More">+</button></div>'+unitSel(id+i,r.u)+'<button type="button" class="b q sm bad" style="align-self:flex-end">Remove</button></div>'}).join('')+'</div><span class="said">7 lines, every field open. Scroll the box to feel the length.</span>';bindStep(el)}
+function rowHtml(r,i,open,id){return '<div class="rw"><button type="button" class="top" data-t="'+i+'" aria-expanded="'+open+'"><span class="nm">'+r.n+'</span><span class="qv">'+r.q+' '+r.u+'</span>'+pill(r)+'</button>'+(open?'<div class="more"><div class="stp"><button type="button" class="b q" data-step="-1" aria-label="Less">−</button><input class="inp" inputmode="decimal" value="'+r.q+'" data-r="'+i+'" aria-label="Amount of '+r.n+'"><button type="button" class="b q" data-step="1" aria-label="More">+</button></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+UNITS.slice(0,5).map(function(x){return '<button type="button" class="chip" data-un="'+x+'" data-r="'+i+'" aria-pressed="'+(x===r.u)+'">'+x+'</button>'}).join('')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b sm" data-ok="'+i+'">Looks right</button><button type="button" class="b q sm bad">Remove</button></div></div>':'')+'</div>'}
+function listWire(el,R,draw){
+ bindStepR(el,R);
+ el.addEventListener('click',function(e){var t=e.target.closest('[data-t]');if(t){var i=+t.dataset.t;R.open=R.open===i?-1:i;draw();return}var u=e.target.closest('[data-un]');if(u){R[+u.dataset.r].u=u.dataset.un;draw();return}var k=e.target.closest('[data-ok]');if(k){R[+k.dataset.ok].st='Sure';R.open=-1;draw()}})}
+function bindStepR(el,R){el.addEventListener('click',function(e){var b=e.target.closest('[data-step]');if(!b)return;var inp=b.parentNode.querySelector('input');var v=Math.max(0,(parseFloat(inp.value)||0)+parseInt(b.dataset.step,10));inp.value=v;if(inp.dataset.r!==undefined){var r=R[+inp.dataset.r];r.q=v;r.st='Sure'}sync(b.parentNode)});el.addEventListener('input',function(e){var inp=e.target;if(inp.dataset&&inp.dataset.r!==undefined&&inp.matches('.stp input')){var r=R[+inp.dataset.r];r.q=parseFloat(inp.value)||0;r.st='Sure'}});el.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches('.stp input'))e.target.select()})}
+function listCompact(el,id){var R=clone();R.open=-1;function draw(){el.innerHTML='<div style="display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto">'+R.map(function(r,i){return rowHtml(r,i,R.open===i,id)}).join('')+'</div><span class="said">'+R.filter(function(r){return r.st==='Sure'}).length+' of '+R.length+' lines confirmed. Tap a line to edit it in place.</span>';el.querySelectorAll('.stp').forEach(sync)}
+ listWire(el,R,draw);draw()}
+function listGroups(el,id){var R=clone();R.open=-1;var openG={Fridge:true};function draw(){var gs=['Fridge','Dry store'];el.innerHTML='<div style="display:flex;flex-direction:column;gap:8px">'+gs.map(function(g){var rs=R.map(function(r,i){return [r,i]}).filter(function(x){return x[0].g===g});var done=rs.filter(function(x){return x[0].st==='Sure'}).length;return '<details class="grpd" data-g="'+g+'"'+(openG[g]?' open':'')+'><summary>'+g+'<span class="pill '+(done===rs.length?'ok':'warn')+'">'+done+' of '+rs.length+' confirmed</span></summary><div class="inner">'+rs.map(function(x){return rowHtml(x[0],x[1],R.open===x[1],id)}).join('')+'</div></details>'}).join('')+'</div>';el.querySelectorAll('.stp').forEach(sync)}
+ el.addEventListener('toggle',function(e){var d=e.target;if(d.dataset&&d.dataset.g)openG[d.dataset.g]=d.open},true);
+ listWire(el,R,draw);draw()}
+
+var RM=[{n:'Fresh Milk',q:'6 bottle'},{n:'Cream 1L',q:'2 bottle'},{n:'Oat Milk',q:'4 carton'}];
+function removeDemo(mode){return function(el,id){var L=RM.map(function(r){return Object.assign({},r)}),last=null,hint=true;
+ function draw(){el.innerHTML='<div style="display:flex;flex-direction:column;gap:8px">'+L.map(function(r,i){var body='<span class="nm" style="flex:1;font-weight:600">'+r.n+'</span><span class="qv">'+r.q+'</span>';if(mode==='btn')return '<div class="line" style="flex-direction:row;align-items:center;gap:8px"><span class="nm" style="flex:1;font-weight:600">'+r.n+'</span><span>'+r.q+'</span><button type="button" class="b q sm bad" data-rm="'+i+'">Remove</button></div>';return '<div class="sw" data-i="'+i+'"><div class="under"><button type="button" data-rm="'+i+'">Remove</button></div><div class="over">'+body+(mode==='both'?'<button type="button" class="b q sm bad" data-rm="'+i+'" aria-label="Remove '+r.n+'">✕</button>':'')+'</div></div>'}).join('')+'</div>'+(mode==='swipe'?'<span class="said">Swipe a line to the left. There is no other sign that you can.</span>':mode==='both'?'<span class="said">Swipe left, or tap the ✕. Both do the same.</span>':'')+(last?'<div class="toast" role="status">Removed '+esc(last.r.n)+'<button type="button" class="b sm" data-undo="1">Undo</button></div>':'')+(L.length===0?'<button type="button" class="b q sm" data-reset="1" style="align-self:flex-start">Reset demo</button>':'')}
+ el.addEventListener('click',function(e){var r=e.target.closest('[data-rm]');if(r){var i=+r.dataset.rm;last={r:L[i],i:i};L.splice(i,1);draw();return}if(e.target.closest('[data-undo]')&&last){L.splice(last.i,0,last.r);last=null;draw();return}if(e.target.closest('[data-reset]')){L=RM.map(function(x){return Object.assign({},x)});last=null;draw()}});
+ var st=null;
+ el.addEventListener('pointerdown',function(e){var o=e.target.closest('.over');if(!o||e.target.closest('button'))return;st={o:o,x:e.clientX,base:o.dataset.open==='1'?-96:0};o.classList.add('drag');o.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',function(e){if(!st)return;var dx=Math.max(-96,Math.min(0,st.base+e.clientX-st.x));st.o.style.transform='translateX('+dx+'px)';st.dx=dx});
+ function end(){if(!st)return;var o=st.o,open=(st.dx||0)<-48;o.classList.remove('drag');o.style.transform=open?'translateX(-96px)':'';o.dataset.open=open?'1':'0';st=null}
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);draw()}}
+
+/* ---------- blocks ---------- */
+var B=[
+{k:'item',f:'Item on a line',purpose:'The app must know which one stock item this line is, so it counts once. It already has a good guess from what was said or printed.',vars:[
+ {k:'a',n:'Drop-down of every item',b:itemSelect,why:'<p>Every item sits in one list.</p><p><b>Against:</b> '+S.nng_dd+' calls drop-downs a poor fit for long lists, where people cannot see every choice, and for entries people can simply type.</p>'},
+ {k:'b',n:'Auto-match, tap to change',best:1,b:itemAuto,why:'<p>The match is shown as the answer with a status word. Only a doubtful match asks for a tap, which opens the three closest names and a search.</p><p><b>Why:</b> '+S.zuko+' says to supply the answer when you already know it. '+S.ho+' says autocomplete works better when people know what they are looking for. '+S.bay_ac+' says mobile lists should show 4–8 suggestions.</p>'},
+ {k:'c',n:'Type to search',b:itemType,why:'<p>An empty box. The person types and picks.</p><p><b>Why:</b> '+S.ho+' notes autocomplete speeds entry and shows fewer options. <b>Against:</b> every line needs typing, even when the app already knew the answer.</p>'}]},
+{k:'qty',f:'Quantity counted',purpose:'The app must know how many of an item are on hand. Most lines change a little from the last count, but some jump (48 cans).',vars:[
+ {k:'a',n:'Number field only',b:qtyField,why:'<p>Type the number. The number keypad opens.</p><p><b>Against:</b> a +1 still takes a tap, a type and a confirm. '+S.bay_qty+' found that an unselected default turns a typed 2 into 21.</p>'},
+ {k:'b',n:'Stepper with typeable field',best:1,b:qtyStep,why:'<p>− and + beside a field you can type in. The field selects its whole value when tapped. − greys out at zero.</p><p><b>Why:</b> '+S.nng_step+' says steppers suit small changes and fail when big ones are common, and that a text box between the buttons covers exact values. '+S.bay_qty+' found plus and minus buttons performed best.</p>'},
+ {k:'c',n:'Stepper plus quick amounts',b:qtyChips,why:'<p>The same stepper, plus one-tap chips for usual numbers and “same as last”.</p><p><b>Why:</b> the chips are design judgement, built on '+S.zuko+' (defaults should be easy to change) and '+S.nng_step+'. They save the keypad for odd numbers.</p>'}]},
+{k:'unit',f:'Unit on a line',purpose:'The app must know what the number counts (cans, bottles, cartons). For a known item it is already stored.',vars:[
+ {k:'a',n:'Drop-down on every line',b:unitSelect,why:'<p>Each line carries a unit select.</p><p><b>Against:</b> '+S.smash+' says drop-downs hide options behind extra taps. Here it also asks a question the app can answer.</p>'},
+ {k:'b',n:'Inherited label, tap to change',best:1,b:unitInherit,why:'<p>The stored unit is shown as plain text. “Change” opens chips for the common units, then More and Create new unit.</p><p><b>Why:</b> '+S.zuko+' says to supply what you already know and keep it easy to change. It matches UI rules 13 and 14.</p>'},
+ {k:'c',n:'Chips always shown',b:unitChips,why:'<p>All units are visible as chips.</p><p><b>Why:</b> options stay visible ('+S.smash+'). <b>Against:</b> eight chips on every line use a lot of screen on a long list.</p>'}]},
+{k:'cup',f:'Cup size',purpose:'The app must know which size of drink was sold, because the recipe changes with size. There are only a few sizes.',vars:[
+ {k:'a',n:'Drop-down',b:cupSelect,why:'<p>A select with three sizes.</p><p><b>Against:</b> '+S.smash+' recommends visible options over a drop-down. It takes two taps to change.</p>'},
+ {k:'b',n:'Segmented choice',best:1,b:cupSeg,why:'<p>All sizes in one bar. One tap.</p><p><b>Why:</b> few options, all visible ('+S.smash+'). It takes little height, so it fits many lines.</p>'},
+ {k:'c',n:'Tiles with volume',b:cupTiles,why:'<p>Larger tiles that also show the volume.</p><p><b>Why:</b> clearer for a new person. <b>Against:</b> taller; on a dense screen it costs space.</p>'}]},
+{k:'date',f:'Delivery date for an order',purpose:'The app must know a valid delivery day. It already knows the supplier’s delivery days.',vars:[
+ {k:'a',n:'Date picker, any day',b:dateNative,why:'<p>The phone’s date picker.</p><p><b>Against:</b> it allows days the supplier does not deliver, which are errors the app could have prevented. '+S.nng_date+' says to disable illogical options.</p>'},
+ {k:'b',n:'Valid days as chips, other date on request',best:1,b:dateChips,why:'<p>The next delivery days are chips. “Other date” opens the picker, and typing is allowed.</p><p><b>Why:</b> '+S.nng_date+' says to list the dates when only a few are valid (up to about 10), to allow typing, and to avoid dates that cannot be used.</p>'}]},
+{k:'list',f:'Many lines on one screen',purpose:'The app must let a person check and fix 20 or more lines on a phone, without losing their place.',vars:[
+ {k:'a',n:'Every field open on every line',b:listOpen,why:'<p>Each line shows all its controls.</p><p><b>Against:</b> 7 lines already fill several screens. Nothing is hidden, but nothing stands out either.</p>'},
+ {k:'b',n:'Compact rows, edit in place',b:listCompact,why:'<p>One line per item: name, amount, status. Tap to open its controls under it.</p><p><b>Why:</b> '+S.nng_tab+' says to keep content legible, cut what is not essential and let people open detail on demand.</p>'},
+ {k:'c',n:'Groups with progress, compact rows',best:1,b:listGroups,why:'<p>Rows grouped by place (Fridge, Dry store) with “2 of 4 confirmed”. Same tap-to-edit rows inside.</p><p><b>Why:</b> '+S.nng_tab+' recommends accordions for grouped data because they give an overview and direct access. Counting follows the room (design judgement).</p>'}]},
+{k:'rm',f:'Removing a line',purpose:'The app must let a person delete a wrong line quickly, and get it back if they slipped.',vars:[
+ {k:'a',n:'Visible Remove button',b:removeDemo('btn'),why:'<p>A button on every line, with Undo after.</p><p><b>Why:</b> always visible, works for everyone. <b>Against:</b> it adds a control to every line.</p>'},
+ {k:'b',n:'Swipe only',b:removeDemo('swipe'),why:'<p>Swipe left to reveal Remove.</p><p><b>Against:</b> '+S.nng_sw+' finds swipe has no visible cue, can clash with other gestures and invites accidental deletes. Try it: did you find it before reading the line under the demo?</p>'},
+ {k:'c',n:'Swipe plus visible ✕',best:1,b:removeDemo('both'),why:'<p>Swipe as a shortcut, a visible ✕ as the sure way, Undo after either.</p><p><b>Why:</b> '+S.nng_sw+' says to limit swipe to destructive actions and give a clear undo. Gesture-only controls fail people who cannot make them ('+S.w257+' asks for a no-drag alternative to dragging).</p>'}]}
+];
+
+var picks={};
+function load(){try{var s=localStorage.getItem('inputPicks');if(s)picks=JSON.parse(s)||{}}catch(e){}}
+function save(){try{localStorage.setItem('inputPicks',JSON.stringify(picks))}catch(e){}}
+function build(){
+ var host=$('#blocks');
+ host.innerHTML=B.map(function(bl){return '<section class="blk" aria-labelledby="h-'+bl.k+'"><h2 id="h-'+bl.k+'">'+esc(bl.f)+'</h2><div class="purpose"><b>Purpose</b><p>'+bl.purpose+'</p></div><div class="vars">'+bl.vars.map(function(v){return '<div class="var" data-b="'+bl.k+'" data-v="'+v.k+'"><div class="vh"><h3>'+String.fromCharCode(65+bl.vars.indexOf(v))+' · '+esc(v.n)+'</h3>'+(v.best?'<span class="best">Best fit from research</span>':'')+'</div><div class="demo" id="d-'+bl.k+v.k+'"></div><div class="why">'+v.why+'</div><label class="use"><input type="radio" name="p-'+bl.k+'" value="'+v.k+'">Use this one</label></div>'}).join('')+'</div></section>'}).join('');
+ B.forEach(function(bl){bl.vars.forEach(function(v){v.b($('#d-'+bl.k+v.k),'x'+bl.k+v.k)})});
+ host.addEventListener('change',function(e){var r=e.target;if(r.type!=='radio')return;picks[r.name.slice(2)]=r.value;save();paint()});
+}
+function paint(){
+ B.forEach(function(bl){bl.vars.forEach(function(v){var c=$('[data-b="'+bl.k+'"][data-v="'+v.k+'"]');var on=picks[bl.k]===v.k;c.classList.toggle('pick',on);c.querySelector('input').checked=on})});
+ var names={btn:{A:'A · Black pills',B:'B · Soft squares',C:'C · Sky main button',D:'D · Tactile'},pal:{now:'Current',coffee:'Coffee',forest:'Forest',navy:'Navy',ember:'Ember'},size:{s:'Small',m:'Standard',l:'Large'}};
+ var app=$('#app');var rows=[['Button style',names.btn[app.dataset.btn]],['Colour',names.pal[app.dataset.pal]],['Text size',names.size[app.dataset.size]]];
+ B.forEach(function(bl){var v=bl.vars.filter(function(x){return x.k===picks[bl.k]})[0];rows.push([bl.f,v?String.fromCharCode(65+bl.vars.indexOf(v))+' · '+v.n:null])});
+ $('#picklist').innerHTML=rows.map(function(r){return '<li><span>'+esc(r[0])+'</span>'+(r[1]?'<span>'+esc(r[1])+'</span>':'<span class="none">Not chosen yet</span>')+'</li>'}).join('');
+ window.__txt='Input pattern choices\n'+rows.map(function(r){return '- '+r[0]+': '+(r[1]||'not chosen yet')}).join('\n');
+}
+function group(id,key,opts){var h=$('#'+id);h.innerHTML=opts.map(function(o){return '<button type="button" class="chip" data-val="'+o[0]+'" aria-pressed="false">'+o[1]+'</button>'}).join('');
+ function mark(){h.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',String($('#app').dataset[key]===c.dataset.val))})}
+ h.addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;$('#app').dataset[key]=c.dataset.val;try{localStorage.setItem('inputLook-'+key,c.dataset.val)}catch(x){}mark();paint()});
+ try{var s=localStorage.getItem('inputLook-'+key);if(s&&opts.some(function(o){return o[0]===s}))$('#app').dataset[key]=s}catch(x){}
+ mark()}
+load();build();
+group('g-btn','btn',[['A','A · Black pills'],['B','B · Soft squares'],['C','C · Sky main'],['D','D · Tactile']]);
+group('g-pal','pal',[['now','Current'],['coffee','Coffee'],['forest','Forest'],['navy','Navy'],['ember','Ember']]);
+group('g-size','size',[['s','Small'],['m','Standard'],['l','Large']]);
+paint();
+$('#copy').addEventListener('click',function(){var t=window.__txt,n=$('#copied');function fb(){var a=$('#cptext');a.value=t;a.select();try{document.execCommand('copy');n.textContent='Copied.'}catch(e){n.textContent='Select and copy the text above.'}}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){n.textContent='Copied.'},fb)}else fb()});
+$('#reset').addEventListener('click',function(){picks={};save();paint();$('#copied').textContent='Cleared.'});
+})();
+</script>

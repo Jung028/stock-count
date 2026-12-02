@@ -1,0 +1,24 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Records are present
+        run: |
+          for f in AGENTS.md docs/CONTRACTS.md docs/REQUIREMENTS.md docs/PROGRESS.md docs/AGENT-ACTIONS-LOG.md docs/TASKS.md; do test -f "$f" || { echo "missing $f"; exit 1; }; done
+      - name: Install, lint, typecheck, test
+        run: |
+          if [ -f package.json ]; then
+            bun install --frozen-lockfile
+            bun run lint
+            bun run typecheck
+            bun test
+          else
+            echo "No app yet (see T-001)."
+          fi

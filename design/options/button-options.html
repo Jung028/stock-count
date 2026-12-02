@@ -1,0 +1,271 @@
+<title>Button Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@500;600;700&display=swap">
+<style>
+/* Layout: four button styles side by side, each shown on the same real screen pieces so they can be compared fairly. Single light look, as the UI rules require (rule 1). */
+:root{--bg:#FFFFFF;--fg:#0A0A0A;--muted:#55626D;--line:#E3EBF1;--line2:#C8D6E1;--sky:#8FD0F5;--sky-s:#DDF0FC;--hover:#EEF7FD;--link:#0B6FA8;--bad:#8E1C1B;--bad-bg:#FDE0DD;--ok:#14532D;--ok-bg:#DDF3E4;--warn:#6F4100;--warn-bg:#FFF1C2;
+--pri:#0A0A0A;--ring:#8CCBF2;--font:'Figtree',system-ui,sans-serif;--head:'Bricolage Grotesque',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;font-weight:500;line-height:1.4;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--head);font-weight:800;font-size:34px;line-height:1.05;margin:0;text-wrap:balance}
+.lede{color:var(--muted);max-width:62ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;align-items:start}
+.opt{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.opt header{display:flex;flex-direction:column;gap:4px}
+.tag{font:700 12px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--link)}
+.opt h2{font-family:var(--head);font-weight:800;font-size:22px;margin:0}
+.opt p{margin:0;color:var(--muted);font-size:13px}
+.sec{display:flex;flex-direction:column;gap:8px}
+.lab{font:700 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.foot{display:flex;gap:10px}.foot .b{flex:1}
+.pillrow{display:flex;gap:8px}
+.pill{border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pros{font-size:13px;color:var(--fg);margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.pros li::marker{color:var(--muted)}
+
+/* ---------- shared button base ---------- */
+.b{font:500 13px var(--font);height:36px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid transparent;transition:transform .08s,box-shadow .08s,background .12s;text-align:center}
+.b svg{width:16px;height:16px}
+.b.lg{height:44px;font-size:14px;width:100%}.b.lg svg{width:18px;height:18px}
+.b.sm{height:30px;padding:0 12px;font-size:12px}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.b.dng{background:none;border:0;color:var(--bad);text-decoration:underline;padding:0 8px;font-weight:500}
+.b.dng:hover{background:var(--bad-bg);text-decoration:none}
+.stp{width:100%;justify-content:flex-start;text-align:left;height:44px}
+.stp .sl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}.stp .sn{font-size:11px;font-weight:500;opacity:.8}
+.chip{height:30px;padding:0 14px;font:500 13px var(--font);cursor:pointer;display:inline-flex;align-items:center}
+
+/* ---------- A: current ---------- */
+.A .b{border-radius:999px}
+.A .pr{background:var(--pri);color:#fff;border-color:var(--pri)}.A .pr:hover{background:color-mix(in srgb,var(--pri) 85%,#fff)}
+.A .se{background:#fff;color:var(--fg);border-color:var(--line2)}.A .se:hover{background:var(--hover)}
+.A .chip{border-radius:999px;border:1px solid var(--line2);background:#fff;color:var(--fg)}.A .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.A .stp{border-radius:999px}
+
+/* ---------- B: soft squares, tinted secondary ---------- */
+.B .b{border-radius:12px}
+.B .pr{background:var(--pri);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 1px 2px rgba(10,10,10,.25)}.B .pr:hover{background:color-mix(in srgb,var(--pri) 85%,#fff)}.B .pr:active{transform:translateY(1px)}
+.B .se{background:var(--sky-s);color:var(--fg)}.B .se:hover{background:color-mix(in srgb,var(--sky-s) 75%,var(--sky))}
+.B .b.dng{border-radius:10px}
+.B .chip{border-radius:10px;background:var(--sky-s);color:var(--fg);border:0}.B .chip.on{background:var(--pri);color:#fff}
+.B .stp{border-radius:14px}
+
+/* ---------- C: sky blue primary ---------- */
+.C .b{border-radius:999px}
+.C .pr{background:var(--sky);color:var(--fg);border-color:var(--pri);border-width:2px}.C .pr:hover{background:color-mix(in srgb,var(--sky) 85%,#fff)}
+.C .se{background:#fff;color:var(--fg);border:2px solid var(--pri)}.C .se:hover{background:var(--hover)}
+.C .chip{border-radius:999px;border:2px solid var(--pri);background:#fff;color:var(--fg)}.C .chip.on{background:var(--sky)}
+.C .stp{border-radius:999px}
+
+/* ---------- D: tactile, hard shadow ---------- */
+.D .b{border-radius:12px;border:2px solid var(--pri);box-shadow:0 3px 0 var(--pri)}
+.D .b:active{transform:translateY(3px);box-shadow:0 0 0 var(--pri)}
+.D .pr{background:var(--pri);color:#fff;box-shadow:0 3px 0 #55626D}.D .pr:active{box-shadow:0 0 0 #55626D}
+.D .se{background:#fff;color:var(--fg)}
+.D .b.dng{border:0;box-shadow:none}.D .b.dng:active{transform:none}
+.D .chip{border-radius:10px;border:2px solid var(--pri);background:#fff;color:var(--fg);box-shadow:0 2px 0 var(--pri)}.D .chip.on{background:var(--sky)}
+.D .stp{border-radius:14px}
+
+/* ---------- fields and dropdowns (shared shape, each option sets its own look) ---------- */
+.fl{display:flex;flex-direction:column;gap:4px}
+.fll{font:500 12px var(--font);color:var(--muted)}
+.inp{font:500 13px var(--font);height:36px;padding:0 12px;width:100%;min-width:0;color:var(--fg);background:#fff;border:1px solid var(--line2);border-radius:10px}
+.inp::placeholder{color:#8795A1}
+.inp:focus-visible{outline:3px solid var(--ring);outline-offset:1px}
+.sel{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2355626D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 10px center}
+.err{font-size:12px;color:var(--bad)}
+.stepr{display:flex;gap:6px}.stepr .inp{text-align:center;flex:1}
+.stb{width:36px;height:36px;border:1px solid var(--line2);background:#fff;color:var(--fg);font:500 16px var(--font);border-radius:10px;cursor:pointer;flex:none}
+.srch{position:relative}.srch svg{position:absolute;left:10px;top:10px;width:16px;height:16px;color:var(--muted)}.srch .inp{padding-left:32px}
+.menu{border:1px solid var(--line2);background:#fff;border-radius:12px;padding:4px;box-shadow:0 10px 28px rgba(10,10,10,.14);display:flex;flex-direction:column;gap:1px}
+.mh{font:500 11px var(--font);color:var(--muted);padding:6px 10px 2px}
+.mi{border:0;background:none;text-align:left;font:500 13px var(--font);padding:8px 10px;border-radius:8px;color:var(--fg);cursor:pointer}
+.mi:hover,.mi.cur{background:var(--hover)}.mi.cur::after{content:"\2713";float:right;color:var(--muted)}
+.mi.add{color:var(--link)}
+.msep{height:1px;background:var(--line);margin:3px 6px}
+/* A: current look, smaller */
+.A .inp.is-focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--ring)}.A .inp.is-err{border-color:var(--bad);background:#FFF8F7}
+/* B: filled, no border */
+.B .inp,.B .stb{background:var(--sky-s);border-color:transparent}.B .inp.is-focus{background:#fff;border-color:var(--pri);box-shadow:0 0 0 3px var(--ring)}.B .inp.is-err{background:var(--bad-bg);border-color:transparent}.B .menu{border-color:transparent;border-radius:14px}
+/* C: black outline, sky focus */
+.C .inp,.C .stb{border:2px solid var(--pri)}.C .inp.is-focus{background:var(--hover);box-shadow:0 0 0 3px var(--sky)}.C .inp.is-err{border-color:var(--bad)}.C .menu{border:2px solid var(--pri)}.C .mi:hover,.C .mi.cur{background:var(--sky)}
+/* D: black outline with a small solid shadow; sinks when focused */
+.D .inp,.D .stb{border:2px solid var(--pri);box-shadow:0 2px 0 var(--pri)}.D .inp.is-focus{box-shadow:0 0 0 var(--pri);transform:translateY(2px);background:var(--hover)}.D .inp.is-err{border-color:var(--bad);box-shadow:0 2px 0 var(--bad)}.D .menu{border:2px solid var(--pri);box-shadow:0 3px 0 var(--pri)}.D .mi:hover,.D .mi.cur{background:var(--sky)}
+/* ---------- research changes: 44 px tap area, collapsed rows ---------- */
+.b,.chip,.stb{position:relative}
+.b::after,.chip::after,.stb::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(44px,100%);transform:translateY(-50%)}
+.tap .b::after,.tap .chip::after,.tap .stb::after{outline:1px dashed #D1242F;background:rgba(209,36,47,.06)}
+.tg{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}
+.tg input{width:18px;height:18px;accent-color:var(--pri)}
+.ic{width:36px;padding:0}.b.sm.ic{width:30px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:#fff}
+.ln+.ln{margin-top:-2px}
+.lt{display:flex;flex-direction:column;min-width:0}.lt b{font-weight:600;font-size:14px;overflow-wrap:anywhere}.lt span{font-size:12px;color:var(--muted)}
+.lp{font-weight:600;text-align:right}
+.ln .pill{justify-self:start}.la{display:flex;gap:6px;justify-self:end}
+.ln.open{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ln.open .foot{justify-content:space-between;align-items:center}.ln.open .foot .b{flex:none}
+.lrow{display:flex;justify-content:space-between;font-size:14px}.lrow .muted{color:var(--muted)}
+.A .ln{border-color:var(--line2)}
+.B .ln{background:var(--hover);border-color:transparent}.B .ln.open{background:var(--hover)}
+.C .ln{border:2px solid var(--pri)}
+.D .ln{border:2px solid var(--pri);box-shadow:0 3px 0 var(--pri)}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+
+/* ---------- colour palettes (light only) ---------- */
+.wrap[data-pal="coffee"]{--pri:#3B2A20;--sky:#E8C9A0;--sky-s:#F5EBDD;--hover:#FAF4EC;--link:#8A4B1F;--ring:#E3BF8E;--line:#EDE3D6;--line2:#D9CAB6;--muted:#6B5B4E}
+.wrap[data-pal="forest"]{--pri:#14532D;--sky:#A8DDB8;--sky-s:#E1F3E7;--hover:#F0F9F3;--link:#1F7A43;--ring:#9FD6B1;--line:#DCEBE1;--line2:#C6D9CC;--muted:#4F6256}
+.wrap[data-pal="navy"]{--pri:#12284A;--sky:#9DB8F0;--sky-s:#E3EBFA;--hover:#F1F5FD;--link:#2150B8;--ring:#9DB8F0;--line:#DEE5F3;--line2:#C9D3E6;--muted:#55627A}
+.wrap[data-pal="ember"]{--pri:#1F1F1F;--sky:#FFB77A;--sky-s:#FFEBD9;--hover:#FFF5EB;--link:#B24A00;--ring:#FFC999;--line:#F1E6DB;--line2:#E6D9CC;--muted:#6A5F55}
+.pals{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.pals .lab{margin-right:4px}
+.pals button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 8px;border:1px solid #C8D6E1;background:#fff;border-radius:999px;font:500 13px var(--font);cursor:pointer;color:#0A0A0A}
+.pals button[aria-pressed="true"]{border-color:#0A0A0A;box-shadow:0 0 0 2px #0A0A0A inset}
+.pals i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.pals i+i{margin-left:-8px;border:1px solid #fff}
+</style>
+
+<div class="wrap">
+<div>
+<h1>Button and field options</h1>
+<p class="lede">Four ways the buttons, text fields and dropdowns could look, each shown on the same pieces: the big start button, a normal and a quiet button, a delete link, choice chips, a setup step, a disabled button and the Confirm bar at the bottom of an invoice, then text fields (normal, focused, empty, error, amount stepper, search) and dropdowns (closed and open). Buttons are now smaller and lighter: heights 30, 36 and 44 (were 36, 44 and 56), text 13px (14px on the big button), regular weight. Changes from the research: buttons look small but have a 44 px tap area (turn on the checkbox to see it), a closed invoice line shows one main button plus a "&hellip;" menu, few choices use chips, and fields have labels above. Use the Colour row to try five colour sets on every option. Tell me a letter, a colour, or mix: for example "B shape with C colour".</p>
+<label class="tg"><input type="checkbox" onchange="document.querySelector('.wrap').classList.toggle('tap',this.checked)">Show the 44 px tap area around each button</label>
+<div class="pals"><span class="lab">Colour</span><button type="button" data-p="now" aria-pressed="true" onclick="var w=document.querySelector('.wrap');w.dataset.pal=this.dataset.p;document.querySelectorAll('.pals button').forEach(function(b){b.setAttribute('aria-pressed',b===this?'true':'false')},this)"><i style="background:#0A0A0A"></i><i style="background:#8FD0F5"></i>Current</button><button type="button" data-p="coffee" aria-pressed="false" onclick="var w=document.querySelector('.wrap');w.dataset.pal=this.dataset.p;document.querySelectorAll('.pals button').forEach(function(b){b.setAttribute('aria-pressed',b===this?'true':'false')},this)"><i style="background:#3B2A20"></i><i style="background:#E8C9A0"></i>Coffee</button><button type="button" data-p="forest" aria-pressed="false" onclick="var w=document.querySelector('.wrap');w.dataset.pal=this.dataset.p;document.querySelectorAll('.pals button').forEach(function(b){b.setAttribute('aria-pressed',b===this?'true':'false')},this)"><i style="background:#14532D"></i><i style="background:#A8DDB8"></i>Forest</button><button type="button" data-p="navy" aria-pressed="false" onclick="var w=document.querySelector('.wrap');w.dataset.pal=this.dataset.p;document.querySelectorAll('.pals button').forEach(function(b){b.setAttribute('aria-pressed',b===this?'true':'false')},this)"><i style="background:#12284A"></i><i style="background:#9DB8F0"></i>Navy</button><button type="button" data-p="ember" aria-pressed="false" onclick="var w=document.querySelector('.wrap');w.dataset.pal=this.dataset.p;document.querySelectorAll('.pals button').forEach(function(b){b.setAttribute('aria-pressed',b===this?'true':'false')},this)"><i style="background:#1F1F1F"></i><i style="background:#FFB77A"></i>Ember</button></div>
+</div>
+
+<div class="grid">
+
+<!-- ===== A ===== -->
+<section class="opt A" aria-labelledby="ha">
+<header><span class="tag">A · Now</span><h2 id="ha">Black pills</h2><p>What the prototype has today. Shown so you can compare.</p></header>
+<div class="sec"><span class="lab">Big button</span><button class="b lg pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Start counting</button></div>
+<div class="sec"><span class="lab">Normal and quiet</span><div class="row"><button class="b pr">New order</button><button class="b se">Add item</button><button class="b sm se">Cancel</button><button class="b dng">Delete</button></div></div>
+<div class="sec"><span class="lab">Choices</span><div class="row"><button class="chip on">Mon</button><button class="chip">Tue</button><button class="chip on">Wed</button></div></div>
+<div class="sec"><span class="lab">Setup step</span><button class="b stp se"><span class="sl"><span>2. Upload an invoice</span><span class="sn">We match its items to your stock names.</span></span></button></div>
+<div class="sec"><span class="lab">Disabled</span><div class="row"><button class="b pr" disabled>Confirm</button></div></div>
+<div class="sec"><span class="lab">Invoice bar</span><div class="foot"><button class="b se">Cancel</button><button class="b pr">Confirm invoice</button></div></div>
+<div class="sec"><span class="lab">Text fields</span>
+<div class="fl"><span class="fll">Item name</span><input class="inp" value="Condensed milk" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Focused</span><input class="inp is-focus" value="Cond mi" aria-label="Focused field"></div>
+<div class="fl"><span class="fll">Empty</span><input class="inp" placeholder="e.g. Metro Dairy" aria-label="Empty field"></div>
+<div class="fl"><span class="fll">Needs fixing</span><input class="inp is-err" value="abc" aria-label="Field with error"><span class="err">Enter a number.</span></div>
+<div class="fl"><span class="fll">Amount</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="3" inputmode="decimal" aria-label="Amount"><button class="stb" aria-label="More">+</button></div></div>
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="inp" placeholder="Search stock" aria-label="Search stock"></div></div>
+<div class="sec"><span class="lab">Dropdown, closed</span><div class="fl"><span class="fll">Unit</span><select class="inp sel" aria-label="Unit"><option>carton</option><option>tin</option></select></div></div>
+<div class="sec"><span class="lab">Dropdown, open</span><div class="menu" role="listbox" aria-label="Items"><div class="mh">Closest items</div><button class="mi">Condensed milk</button><button class="mi cur">Carnation milk</button><button class="mi">Fresh milk</button><div class="msep"></div><button class="mi add">+ It is a new item</button></div></div>
+<div class="sec"><span class="lab">Few choices: chips, not a dropdown</span><div class="fl"><span class="fll">Unit</span><div class="row"><button class="chip on">tin</button><button class="chip">pack</button><button class="chip">carton</button><button class="chip">+ New</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, closed</span>
+<div class="ln"><div class="lt"><b>Condensed milk</b><span>3 cartons &middot; 30 tins</span></div><b class="lp">$135.00</b><span class="pill ok">Matched</span><div class="la"><button class="b sm se">Edit</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div>
+<div class="ln"><div class="lt"><b>CNDMLK-10T</b><span>1 carton &middot; 10 tins</span></div><b class="lp">$45.00</b><span class="pill warn">New item</span><div class="la"><button class="b sm pr">Link</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, open</span>
+<div class="ln open"><div class="fl"><span class="fll">Item name</span><input class="inp" value="CNDMLK-10T" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Quantity</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="1" inputmode="decimal" aria-label="Quantity"><button class="stb" aria-label="More">+</button></div></div>
+<div class="fl"><span class="fll">Sold as</span><div class="row"><button class="chip">tin</button><button class="chip">pack</button><button class="chip on">carton</button></div></div>
+<div class="fl"><span class="fll">Price</span><input class="inp" value="45.00" inputmode="decimal" aria-label="Price"></div>
+<div class="lrow"><span class="muted">Line total</span><b>$45.00</b></div>
+<div class="foot"><button class="b sm dng">Remove line</button><button class="b sm se">Link</button><button class="b sm pr">Done</button></div></div></div>
+<ul class="pros"><li>Familiar, clean, calm</li><li>Primary and quiet look alike from a distance</li></ul>
+</section>
+
+<!-- ===== B ===== -->
+<section class="opt B" aria-labelledby="hb">
+<header><span class="tag">B</span><h2 id="hb">Soft squares, tinted quiet buttons</h2><p>Rounded corners instead of pills. Quiet buttons get a light blue fill, so they do not need a border.</p></header>
+<div class="sec"><span class="lab">Big button</span><button class="b lg pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Start counting</button></div>
+<div class="sec"><span class="lab">Normal and quiet</span><div class="row"><button class="b pr">New order</button><button class="b se">Add item</button><button class="b sm se">Cancel</button><button class="b dng">Delete</button></div></div>
+<div class="sec"><span class="lab">Choices</span><div class="row"><button class="chip on">Mon</button><button class="chip">Tue</button><button class="chip on">Wed</button></div></div>
+<div class="sec"><span class="lab">Setup step</span><button class="b stp se"><span class="sl"><span>2. Upload an invoice</span><span class="sn">We match its items to your stock names.</span></span></button></div>
+<div class="sec"><span class="lab">Disabled</span><div class="row"><button class="b pr" disabled>Confirm</button></div></div>
+<div class="sec"><span class="lab">Invoice bar</span><div class="foot"><button class="b se">Cancel</button><button class="b pr">Confirm invoice</button></div></div>
+<div class="sec"><span class="lab">Text fields</span>
+<div class="fl"><span class="fll">Item name</span><input class="inp" value="Condensed milk" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Focused</span><input class="inp is-focus" value="Cond mi" aria-label="Focused field"></div>
+<div class="fl"><span class="fll">Empty</span><input class="inp" placeholder="e.g. Metro Dairy" aria-label="Empty field"></div>
+<div class="fl"><span class="fll">Needs fixing</span><input class="inp is-err" value="abc" aria-label="Field with error"><span class="err">Enter a number.</span></div>
+<div class="fl"><span class="fll">Amount</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="3" inputmode="decimal" aria-label="Amount"><button class="stb" aria-label="More">+</button></div></div>
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="inp" placeholder="Search stock" aria-label="Search stock"></div></div>
+<div class="sec"><span class="lab">Dropdown, closed</span><div class="fl"><span class="fll">Unit</span><select class="inp sel" aria-label="Unit"><option>carton</option><option>tin</option></select></div></div>
+<div class="sec"><span class="lab">Dropdown, open</span><div class="menu" role="listbox" aria-label="Items"><div class="mh">Closest items</div><button class="mi">Condensed milk</button><button class="mi cur">Carnation milk</button><button class="mi">Fresh milk</button><div class="msep"></div><button class="mi add">+ It is a new item</button></div></div>
+<div class="sec"><span class="lab">Few choices: chips, not a dropdown</span><div class="fl"><span class="fll">Unit</span><div class="row"><button class="chip on">tin</button><button class="chip">pack</button><button class="chip">carton</button><button class="chip">+ New</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, closed</span>
+<div class="ln"><div class="lt"><b>Condensed milk</b><span>3 cartons &middot; 30 tins</span></div><b class="lp">$135.00</b><span class="pill ok">Matched</span><div class="la"><button class="b sm se">Edit</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div>
+<div class="ln"><div class="lt"><b>CNDMLK-10T</b><span>1 carton &middot; 10 tins</span></div><b class="lp">$45.00</b><span class="pill warn">New item</span><div class="la"><button class="b sm pr">Link</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, open</span>
+<div class="ln open"><div class="fl"><span class="fll">Item name</span><input class="inp" value="CNDMLK-10T" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Quantity</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="1" inputmode="decimal" aria-label="Quantity"><button class="stb" aria-label="More">+</button></div></div>
+<div class="fl"><span class="fll">Sold as</span><div class="row"><button class="chip">tin</button><button class="chip">pack</button><button class="chip on">carton</button></div></div>
+<div class="fl"><span class="fll">Price</span><input class="inp" value="45.00" inputmode="decimal" aria-label="Price"></div>
+<div class="lrow"><span class="muted">Line total</span><b>$45.00</b></div>
+<div class="foot"><button class="b sm dng">Remove line</button><button class="b sm se">Link</button><button class="b sm pr">Done</button></div></div></div>
+<ul class="pros"><li>Clear difference between main and quiet</li><li>Looks like a normal phone app</li><li>Less playful than pills</li></ul>
+</section>
+
+<!-- ===== C ===== -->
+<section class="opt C" aria-labelledby="hc">
+<header><span class="tag">C</span><h2 id="hc">Sky blue main button</h2><p>The main action is light blue with a black edge, the same blue as the mic button. Everything else is outlined.</p></header>
+<div class="sec"><span class="lab">Big button</span><button class="b lg pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Start counting</button></div>
+<div class="sec"><span class="lab">Normal and quiet</span><div class="row"><button class="b pr">New order</button><button class="b se">Add item</button><button class="b sm se">Cancel</button><button class="b dng">Delete</button></div></div>
+<div class="sec"><span class="lab">Choices</span><div class="row"><button class="chip on">Mon</button><button class="chip">Tue</button><button class="chip on">Wed</button></div></div>
+<div class="sec"><span class="lab">Setup step</span><button class="b stp se"><span class="sl"><span>2. Upload an invoice</span><span class="sn">We match its items to your stock names.</span></span></button></div>
+<div class="sec"><span class="lab">Disabled</span><div class="row"><button class="b pr" disabled>Confirm</button></div></div>
+<div class="sec"><span class="lab">Invoice bar</span><div class="foot"><button class="b se">Cancel</button><button class="b pr">Confirm invoice</button></div></div>
+<div class="sec"><span class="lab">Text fields</span>
+<div class="fl"><span class="fll">Item name</span><input class="inp" value="Condensed milk" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Focused</span><input class="inp is-focus" value="Cond mi" aria-label="Focused field"></div>
+<div class="fl"><span class="fll">Empty</span><input class="inp" placeholder="e.g. Metro Dairy" aria-label="Empty field"></div>
+<div class="fl"><span class="fll">Needs fixing</span><input class="inp is-err" value="abc" aria-label="Field with error"><span class="err">Enter a number.</span></div>
+<div class="fl"><span class="fll">Amount</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="3" inputmode="decimal" aria-label="Amount"><button class="stb" aria-label="More">+</button></div></div>
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="inp" placeholder="Search stock" aria-label="Search stock"></div></div>
+<div class="sec"><span class="lab">Dropdown, closed</span><div class="fl"><span class="fll">Unit</span><select class="inp sel" aria-label="Unit"><option>carton</option><option>tin</option></select></div></div>
+<div class="sec"><span class="lab">Dropdown, open</span><div class="menu" role="listbox" aria-label="Items"><div class="mh">Closest items</div><button class="mi">Condensed milk</button><button class="mi cur">Carnation milk</button><button class="mi">Fresh milk</button><div class="msep"></div><button class="mi add">+ It is a new item</button></div></div>
+<div class="sec"><span class="lab">Few choices: chips, not a dropdown</span><div class="fl"><span class="fll">Unit</span><div class="row"><button class="chip on">tin</button><button class="chip">pack</button><button class="chip">carton</button><button class="chip">+ New</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, closed</span>
+<div class="ln"><div class="lt"><b>Condensed milk</b><span>3 cartons &middot; 30 tins</span></div><b class="lp">$135.00</b><span class="pill ok">Matched</span><div class="la"><button class="b sm se">Edit</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div>
+<div class="ln"><div class="lt"><b>CNDMLK-10T</b><span>1 carton &middot; 10 tins</span></div><b class="lp">$45.00</b><span class="pill warn">New item</span><div class="la"><button class="b sm pr">Link</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, open</span>
+<div class="ln open"><div class="fl"><span class="fll">Item name</span><input class="inp" value="CNDMLK-10T" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Quantity</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="1" inputmode="decimal" aria-label="Quantity"><button class="stb" aria-label="More">+</button></div></div>
+<div class="fl"><span class="fll">Sold as</span><div class="row"><button class="chip">tin</button><button class="chip">pack</button><button class="chip on">carton</button></div></div>
+<div class="fl"><span class="fll">Price</span><input class="inp" value="45.00" inputmode="decimal" aria-label="Price"></div>
+<div class="lrow"><span class="muted">Line total</span><b>$45.00</b></div>
+<div class="foot"><button class="b sm dng">Remove line</button><button class="b sm se">Link</button><button class="b sm pr">Done</button></div></div></div>
+<ul class="pros"><li>Main button stands out on a white page</li><li>Uses your brand blue, not just black</li><li>Heavy outlines feel busy on long lists</li></ul>
+</section>
+
+<!-- ===== D ===== -->
+<section class="opt D" aria-labelledby="hd">
+<header><span class="tag">D</span><h2 id="hd">Tactile, pressable</h2><p>Black edge and a small solid shadow. The button sinks when tapped, so it is obvious it worked, even with wet or gloved hands.</p></header>
+<div class="sec"><span class="lab">Big button</span><button class="b lg pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Start counting</button></div>
+<div class="sec"><span class="lab">Normal and quiet</span><div class="row"><button class="b pr">New order</button><button class="b se">Add item</button><button class="b sm se">Cancel</button><button class="b dng">Delete</button></div></div>
+<div class="sec"><span class="lab">Choices</span><div class="row"><button class="chip on">Mon</button><button class="chip">Tue</button><button class="chip on">Wed</button></div></div>
+<div class="sec"><span class="lab">Setup step</span><button class="b stp se"><span class="sl"><span>2. Upload an invoice</span><span class="sn">We match its items to your stock names.</span></span></button></div>
+<div class="sec"><span class="lab">Disabled</span><div class="row"><button class="b pr" disabled>Confirm</button></div></div>
+<div class="sec"><span class="lab">Invoice bar</span><div class="foot"><button class="b se">Cancel</button><button class="b pr">Confirm invoice</button></div></div>
+<div class="sec"><span class="lab">Text fields</span>
+<div class="fl"><span class="fll">Item name</span><input class="inp" value="Condensed milk" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Focused</span><input class="inp is-focus" value="Cond mi" aria-label="Focused field"></div>
+<div class="fl"><span class="fll">Empty</span><input class="inp" placeholder="e.g. Metro Dairy" aria-label="Empty field"></div>
+<div class="fl"><span class="fll">Needs fixing</span><input class="inp is-err" value="abc" aria-label="Field with error"><span class="err">Enter a number.</span></div>
+<div class="fl"><span class="fll">Amount</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="3" inputmode="decimal" aria-label="Amount"><button class="stb" aria-label="More">+</button></div></div>
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="inp" placeholder="Search stock" aria-label="Search stock"></div></div>
+<div class="sec"><span class="lab">Dropdown, closed</span><div class="fl"><span class="fll">Unit</span><select class="inp sel" aria-label="Unit"><option>carton</option><option>tin</option></select></div></div>
+<div class="sec"><span class="lab">Dropdown, open</span><div class="menu" role="listbox" aria-label="Items"><div class="mh">Closest items</div><button class="mi">Condensed milk</button><button class="mi cur">Carnation milk</button><button class="mi">Fresh milk</button><div class="msep"></div><button class="mi add">+ It is a new item</button></div></div>
+<div class="sec"><span class="lab">Few choices: chips, not a dropdown</span><div class="fl"><span class="fll">Unit</span><div class="row"><button class="chip on">tin</button><button class="chip">pack</button><button class="chip">carton</button><button class="chip">+ New</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, closed</span>
+<div class="ln"><div class="lt"><b>Condensed milk</b><span>3 cartons &middot; 30 tins</span></div><b class="lp">$135.00</b><span class="pill ok">Matched</span><div class="la"><button class="b sm se">Edit</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div>
+<div class="ln"><div class="lt"><b>CNDMLK-10T</b><span>1 carton &middot; 10 tins</span></div><b class="lp">$45.00</b><span class="pill warn">New item</span><div class="la"><button class="b sm pr">Link</button><button class="b sm se ic" aria-label="More actions">&hellip;</button></div></div></div>
+<div class="sec"><span class="lab">Invoice line, open</span>
+<div class="ln open"><div class="fl"><span class="fll">Item name</span><input class="inp" value="CNDMLK-10T" aria-label="Item name"></div>
+<div class="fl"><span class="fll">Quantity</span><div class="stepr"><button class="stb" aria-label="Less">&minus;</button><input class="inp" value="1" inputmode="decimal" aria-label="Quantity"><button class="stb" aria-label="More">+</button></div></div>
+<div class="fl"><span class="fll">Sold as</span><div class="row"><button class="chip">tin</button><button class="chip">pack</button><button class="chip on">carton</button></div></div>
+<div class="fl"><span class="fll">Price</span><input class="inp" value="45.00" inputmode="decimal" aria-label="Price"></div>
+<div class="lrow"><span class="muted">Line total</span><b>$45.00</b></div>
+<div class="foot"><button class="b sm dng">Remove line</button><button class="b sm se">Link</button><button class="b sm pr">Done</button></div></div></div>
+<ul class="pros"><li>Best feedback on tap, built for a busy kitchen</li><li>Looks like a button without guessing</li><li>Most different from today; loud if every row has one</li></ul>
+</section>
+
+</div>
+</div>

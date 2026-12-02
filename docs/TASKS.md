@@ -1,0 +1,166 @@
+# Tasks and phase tracker
+
+Update the status of a task the moment it changes. Statuses: `todo`, `doing`, `blocked`, `review`, `done`.
+Each feature task has its own branch, spec, plan and tests. Work the tasks in ID order unless `Depends on` says otherwise.
+
+## Phase summary
+| Phase | Area | Outcome when the phase is done | Status |
+|---|---|---|---|
+| 0 | Project setup | A green, empty app with CI, layer rules and a database | doing |
+| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | todo |
+| 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
+| 3 | Orders | The app says what is running low and writes one message per supplier | todo |
+| 4 | Reports and more | History, reports and settings | todo |
+| 5 | Research (later) | Decisions on video counting, an own AI model and a POS link | todo |
+
+## Task board
+| ID | Phase | Task | Requirements | Branch | Depends on | Status |
+|---|---|---|---|---|---|---|
+| T-000 | 0 | Repo setup: agent files, docs, CI | none | chore/project-setup | none | review |
+| T-001 | 0 | App scaffold | NFR-06 | chore/app-scaffold | T-000 | doing |
+| T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | todo |
+| T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | todo |
+| T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | todo |
+| T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | todo |
+| T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | todo |
+| T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | todo |
+| T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | todo |
+| T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | todo |
+| T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | todo |
+| T-030 | 3 | Days left | FR-11 | feature/days-left | T-021 | todo |
+| T-031 | 3 | Suppliers and order messages | FR-12, FR-13 | feature/orders | T-030 | todo |
+| T-040 | 4 | History | FR-14 | feature/history | T-014 | todo |
+| T-041 | 4 | Reports | FR-15 | feature/reports | T-040 | todo |
+| T-042 | 4 | Settings | FR-16 | feature/settings | T-031 | todo |
+| T-050 | 5 | Research | FR-17 | feature/research-later | T-031 | todo |
+
+Every feature task also needs: spec written, plan written, unit tests, integration test (see Definition of done). Track those in the task's own spec and plan files, not in this table.
+
+---
+
+## Task details
+
+### T-000 Repo setup
+- **Goal:** Give every agent the same rules and records.
+- **Build:** `AGENTS.md`, `CLAUDE.md`, `docs/*` (requirements, contracts, architecture, coding rules, progress, log), PR template, CI.
+- **Done when:** The PR is merged into `main`. CI finds all record files.
+- **Status note:** Pushed on `chore/project-setup`, waiting for review.
+
+### T-001 App scaffold
+- **Goal:** An empty app that runs, with every quality gate already on.
+- **Build:**
+  - Bun project with TanStack Start, React 19, Tailwind v4, strict TypeScript.
+  - One placeholder home route.
+  - ESLint with a rule that stops wrong-way imports (ui -> application -> domain <- infrastructure).
+  - Empty feature folders: count, stock, menu, orders, reports, each with domain, application, infrastructure, ui.
+  - Scripts: `dev`, `build`, `lint`, `typecheck`, `test`. `.env.example`.
+- **Contracts:** none.
+- **Tests:** Unit: the layer rule rejects bad imports and allows good ones. Integration: the home route exports a component.
+- **Done when:** `bun run lint`, `typecheck`, `test` and `build` all pass, and CI is green.
+- **Spec and plan:** `docs/superpowers/specs/2026-12-01-app-scaffold-design.md`, `docs/superpowers/plans/2026-12-01-app-scaffold-plan.md`.
+- **Status note:** Spec, plan, dependencies, tsconfig, folders and two tests exist. Still to do: ESLint config, home route, Vite and Tailwind config, full run.
+
+### T-002 Supabase base
+- **Goal:** A database the app can talk to, with no secrets in the repo.
+- **Build:** Supabase project, `supabase/migrations/` folder, first migration for `stock_items`, `stock_item_aliases` and `suppliers`, a server-only client, `.env.example` kept current.
+- **Contracts:** Database objects `stock_items`, `stock_item_aliases`, `suppliers`.
+- **Tests:** Integration: the migration applies to an empty database; the client reads an inserted row.
+- **Done when:** Migrations run from scratch, and a search finds no keys in the repo (NFR-04).
+
+### T-010 Stock domain
+- **Goal:** The business rules for stock, with no framework code.
+- **Build:** `StockItem`, `Draft` and `DraftLine` types; unit maths (units added = quantity x carton size x pack size); `lineProblems()`, the single check for whether a draft line can be confirmed.
+- **Contracts:** Domain types, section "Domain types". Update first if a field changes.
+- **Tests:** Unit: unit maths for loose, carton and pack items; `lineProblems()` for each problem type; confirmed and temporary lines.
+- **Done when:** All rules covered by unit tests, and the domain imports nothing from outside itself.
+
+### T-011 Ledger
+- **Goal:** Stock on hand is always a sum of add-only rows (NFR-03).
+- **Build:** `movements` table, `stock_on_hand` view, `MovementRepository` (C-002) on Supabase.
+- **Contracts:** C-002, `movements`, `stock_on_hand`.
+- **Tests:** Unit: repository against a fake. Integration: add rows, then read on hand; updates and deletes are refused.
+- **Done when:** A correction is a new row, and every number on hand traces to rows.
+
+### T-012 Voice input and text parser
+- **Goal:** Turn speech into item lines, even when the AI is down (NFR-02).
+- **Build:** `SpeechInput` (C-005) with the Web Speech API; `TextParser` (C-001) with a regex parser; server function `parseText` (S-001) calling claude-haiku-4-5 and falling back to the regex parser on error.
+- **Contracts:** C-001, C-005, S-001.
+- **Tests:** Unit: regex parser on spoken quantities ("two cartons", "half a bag"). Integration: AI failure falls back to regex with no user-facing error.
+- **Done when:** A spoken sentence produces item lines both with and without the AI.
+
+### T-013 Alias matching
+- **Goal:** Match what people say ("oat", "oaty") to the right stock item.
+- **Build:** `StockItemRepository` (C-004) with `findByAlias`; an alias matcher in the application layer; an unmatched name becomes a `pending` draft line.
+- **Contracts:** C-004.
+- **Tests:** Unit: exact, case, plural and unknown names. Integration: parsed lines resolve to stored items.
+- **Done when:** Known aliases match, and unknown names are flagged, never guessed.
+
+### T-014 Draft, review and confirm
+- **Goal:** Nothing reaches the ledger without a person checking it.
+- **Build:** `DraftRepository` (C-003); use cases `recordCount` (U-001) and `confirmDraft` (U-002); count screen with review and edit, one-handed on a phone (NFR-01).
+- **Contracts:** C-003, U-001, U-002.
+- **Tests:** Unit: confirm is refused while `lineProblems()` is not empty. Integration: voice text -> draft -> fix a line -> confirm -> ledger rows -> stock on hand.
+- **Done when:** The full count flow works end to end.
+
+### T-015 Invoice lines
+- **Goal:** Add deliveries from an invoice without double counting.
+- **Build:** Typed or photographed invoice lines become draft lines; lines dated before the latest count are skipped (FR-08); same review and confirm path as counts.
+- **Contracts:** Likely a new parser port for photos. Add it to `CONTRACTS.md` first.
+- **Tests:** Unit: the before-latest-count rule. Integration: an invoice with old and new lines adds only the new ones.
+- **Done when:** Skipped lines are shown to the person with a reason.
+
+### T-020 Menu, recipes, cup sizes
+- **Goal:** Know what each drink uses.
+- **Build:** Menu items, recipes (item and amount per drink), cup sizes; an editor screen.
+- **Contracts:** New tables for menu and recipes. Add them to `CONTRACTS.md` first.
+- **Tests:** Unit: recipe amounts per size. Integration: create a drink with sizes and read it back.
+- **Done when:** A drink has a recipe for each size.
+
+### T-021 Log a sale
+- **Goal:** Selling a drink lowers stock.
+- **Build:** Use case `logSale` (U-003) writes usage rows to the ledger; log-sale screen.
+- **Contracts:** U-003.
+- **Tests:** Unit: a large flat white writes the right rows. Integration: logging a sale lowers stock on hand.
+- **Done when:** Usage is traceable to the sale.
+
+### T-030 Days left
+- **Goal:** Show how long each item will last.
+- **Build:** Daily use from recent usage rows; `daysLeft` on `OnHand`; low-stock list.
+- **Contracts:** `OnHand.daysLeft` (derived, never stored).
+- **Tests:** Unit: days left with steady, zero and missing history. Integration: usage rows change days left.
+- **Done when:** Items under their threshold appear in the low list.
+
+### T-031 Suppliers and order messages
+- **Goal:** One message per supplier, ready to send.
+- **Build:** `SupplierRepository` (C-006) with delivery day, lead days and message template; use case `buildOrders` (U-004); orders screen with a copy button.
+- **Contracts:** C-006, U-004.
+- **Tests:** Unit: quantities up to target, grouping by supplier. Integration: low items produce one message per supplier.
+- **Done when:** Items already on order are not listed again.
+
+### T-040 History
+- **Goal:** See what happened and when.
+- **Build:** A list of counts and movements, filterable by item and date.
+- **Tests:** Integration: confirmed counts appear in history.
+- **Done when:** Each row links back to its draft.
+
+### T-041 Reports
+- **Goal:** Answer questions from the ledger.
+- **Build:** Reports for usage, count error, stock-outs and over-orders per month, read from the ledger.
+- **Tests:** Unit: each measure on a known set of rows.
+- **Done when:** Before and after numbers can be shown to the manager.
+
+### T-042 Settings
+- **Goal:** Let the owner manage units, items and suppliers without a developer.
+- **Build:** Settings screens for units, stock items and suppliers.
+- **Tests:** Integration: edit an item and see it in the count flow.
+- **Done when:** No data change needs a migration.
+
+### T-050 Research
+- **Goal:** Decide, with evidence, on the later ideas.
+- **Build:** A written finding for each: video counting, an own AI model, a POS link. No production code.
+- **Done when:** Each finding says build, wait or drop, with reasons.
+
+---
+
+## Definition of done
+Spec and plan written, branch merged by PR, unit and integration tests pass, lint and typecheck pass, contracts updated, requirement and task rows updated, progress and log lines added.

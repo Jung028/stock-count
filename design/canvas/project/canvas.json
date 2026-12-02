@@ -1,0 +1,268 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "CheckInvoice.dc.html": {
+      "h": 1300,
+      "title": "Check invoice",
+      "w": 390,
+      "x": 940,
+      "y": 4700
+    },
+    "Components.dc.html": {
+      "h": 1180,
+      "title": "Components",
+      "w": 1200,
+      "x": 0,
+      "y": 700
+    },
+    "CupSizes.dc.html": {
+      "h": 844,
+      "title": "Cup sizes",
+      "w": 390,
+      "x": 470,
+      "y": 3500
+    },
+    "EditCup.dc.html": {
+      "h": 844,
+      "title": "Edit cup size",
+      "w": 390,
+      "x": 940,
+      "y": 8200
+    },
+    "EditItem.dc.html": {
+      "h": 1400,
+      "title": "Edit item",
+      "w": 390,
+      "x": 1410,
+      "y": 4700
+    },
+    "EditRecipe.dc.html": {
+      "h": 1200,
+      "title": "Edit recipe",
+      "w": 390,
+      "x": 940,
+      "y": 6500
+    },
+    "History.dc.html": {
+      "h": 844,
+      "title": "Count history",
+      "w": 390,
+      "x": 1880,
+      "y": 3500
+    },
+    "ImportMenu.dc.html": {
+      "h": 844,
+      "title": "Import menu",
+      "w": 390,
+      "x": 0,
+      "y": 6500
+    },
+    "Invoices.dc.html": {
+      "h": 844,
+      "title": "Invoices",
+      "w": 390,
+      "x": 940,
+      "y": 3500
+    },
+    "LogSale.dc.html": {
+      "h": 844,
+      "title": "Log a sale",
+      "w": 390,
+      "x": 1410,
+      "y": 6500
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "title": "Home",
+      "w": 390,
+      "x": 0,
+      "y": 2300
+    },
+    "Menu.dc.html": {
+      "h": 844,
+      "title": "Menu",
+      "w": 390,
+      "x": 940,
+      "y": 2300
+    },
+    "MenuItem.dc.html": {
+      "h": 844,
+      "title": "Menu item",
+      "w": 390,
+      "x": 470,
+      "y": 6500
+    },
+    "More.dc.html": {
+      "h": 844,
+      "title": "More",
+      "w": 390,
+      "x": 1880,
+      "y": 2300
+    },
+    "NewOrder.dc.html": {
+      "h": 1100,
+      "title": "New order",
+      "w": 390,
+      "x": 0,
+      "y": 8200
+    },
+    "Orders.dc.html": {
+      "h": 844,
+      "title": "Orders",
+      "w": 390,
+      "x": 1410,
+      "y": 2300
+    },
+    "Palette.dc.html": {
+      "h": 600,
+      "title": "Palette and type",
+      "w": 1200,
+      "x": 0,
+      "y": 0
+    },
+    "Reports.dc.html": {
+      "h": 844,
+      "title": "Sales and reports",
+      "w": 390,
+      "x": 1410,
+      "y": 3500
+    },
+    "StartCounting.dc.html": {
+      "h": 844,
+      "title": "Start counting",
+      "w": 390,
+      "x": 0,
+      "y": 4700
+    },
+    "Stock.dc.html": {
+      "h": 844,
+      "title": "Stock",
+      "w": 390,
+      "x": 470,
+      "y": 2300
+    },
+    "SupplierDays.dc.html": {
+      "h": 1000,
+      "title": "Add supplier / delivery days",
+      "w": 390,
+      "x": 470,
+      "y": 8200
+    },
+    "Suppliers.dc.html": {
+      "h": 844,
+      "title": "Suppliers",
+      "w": 390,
+      "x": 0,
+      "y": 3500
+    },
+    "Type.dc.html": {
+      "h": 760,
+      "title": "Type scale",
+      "w": 900,
+      "x": 1280,
+      "y": 0
+    },
+    "UploadInvoice.dc.html": {
+      "h": 844,
+      "title": "Upload invoice",
+      "w": 390,
+      "x": 470,
+      "y": 4700
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-29T11:30:00Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/artifact/21DGvxn87nEUeeJNvZiKzn",
+      "copiedAt": "2026-11-29T11:30:00Z",
+      "namespace": "vsc",
+      "title": "Voice Stock Count Design System",
+      "version": null
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t0": {
+      "kind": "title1",
+      "maxW": 1200,
+      "text": "Design system",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 1900,
+      "text": "Core screens",
+      "w": 240,
+      "x": 0,
+      "y": 2240
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 1900,
+      "text": "Admin pages",
+      "w": 240,
+      "x": 0,
+      "y": 3440
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 1900,
+      "text": "Stock dialogs",
+      "w": 240,
+      "x": 0,
+      "y": 4640
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 1900,
+      "text": "Menu and sales dialogs",
+      "w": 240,
+      "x": 0,
+      "y": 6440
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 1900,
+      "text": "Order and admin dialogs",
+      "w": 240,
+      "x": 0,
+      "y": 8140
+    }
+  },
+  "order": [
+    "Palette.dc.html",
+    "Type.dc.html",
+    "Components.dc.html",
+    "Main.dc.html",
+    "Stock.dc.html",
+    "Menu.dc.html",
+    "Orders.dc.html",
+    "More.dc.html",
+    "Suppliers.dc.html",
+    "CupSizes.dc.html",
+    "Invoices.dc.html",
+    "Reports.dc.html",
+    "History.dc.html",
+    "StartCounting.dc.html",
+    "UploadInvoice.dc.html",
+    "CheckInvoice.dc.html",
+    "EditItem.dc.html",
+    "ImportMenu.dc.html",
+    "MenuItem.dc.html",
+    "EditRecipe.dc.html",
+    "LogSale.dc.html",
+    "NewOrder.dc.html",
+    "SupplierDays.dc.html",
+    "EditCup.dc.html"
+  ],
+  "pages": [],
+  "title": "Voice Stock Count Screens"
+}

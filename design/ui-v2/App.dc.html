@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice Stock Count app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #2150B8;outline-offset:2px}
+.pg{flex-grow:1;min-height:0;overflow:auto;padding:24px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.eye{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2150B8}
+.t1{margin:6px 0 0;font-size:30px;line-height:1.1;font-weight:800}
+.sub{margin-top:6px;color:#5B6470;font-size:15px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.btn{height:56px;border-radius:999px;border:0;background:#0A0A0A;color:#fff;font-size:17px;font-weight:700;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex-shrink:0}
+.btn:disabled{background:#C9CFD6;color:#3B4450;cursor:not-allowed}
+.b2{height:44px;border-radius:999px;border:1px solid #6B7B88;background:#fff;color:#0A0A0A;font-weight:700;padding:0 18px;font-size:15px;flex-shrink:0}
+.b2.full{width:100%}
+.chip{height:44px;padding:0 16px;border-radius:999px;border:1px solid #6B7B88;background:#fff;font-weight:700;font-size:15px;color:#0A0A0A}
+.chip.on{background:#0A0A0A;border-color:#0A0A0A;color:#fff}
+.rb{width:44px;height:44px;border-radius:999px;border:1px solid #6B7B88;background:#fff;color:#0A0A0A;font-size:22px;font-weight:600;line-height:1;padding:0;flex-shrink:0;display:grid;place-items:center}
+.rb.big{width:56px;height:56px}
+.x{width:44px;height:44px;border-radius:999px;border:1px solid #6B7B88;background:#fff;color:#0A0A0A;font-size:18px;padding:0;flex-shrink:0;display:grid;place-items:center}
+.num{width:64px;height:44px;border:1px solid #6B7B88;border-radius:12px;text-align:center;font-weight:700;font-size:18px;box-sizing:border-box;color:#0A0A0A;background:#fff;min-width:0}
+.inp{height:48px;border:1px solid #6B7B88;border-radius:12px;padding:0 14px;font-weight:500;color:#0A0A0A;box-sizing:border-box;width:100%;background:#fff;font-size:16px}
+.card{border:1px solid #6B7B88;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.soft{background:#F4F6F8;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:14px;font-weight:700;color:#5B6470}
+.mut{color:#5B6470;font-size:14px}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid #E2E6EA;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:#0A0A0A;padding:0}
+.rowd{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid #E2E6EA}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.ok{background:#E6F4EC;color:#067647}.warn{background:#FEF0C7;color:#B54708}.bad{background:#FDE8E6;color:#B42318}.neu{background:#F4F6F8;color:#5B6470}
+.seg{display:flex;border:1px solid #6B7B88;border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:15px;color:#0A0A0A;line-height:1.2}
+.seg button.on{background:#0A0A0A;color:#fff}
+.bar{height:8px;border-radius:99px;background:#E2E6EA;overflow:hidden}.bar i{display:block;height:100%;background:#0A0A0A}
+.lnk{height:44px;border:0;background:none;color:#2150B8;font-weight:700;font-size:14px;padding:0 4px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #E2E6EA;padding:6px 4px 18px;background:#fff;flex-shrink:0}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:#5B6470;min-height:52px;justify-content:center;padding:0}
+.tab.on{color:#0A0A0A;font-weight:800}
+.tab b{font-size:20px;line-height:1}
+.warnbox{border:2px solid #B54708;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.toast{position:absolute;left:20px;right:20px;bottom:92px;background:#0A0A0A;color:#fff;border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;text-align:center}
+.line{padding:14px 0;border-bottom:1px solid #E2E6EA;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;gap:8px;min-height:32px}
+.step{display:flex;align-items:center;gap:8px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#fff;color:#0A0A0A;display:flex;flex-direction:column;font-size:17px;line-height:1.35;overflow:hidden;position:relative">
+
+<sc-if value="{{ s.home }}" hint-placeholder-val="{{ true }}">
+<div class="pg">
+<div><div class="eye">Kopi &amp; Co · Sydney</div><h1 class="t1" style="font-size:32px">Today</h1><div class="sub">Say what you have. Check it. Confirm.</div></div>
+<button class="btn" onClick="{{ go.count }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Start counting</button>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>Running low</b><span class="mut">{{ lowCount }}</span></div>
+<sc-if value="{{ noLow }}" hint-placeholder-val="{{ false }}"><div class="mut">Nothing is running low.</div></sc-if>
+<sc-for list="{{ lowRows }}" as="r" hint-placeholder-count="3">
+<button class="row" onClick="{{ r.open }}"><span style="flex-grow:1;font-weight:600">{{ r.n }}</span><span class="pill {{ r.cls }}">{{ r.tag }}</span></button>
+</sc-for>
+</div>
+<div class="soft"><div class="lbl">Next order deadline</div><div style="font-size:20px;font-weight:700">{{ nextOrder.title }}</div><div class="mut">{{ nextOrder.sub }}</div>
+<button class="b2 full" style="margin-top:6px" onClick="{{ go.order }}">Make this order</button></div>
+<div style="display:flex;gap:8px"><button class="b2" style="flex:1" onClick="{{ go.sale }}">Log a sale</button><button class="b2" style="flex:1" onClick="{{ go.invoice }}">Add invoice</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.count }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">Count stock</div><h1 class="t1" style="font-size:32px">Where are you?</h1></div><button class="x" aria-label="Close" onClick="{{ go.home }}">✕</button></div>
+<div class="seg"><sc-for list="{{ locs }}" as="l" hint-placeholder-count="3"><button class="{{ l.on }}" onClick="{{ l.pick }}">{{ l.n }}</button></sc-for></div>
+<div class="soft" style="min-height:140px"><div class="lbl">{{ listenLabel }}</div><div style="font-size:19px;font-weight:600;line-height:1.4">{{ transcript }}</div></div>
+<div style="display:flex;justify-content:center;padding:8px 0"><button aria-label="{{ micLabel }}" onClick="{{ mic }}" style="width:104px;height:104px;border-radius:999px;border:0;background:{{ micBg }};color:#fff;display:grid;place-items:center;box-shadow:0 0 0 12px #E2E6EA"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div>
+<label class="lbl" style="display:flex;flex-direction:column;gap:6px">Or type it<input class="inp" value="{{ typed }}" placeholder="e.g. 3 cartons oat milk, 2 bags sugar" onChange="{{ setTyped }}"></label>
+<button class="btn" onClick="{{ toReview }}">Done, check my count</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.review }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">{{ voiceLoc }}</div><h1 class="t1">Check your count</h1><div class="sub">Nothing changes until you confirm.</div></div><button class="x" aria-label="Back" onClick="{{ go.count }}">←</button></div>
+<div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex-grow:1"><i style="width:{{ rvPct }}%"></i></div><span class="mut" style="font-weight:700">{{ rvSure }} of {{ rvTotal }} ready</span></div>
+<sc-if value="{{ rvEmpty }}" hint-placeholder-val="{{ false }}"><div class="soft"><b>No lines yet.</b><div class="mut">Go back and say or type what you counted.</div></div></sc-if>
+<div>
+<sc-for list="{{ rvLines }}" as="l" hint-placeholder-count="3">
+<div class="line">
+<div class="top"><div style="flex-grow:1;min-width:0"><b>{{ l.name }}</b><div class="mut">Heard “{{ l.said }}”</div></div><span class="pill {{ l.cls }}">{{ l.tag }}</span><button class="x" aria-label="Remove line" onClick="{{ l.remove }}">✕</button></div>
+<sc-if value="{{ l.isCheck }}" hint-placeholder-val="{{ false }}"><div class="warnbox"><div class="mut" style="font-weight:700">Which one did you mean?</div><div class="wrap"><sc-for list="{{ l.cands }}" as="c" hint-placeholder-count="2"><button class="chip" onClick="{{ c.pick }}">{{ c.n }}</button></sc-for><button class="chip" onClick="{{ l.makeNew }}">New item</button></div></div></sc-if>
+<sc-if value="{{ l.isNew }}" hint-placeholder-val="{{ false }}"><div class="mut">Not in your stock list. It will be added as a new item.</div></sc-if>
+<div class="step"><button class="rb" aria-label="Less" onClick="{{ l.less }}">−</button><input class="num" value="{{ l.qty }}" aria-label="Quantity" onChange="{{ l.setQty }}"><button class="rb" aria-label="More" onClick="{{ l.more }}">+</button><span style="margin-left:6px;font-weight:700">{{ l.unit }}</span><button class="lnk" onClick="{{ l.toggleUnit }}">Change</button></div>
+<sc-if value="{{ l.unitOpen }}" hint-placeholder-val="{{ false }}"><div class="soft"><div class="lbl">Counted in</div><div class="wrap"><sc-for list="{{ l.units }}" as="u" hint-placeholder-count="4"><button class="chip {{ u.on }}" onClick="{{ u.pick }}">{{ u.n }}</button></sc-for></div></div></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ rvUndo }}" hint-placeholder-val="{{ false }}"><div class="soft" style="flex-direction:row;align-items:center"><span style="flex-grow:1;font-size:15px"><b>{{ rvUndoName }}</b> removed</span><button class="lnk" style="font-size:15px" onClick="{{ undo }}">Undo</button></div></sc-if>
+<button class="btn" disabled="{{ confirmOff }}" onClick="{{ confirmCount }}">{{ confirmLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.stock }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div><div class="eye">Stock</div><h1 class="t1" style="font-size:32px">What you have</h1></div>
+<input class="inp" value="{{ q }}" placeholder="Search items" aria-label="Search items" onChange="{{ setQ }}">
+<sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}"><div class="soft"><b>No items match “{{ q }}”.</b></div></sc-if>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div class="card" style="padding:0 16px 4px;gap:0">
+<button class="row" style="min-height:64px;border-bottom:0" onClick="{{ g.toggle }}"><div style="flex-grow:1"><b>{{ g.n }}</b><div class="mut">{{ g.sub }}</div></div><div class="bar" style="width:56px"><i style="width:{{ g.pct }}%"></i></div><span aria-hidden="true">{{ g.arrow }}</span></button>
+<sc-if value="{{ g.open }}" hint-placeholder-val="{{ true }}">
+<div>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3"><button class="row" onClick="{{ r.open }}" style="min-height:56px"><span style="flex-grow:1;font-weight:600">{{ r.n }}</span><span style="font-weight:700">{{ r.qtyTxt }}</span><span class="pill {{ r.cls }}">{{ r.tag }}</span></button></sc-for>
+<div style="padding:10px 0 12px"><button class="b2 full" onClick="{{ g.count }}">Count {{ g.n }}</button></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.item }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">{{ it.loc }}</div><h1 class="t1">{{ it.n }}</h1><div style="margin-top:8px"><span class="pill {{ it.cls }}">{{ it.tag }}</span></div></div><button class="x" aria-label="Back" onClick="{{ go.stock }}">←</button></div>
+<div><div class="lbl">On hand ({{ it.unit }})</div><div class="step" style="margin-top:8px"><button class="rb big" aria-label="Less" onClick="{{ it.less }}">−</button><input class="num" style="flex-grow:1;height:56px;font-size:24px;font-weight:800" value="{{ it.qty }}" aria-label="On hand" onChange="{{ it.setQty }}"><button class="rb big" aria-label="More" onClick="{{ it.more }}">+</button></div></div>
+<div><div class="lbl">Counted in</div><div class="wrap" style="margin-top:8px"><sc-for list="{{ it.units }}" as="u" hint-placeholder-count="4"><button class="chip {{ u.on }}" onClick="{{ u.pick }}">{{ u.n }}</button></sc-for></div></div>
+<div><div class="lbl">Order when below ({{ it.unit }})</div><div class="step" style="margin-top:8px"><button class="rb" aria-label="Less" onClick="{{ it.minLess }}">−</button><input class="num" value="{{ it.min }}" aria-label="Order level" onChange="{{ it.setMin }}"><button class="rb" aria-label="More" onClick="{{ it.minMore }}">+</button></div></div>
+<div class="soft"><div class="lbl">Supplier</div><div style="font-weight:700">{{ it.sup }}</div></div>
+<button class="btn" onClick="{{ go.stock }}">Save</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.menu }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div><div class="eye">Menu</div><h1 class="t1" style="font-size:32px">What you sell</h1></div>
+<button class="btn" onClick="{{ go.sale }}">Log a sale</button>
+<div class="card" style="gap:0;padding:0 16px">
+<sc-for list="{{ drinkRows }}" as="d" hint-placeholder-count="3"><div class="rowd"><div style="flex-grow:1"><b>{{ d.n }}</b><div class="mut">{{ d.sizes }}</div></div><span style="font-weight:700">{{ d.sold }} sold</span></div></sc-for>
+</div>
+<button class="b2 full" onClick="{{ go.addmenu }}">Add menu item</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.addmenu }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">Menu</div><h1 class="t1">Add menu item</h1></div><button class="x" aria-label="Back" onClick="{{ go.menu }}">←</button></div>
+<label class="lbl" style="display:flex;flex-direction:column;gap:6px">Name<input class="inp" value="{{ nm.name }}" placeholder="e.g. Iced Milo" onChange="{{ setNmName }}"></label>
+<div><div class="lbl">How do you make it?</div><div class="seg" style="margin-top:8px"><sc-for list="{{ nmKind }}" as="k" hint-placeholder-count="2"><button class="{{ k.on }}" onClick="{{ k.pick }}">{{ k.n }}</button></sc-for></div>
+<div class="mut" style="margin-top:8px">Single serving: one cup or plate each time. Batch: one big pot or jug that you pour cups from.</div></div>
+<sc-if value="{{ isBatchNm }}" hint-placeholder-val="{{ false }}">
+<div><div class="lbl">The batch makes</div><div class="step" style="margin-top:8px"><input class="num" style="width:110px" value="{{ nm.yield }}" aria-label="Batch amount" onChange="{{ setYield }}"><div class="wrap"><sc-for list="{{ nmYu }}" as="u" hint-placeholder-count="2"><button class="chip {{ u.on }}" onClick="{{ u.pick }}">{{ u.n }}</button></sc-for></div></div></div>
+<div><div class="lbl">Cup sizes you sell from it</div><div class="wrap" style="margin-top:8px"><sc-for list="{{ nmSizes }}" as="z" hint-placeholder-count="3"><button class="chip {{ z.on }}" onClick="{{ z.toggle }}">{{ z.n }}</button></sc-for></div></div>
+</sc-if>
+<div><div class="lbl">What goes in it (from your stock)</div><div class="wrap" style="margin-top:8px"><sc-for list="{{ nmItems }}" as="z" hint-placeholder-count="4"><button class="chip {{ z.on }}" onClick="{{ z.toggle }}">{{ z.n }}</button></sc-for></div></div>
+<sc-for list="{{ nmIngs }}" as="g" hint-placeholder-count="2">
+<div class="card"><div class="top"><b style="flex-grow:1">{{ g.n }}</b><button class="x" aria-label="Remove ingredient" onClick="{{ g.remove }}">✕</button></div>
+<div class="lbl">{{ g.per }}</div>
+<div class="step"><input class="num" style="width:90px" value="{{ g.a }}" inputmode="decimal" placeholder="0" aria-label="Amount" onChange="{{ g.setA }}"><div class="wrap"><sc-for list="{{ g.units }}" as="u" hint-placeholder-count="3"><button class="chip {{ u.on }}" onClick="{{ u.pick }}">{{ u.n }}</button></sc-for></div></div>
+<sc-if value="{{ g.needPk }}" hint-placeholder-val="{{ true }}"><div class="soft"><div class="lbl">So stock can drop in the right amount</div><div class="step"><span style="font-weight:700">1 {{ g.stockUnit }} =</span><input class="num" style="width:90px" value="{{ g.pk }}" inputmode="decimal" aria-label="Pack size" onChange="{{ g.setPk }}"><span style="font-weight:700">{{ g.pkU }}</span></div></div></sc-if>
+</div>
+</sc-for>
+<div class="mut">Add a name, an amount for each ingredient{{ batchHint }} to save.</div>
+<button class="btn" disabled="{{ nmOff }}" onClick="{{ saveMenu }}">Save menu item</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.sale }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">Menu</div><h1 class="t1" style="font-size:32px">Log a sale</h1><div class="sub">Stock drops by what the recipe uses.</div></div><button class="x" aria-label="Close" onClick="{{ go.menu }}">✕</button></div>
+<div><div class="lbl">Drink</div><div class="wrap" style="margin-top:8px"><sc-for list="{{ saleDrinks }}" as="d" hint-placeholder-count="3"><button class="chip {{ d.on }}" onClick="{{ d.pick }}">{{ d.n }}</button></sc-for></div></div>
+<sc-if value="{{ saleIsBatch }}" hint-placeholder-val="{{ true }}"><div class="seg"><sc-for list="{{ saleModes }}" as="m" hint-placeholder-count="2"><button class="{{ m.on }}" onClick="{{ m.pick }}">{{ m.n }}</button></sc-for></div></sc-if>
+<sc-if value="{{ saleMade }}" hint-placeholder-val="{{ false }}"><div><div class="lbl">How much did you make? (ml)</div><input class="inp" style="margin-top:8px" value="{{ madeVal }}" placeholder="{{ madePh }}" inputmode="decimal" aria-label="Batch amount in ml" onChange="{{ setMade }}"></div></sc-if>
+<sc-if value="{{ saleCups }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ saleIsBatch }}" hint-placeholder-val="{{ true }}"><div><div class="lbl">Cup size</div><div class="seg" style="margin-top:8px"><sc-for list="{{ saleSizes }}" as="z" hint-placeholder-count="3"><button class="{{ z.on }}" onClick="{{ z.pick }}">{{ z.n }}<br><span style="font-size:13px;font-weight:600">{{ z.ml }} ml</span></button></sc-for></div></div></sc-if>
+<div><div class="lbl">How many</div><div class="step" style="margin-top:8px"><button class="rb big" aria-label="Less" onClick="{{ saleLess }}">−</button><input class="num" style="flex-grow:1;height:56px;font-size:24px;font-weight:800" value="{{ sale.q }}" aria-label="How many" onChange="{{ setSaleQ }}"><button class="rb big" aria-label="More" onClick="{{ saleMore }}">+</button></div>
+<div class="wrap" style="margin-top:8px"><button class="chip" onClick="{{ q5 }}">5</button><button class="chip" onClick="{{ q10 }}">10</button><button class="chip" onClick="{{ q20 }}">20</button></div></div>
+</sc-if>
+<div class="soft"><b>{{ salePrevTitle }}</b><div class="mut">{{ salePrev }}</div></div>
+<button class="btn" onClick="{{ logSale }}">{{ saleBtn }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.orders }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">Orders</div><h1 class="t1" style="font-size:32px">Messages</h1></div><button class="b2" style="background:#0A0A0A;color:#fff;border:0" onClick="{{ go.order }}">New order</button></div>
+<sc-if value="{{ noOrders }}" hint-placeholder-val="{{ false }}"><div class="soft"><b>No orders yet.</b><div class="mut">Tap New order to write one.</div></div></sc-if>
+<sc-for list="{{ orderCards }}" as="o" hint-placeholder-count="2">
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>{{ o.sup }}</b><span class="pill {{ o.cls }}">{{ o.tag }}</span></div>
+<div class="soft" style="white-space:pre-line;font-size:15px">{{ o.msg }}</div>
+<div style="display:flex;gap:8px"><button class="b2" style="flex:1" onClick="{{ o.copy }}">Copy message</button><button class="b2" style="flex:1;background:#0A0A0A;color:#fff;border:0" disabled="{{ o.done }}" onClick="{{ o.mark }}">{{ o.markLabel }}</button></div></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.order }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">Orders</div><h1 class="t1">New order</h1></div><button class="x" aria-label="Close" onClick="{{ go.orders }}">✕</button></div>
+<div><div class="lbl">Supplier</div><div class="wrap" style="margin-top:8px"><sc-for list="{{ orderSups }}" as="p" hint-placeholder-count="2"><button class="chip {{ p.on }}" onClick="{{ p.pick }}">{{ p.n }}</button></sc-for></div></div>
+<div><div class="lbl">Delivery day</div><div class="wrap" style="margin-top:8px"><sc-for list="{{ orderDays }}" as="d" hint-placeholder-count="3"><button class="chip {{ d.on }}" onClick="{{ d.pick }}">{{ d.label }}</button></sc-for><button class="chip {{ otherOn }}" onClick="{{ toggleOther }}">Other date</button></div>
+<sc-if value="{{ showOther }}" hint-placeholder-val="{{ false }}"><input class="inp" style="margin-top:8px" type="date" value="{{ order.otherDate }}" aria-label="Other delivery date" onChange="{{ setOtherDate }}"></sc-if>
+<div class="mut" style="margin-top:8px">{{ orderBy }}</div></div>
+<div><div class="lbl">Items · {{ pickedCount }} picked</div>
+<sc-for list="{{ orderLines }}" as="l" hint-placeholder-count="3">
+<div class="line"><div class="top"><div style="flex-grow:1"><b>{{ l.n }}</b><div class="mut">{{ l.why }}</div></div><button class="chip {{ l.on }}" style="height:44px" onClick="{{ l.toggle }}">{{ l.onLabel }}</button></div>
+<div class="step"><button class="rb" aria-label="Less" onClick="{{ l.less }}">−</button><input class="num" value="{{ l.q }}" aria-label="Quantity" onChange="{{ l.setQ }}"><button class="rb" aria-label="More" onClick="{{ l.more }}">+</button><span style="margin-left:6px;font-weight:700">{{ l.u }}</span></div></div>
+</sc-for></div>
+<button class="btn" disabled="{{ writeOff }}" onClick="{{ writeMsg }}">Write the message</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.more }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div><div class="eye">Kopi &amp; Co</div><h1 class="t1" style="font-size:32px">More</h1></div>
+<div class="card" style="gap:0;padding:0 16px">
+<button class="row" style="min-height:60px" onClick="{{ go.history }}"><span style="flex-grow:1;font-weight:700">History</span><span aria-hidden="true">›</span></button>
+<button class="row" style="min-height:60px" onClick="{{ go.reports }}"><span style="flex-grow:1;font-weight:700">Reports</span><span aria-hidden="true">›</span></button>
+<button class="row" style="min-height:60px" onClick="{{ go.suppliers }}"><span style="flex-grow:1;font-weight:700">Suppliers and delivery days</span><span aria-hidden="true">›</span></button>
+<button class="row" style="min-height:60px;border-bottom:0" onClick="{{ go.invoice }}"><span style="flex-grow:1;font-weight:700">Add an invoice</span><span aria-hidden="true">›</span></button>
+</div>
+<button class="b2 full" onClick="{{ resetDemo }}">Reset demo data</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.history }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">More</div><h1 class="t1">History</h1></div><button class="x" aria-label="Back" onClick="{{ go.more }}">←</button></div>
+<div class="card" style="gap:0;padding:0 16px"><sc-for list="{{ history }}" as="h" hint-placeholder-count="4"><div class="rowd" style="padding:10px 0"><div style="flex-grow:1"><b style="font-size:16px">{{ h.txt }}</b><div class="mut">{{ h.t }}</div></div></div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.reports }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">More</div><h1 class="t1">Reports</h1></div><button class="x" aria-label="Back" onClick="{{ go.more }}">←</button></div>
+<div class="card"><b>Sold this week</b><sc-for list="{{ soldBars }}" as="b" hint-placeholder-count="3"><div><div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:600">{{ b.n }}</span><b>{{ b.v }}</b></div><div class="bar" style="height:12px;margin-top:4px"><i style="width:{{ b.pct }}%"></i></div></div></sc-for></div>
+<div class="soft"><div class="lbl">Items below their order level</div><div style="font-size:28px;font-weight:800">{{ lowCountNum }}</div></div>
+<div class="soft"><div class="lbl">Counted today</div><div style="font-size:28px;font-weight:800">{{ countedTxt }}</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.suppliers }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">More</div><h1 class="t1">Suppliers</h1><div class="sub">Pick the days each supplier delivers. Orders use these.</div></div><button class="x" aria-label="Back" onClick="{{ go.more }}">←</button></div>
+<sc-for list="{{ supCards }}" as="p" hint-placeholder-count="2">
+<div class="card"><b>{{ p.n }}</b><div class="mut">{{ p.sub }}</div><div class="wrap"><sc-for list="{{ p.days }}" as="d" hint-placeholder-count="7"><button class="chip {{ d.on }}" style="padding:0 12px;min-width:48px" onClick="{{ d.toggle }}">{{ d.n }}</button></sc-for></div></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.invoice }}" hint-placeholder-val="{{ false }}">
+<div class="pg">
+<div class="hd"><div><div class="eye">More</div><h1 class="t1">Add an invoice</h1></div><button class="x" aria-label="Back" onClick="{{ go.more }}">←</button></div>
+<sc-if value="{{ invStart }}" hint-placeholder-val="{{ true }}">
+<div class="soft"><b>Take a photo of the invoice.</b><div class="mut">We read the lines and match them to your items. You check them before anything changes. (Reading is simulated in this demo.)</div></div>
+<button class="btn" onClick="{{ readInv }}">Take photo</button><button class="b2 full" onClick="{{ readInv }}">Choose a file</button>
+</sc-if>
+<sc-if value="{{ invCheck }}" hint-placeholder-val="{{ false }}">
+<div class="soft"><b>Metro Dairy · INV-20418</b><div class="mut">3 lines read. Fix any amount, then add to stock.</div></div>
+<sc-for list="{{ invLines }}" as="l" hint-placeholder-count="3">
+<div class="line"><div class="top"><b style="flex-grow:1">{{ l.n }}</b><span class="pill {{ l.cls }}">{{ l.tag }}</span></div>
+<div class="step"><button class="rb" aria-label="Less" onClick="{{ l.less }}">−</button><input class="num" value="{{ l.q }}" aria-label="Quantity" onChange="{{ l.setQ }}"><button class="rb" aria-label="More" onClick="{{ l.more }}">+</button><span style="margin-left:6px;font-weight:700">{{ l.u }}</span></div></div>
+</sc-for>
+<button class="btn" onClick="{{ confirmInv }}">Add to stock</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<div class="tabs">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button class="tab {{ t.on }}" onClick="{{ t.go }}"><b aria-hidden="true">{{ t.icon }}</b>{{ t.n }}</button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = this.fresh();
+}
+fresh() {
+return {
+screen: 'home', toast: '', q: '', open: { 'Fridge': true, 'Dry store': false, 'Freezer': false },
+stock: [
+{ id: 1, n: 'Fresh milk', pk: 2000, pku: 'ml', loc: 'Fridge', qty: 9, unit: 'bottles', min: 6, counted: true, sup: 'Metro Dairy' },
+{ id: 2, n: 'Oat milk', pk: 1000, pku: 'ml', loc: 'Fridge', qty: 6, unit: 'cartons', min: 3, counted: true, sup: 'Metro Dairy' },
+{ id: 3, n: 'Condensed milk', pk: 395, pku: 'ml', loc: 'Fridge', qty: 4, unit: 'tins', min: 10, counted: false, sup: 'Metro Dairy' },
+{ id: 4, n: 'Butter', pk: 250, pku: 'g', loc: 'Fridge', qty: 4, unit: 'blocks', min: 2, counted: false, sup: 'Metro Dairy' },
+{ id: 5, n: 'Coffee packs', pk: 250, pku: 'g', loc: 'Dry store', qty: 24, unit: 'packs', min: 20, counted: true, sup: 'Harbour Coffee Co.' },
+{ id: 6, n: 'Kopi powder', pk: 1000, pku: 'g', loc: 'Dry store', qty: 16, unit: 'packs', min: 10, counted: true, sup: 'Harbour Coffee Co.' },
+{ id: 7, n: 'Sugar', pk: 1000, pku: 'g', loc: 'Dry store', qty: 3, unit: 'bags', min: 2, counted: true, sup: 'Asia Pantry' },
+{ id: 8, n: 'Rice', pk: 1000, pku: 'g', loc: 'Dry store', qty: 5, unit: 'bags', min: 3, counted: true, sup: 'Asia Pantry' },
+{ id: 9, n: 'Chicken', pk: 1000, pku: 'g', loc: 'Freezer', qty: 6, unit: 'bags', min: 4, counted: false, sup: 'Asia Pantry' },
+{ id: 12, n: 'Coffee beans', pk: 1000, pku: 'g', loc: 'Dry store', qty: 4, unit: 'bags', min: 2, counted: true, sup: 'Harbour Coffee Co.' },
+{ id: 10, n: 'Dumplings', pk: 500, pku: 'g', loc: 'Freezer', qty: 3, unit: 'boxes', min: 2, counted: false, sup: 'Asia Pantry' },
+{ id: 11, n: 'Ice', pk: 5000, pku: 'g', loc: 'Freezer', qty: 2, unit: 'bags', min: 3, counted: false, sup: 'Asia Pantry' }
+],
+drinks: [
+{ n: 'Kopi', kind: 'batch', yield: 1000, sizes: { Small: 200, Medium: 300, Large: 400 }, use: [{ n: 'Kopi powder', a: 60, u: 'g' }, { n: 'Condensed milk', a: 150, u: 'ml' }], sold: 42 },
+{ n: 'Teh tarik', kind: 'single', yield: 0, sizes: {}, use: [{ n: 'Condensed milk', a: 30, u: 'ml' }], sold: 31 },
+{ n: 'Latte', kind: 'single', yield: 0, sizes: {}, use: [{ n: 'Fresh milk', a: 200, u: 'ml' }, { n: 'Coffee beans', a: 18, u: 'g' }], sold: 18 }
+],
+sup: [{ n: 'Metro Dairy', days: [5] }, { n: 'Harbour Coffee Co.', days: [2] }, { n: 'Asia Pantry', days: [2, 5] }],
+orders: [{ id: 1, sup: 'Harbour Coffee Co.', day: 'Tue 8 Dec', lines: [{ n: 'Coffee packs', q: 12, u: 'packs' }], done: true }],
+history: [{ t: 'Today 7:30am', txt: 'Dry store counted · 4 lines' }, { t: 'Yesterday 5:10pm', txt: 'Back freezer counted · 4 lines' }, { t: 'Mon 10:15am', txt: 'Menu imported · 3 items' }],
+voice: { listening: false, text: '', loc: 'Fridge' }, typed: '',
+rv: [], undo: null, itemId: null,
+sale: { drink: 'Kopi', size: 'Medium', q: 1, mode: 'cups', made: '' },
+order: { sup: 'Metro Dairy', day: '', other: false, otherDate: '', lines: [] },
+nm: { name: '', kind: 'single', yield: '1000', yu: 'ml', sizes: { Small: true, Medium: true, Large: true }, items: {} },
+inv: { step: 'start', lines: [] }
+};
+}
+toast(t) { this.setState({ toast: t }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2200); }
+go(s) { return () => this.setState({ screen: s }); }
+isLow(x) { return x.qty <= x.min; }
+tagOf(x) { if (x.qty <= 0) return ['Out', 'bad']; if (x.qty < x.min) return ['Low', 'warn']; if (x.qty === x.min) return ['At level', 'warn']; return ['OK', 'ok']; }
+fmt(n) { return String(+(+n).toFixed(2)); }
+singular(u) { return String(u).replace(/(ches|xes)$/, (m) => m.slice(0, -2)).replace(/s$/, ''); }
+nextDays(days, n) {
+const out = []; const base = new Date(2026, 11, 1); const N = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+for (let i = 1; i < 60 && out.length < n; i++) { const d = new Date(base); d.setDate(base.getDate() + i); if (days.includes(d.getDay())) out.push(N[d.getDay()] + ' ' + d.getDate() + ' ' + M[d.getMonth()]); }
+return out;
+}
+byLabel(label) {
+const N = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }; const words = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dow = N[String(label).slice(0, 3)]; if (dow === undefined) return 'Pick the delivery date, then order the day before.';
+const prev = words[(dow + 6) % 7]; return 'Order by ' + prev + ' 2pm.';
+}
+parse(text) {
+const W = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5 };
+const U = ['bottles', 'bottle', 'cartons', 'carton', 'bags', 'bag', 'packs', 'pack', 'tins', 'tin', 'blocks', 'block', 'boxes', 'box'];
+const out = []; let id = Date.now();
+String(text).split(/,|\band\b/i).map((p) => p.trim()).filter(Boolean).forEach((p) => {
+const low = p.toLowerCase(); let qty = 1; let m = /(\d+(?:\.\d+)?)/.exec(low);
+if (m) qty = parseFloat(m[1]); else { const k = Object.keys(W).find((w) => new RegExp('\\b' + w + '\\b').test(low)); if (k) qty = W[k]; }
+let unit = ''; const um = U.find((u) => new RegExp('\\b' + u + '\\b').test(low)); if (um) unit = um;
+let name = low.replace(/(\d+(?:\.\d+)?)/g, ' ').replace(new RegExp('\\b(' + Object.keys(W).join('|') + '|a|an|the|of|some|' + U.join('|') + ')\\b', 'g'), ' ').replace(/\s+/g, ' ').trim();
+if (!name) return;
+const items = this.state.stock; const exact = items.find((x) => x.n.toLowerCase() === name);
+let line = { id: id++, said: p, name: name.charAt(0).toUpperCase() + name.slice(1), qty, unit, state: 'new', cands: [], unitOpen: false };
+if (exact) { line.state = 'sure'; line.name = exact.n; line.unit = unit || exact.unit; }
+else { const toks = name.split(' ').filter((t) => t.length >= 3); const c = items.filter((x) => toks.some((t) => x.n.toLowerCase().includes(t.replace(/s$/, '')))).slice(0, 3).map((x) => x.n); if (c.length) { line.state = 'check'; line.cands = c; line.unit = unit || 'each'; } else { line.unit = unit || 'each'; } }
+out.push(line);
+});
+return out;
+}
+setRv(i, patch) { const rv = this.state.rv.map((l, j) => (j === i ? Object.assign({}, l, patch) : l)); this.setState({ rv }); }
+renderVals() {
+const st = this.state; const self = this; const scr = st.screen;
+const names = ['home', 'count', 'review', 'stock', 'item', 'menu', 'addmenu', 'sale', 'orders', 'order', 'more', 'history', 'reports', 'suppliers', 'invoice'];
+const s = {}; names.forEach((n) => { s[n] = scr === n; });
+const go = {}; names.forEach((n) => { go[n] = () => this.setState({ screen: n }); });
+go.order = () => this.openOrder();
+go.invoice = () => this.setState({ screen: 'invoice', inv: { step: 'start', lines: [] } });
+go.sale = () => this.setState({ screen: 'sale' });
+// home
+const low = st.stock.filter((x) => this.isLow(x));
+const lowRows = low.slice(0, 4).map((x) => { const t = this.tagOf(x); return { n: x.n, tag: t[0] + ' · ' + this.fmt(x.qty) + ' ' + x.unit, cls: t[1], open: () => this.setState({ screen: 'item', itemId: x.id }) }; });
+const firstLowSup = low.length ? low[0].sup : 'Metro Dairy'; const sp = st.sup.find((p) => p.n === firstLowSup) || st.sup[0]; const nd = this.nextDays(sp.days, 1)[0] || '';
+const nextOrder = { title: sp.n + ' · ' + nd, sub: this.byLabel(nd) };
+// count
+const v = st.voice; const locs = ['Fridge', 'Dry store', 'Freezer'].map((n) => ({ n, on: v.loc === n ? 'on' : '', pick: () => this.setState({ voice: Object.assign({}, v, { loc: n }) }) }));
+const SCRIPT = 'Two cartons of oat milk, half a bag of beans, six bottles of fresh milk, one pack of cheese slices'.split(' ');
+const mic = () => {
+if (v.listening) { clearTimeout(this._vt); this.setState({ voice: Object.assign({}, st.voice, { listening: false }) }); return; }
+this.setState({ voice: Object.assign({}, st.voice, { listening: true, text: '' }) }); let i = 0;
+const tick = () => { if (!this.state.voice.listening) return; i++; const t = SCRIPT.slice(0, i).join(' '); this.setState({ voice: Object.assign({}, this.state.voice, { text: t, listening: i < SCRIPT.length }) }); if (i < SCRIPT.length) this._vt = setTimeout(tick, 260); };
+this._vt = setTimeout(tick, 260);
+};
+const spoken = v.text.replace(/\b(cartons? of oat milk|bag of beans|bottles of fresh milk|pack of cheese slices)\b/gi, (m) => m);
+const toReview = () => {
+const src = v.text.trim() + (v.text.trim() && st.typed.trim() ? ', ' : '') + st.typed.trim();
+if (!src) { this.toast('Say or type something first'); return; }
+clearTimeout(this._vt); this.setState({ rv: this.parse(src), screen: 'review', undo: null, voice: Object.assign({}, st.voice, { listening: false }) });
+};
+// review
+const rv = st.rv; const US = ['each', 'bottles', 'cartons', 'bags', 'packs', 'tins', 'blocks', 'boxes'];
+const rvLines = rv.map((l, i) => {
+const tag = l.state === 'sure' ? ['Sure', 'ok'] : l.state === 'check' ? ['Check', 'warn'] : ['New item', 'warn'];
+return {
+name: l.state === 'check' ? '“' + l.name + '”' : l.name, said: l.said, tag: tag[0], cls: tag[1], isCheck: l.state === 'check', isNew: l.state === 'new', qty: this.fmt(l.qty), unit: l.unit, unitOpen: l.unitOpen,
+remove: () => this.setState({ rv: rv.filter((_, j) => j !== i), undo: { i, line: l } }),
+less: () => this.setRv(i, { qty: Math.max(0, +(l.qty - (l.qty > 1 ? 1 : 0.5)).toFixed(2)) }), more: () => this.setRv(i, { qty: +(+l.qty + (l.qty >= 1 ? 1 : 0.5)).toFixed(2) }),
+setQty: (e) => this.setRv(i, { qty: Math.max(0, parseFloat(e.target.value) || 0) }), toggleUnit: () => this.setRv(i, { unitOpen: !l.unitOpen }),
+units: US.map((u) => ({ n: u, on: l.unit === u ? 'on' : '', pick: () => this.setRv(i, { unit: u, unitOpen: false }) })),
+cands: l.cands.map((c) => ({ n: c, pick: () => { const x = st.stock.find((y) => y.n === c); this.setRv(i, { name: c, state: 'sure', unit: x ? x.unit : l.unit }); } })),
+makeNew: () => this.setRv(i, { state: 'new' })
+};
+});
+const rvSure = rv.filter((l) => l.state !== 'check').length;
+const nApply = rvSure; const nCheck = rv.length - rvSure;
+const confirmCount = () => {
+const stock = st.stock.map((x) => Object.assign({}, x)); let nextId = 100; const keep = [];
+rv.forEach((l) => {
+if (l.state === 'check') { keep.push(l); return; }
+const x = stock.find((y) => y.n.toLowerCase() === l.name.toLowerCase());
+if (x) { x.qty = +l.qty; x.unit = l.unit === 'each' && x.unit ? x.unit : l.unit; x.counted = true; } else { stock.push({ id: nextId++, n: l.name, loc: st.voice.loc, qty: +l.qty, unit: l.unit, min: 0, counted: true, sup: 'Not set' }); }
+});
+const hist = [{ t: 'Today now', txt: st.voice.loc + ' counted · ' + nApply + ' line' + (nApply === 1 ? '' : 's') }].concat(st.history);
+if (keep.length) { this.setState({ stock, rv: keep, history: hist }); this.toast(nApply + ' saved. ' + keep.length + ' still to check'); } else { this.setState({ stock, rv: [], history: hist, screen: 'stock', voice: Object.assign({}, st.voice, { text: '' }), typed: '' }); this.toast('Count saved'); }
+};
+// stock
+const q = st.q.trim().toLowerCase(); let anyRow = false;
+const groups = ['Fridge', 'Dry store', 'Freezer'].map((n) => {
+const all = st.stock.filter((x) => x.loc === n); const rowsRaw = all.filter((x) => !q || x.n.toLowerCase().includes(q)); const done = all.filter((x) => x.counted).length; if (rowsRaw.length) anyRow = true;
+const open = q ? rowsRaw.length > 0 : !!st.open[n];
+return { n, sub: done + ' of ' + all.length + ' counted today', pct: all.length ? Math.round((done / all.length) * 100) : 0, open, arrow: open ? '⌃' : '⌄', hide: q && !rowsRaw.length,
+toggle: () => this.setState({ open: Object.assign({}, st.open, { [n]: !st.open[n] }) }), count: () => this.setState({ voice: Object.assign({}, st.voice, { loc: n, text: '' }), typed: '', screen: 'count' }),
+rows: rowsRaw.map((x) => { const t = this.tagOf(x); return { n: x.n, qtyTxt: this.fmt(x.qty) + ' ' + x.unit, tag: t[0], cls: t[1], open: () => this.setState({ screen: 'item', itemId: x.id }) }; }) };
+}).filter((g) => !g.hide);
+// item
+const cur = st.stock.find((x) => x.id === st.itemId) || st.stock[0]; const ct = this.tagOf(cur);
+const upd = (patch) => this.setState({ stock: st.stock.map((x) => (x.id === cur.id ? Object.assign({}, x, patch) : x)) });
+const it = { n: cur.n, loc: cur.loc, unit: cur.unit, qty: this.fmt(cur.qty), min: this.fmt(cur.min), sup: cur.sup, tag: ct[0], cls: ct[1],
+less: () => upd({ qty: Math.max(0, cur.qty - 1), counted: true }), more: () => upd({ qty: cur.qty + 1, counted: true }), setQty: (e) => upd({ qty: Math.max(0, parseFloat(e.target.value) || 0), counted: true }),
+minLess: () => upd({ min: Math.max(0, cur.min - 1) }), minMore: () => upd({ min: cur.min + 1 }), setMin: (e) => upd({ min: Math.max(0, parseFloat(e.target.value) || 0) }),
+units: US.slice(1).map((u) => ({ n: u, on: cur.unit === u ? 'on' : '', pick: () => upd({ unit: u }) })) };
+// menu
+const kindTxt = (d) => (d.kind === 'batch' ? 'Batch · makes ' + this.fmt(d.yield) + ' ml · cups ' + Object.keys(d.sizes).join(', ') : 'Single serving');
+const drinkRows = st.drinks.map((d) => ({ n: d.n, sizes: kindTxt(d), sold: d.sold }));
+const nm = st.nm; const setNm = (patch) => this.setState({ nm: Object.assign({}, nm, patch) }); const isBatchNm = nm.kind === 'batch';
+const nmKind = [['single', 'Single serving'], ['batch', 'Batch']].map((k) => ({ n: k[1], on: nm.kind === k[0] ? 'on' : '', pick: () => setNm({ kind: k[0] }) }));
+const nmYu = ['ml', 'L'].map((u) => ({ n: u, on: nm.yu === u ? 'on' : '', pick: () => setNm({ yu: u }) }));
+const nmSizes = ['Small', 'Medium', 'Large'].map((z) => ({ n: z, on: nm.sizes[z] ? 'on' : '', toggle: () => setNm({ sizes: Object.assign({}, nm.sizes, { [z]: !nm.sizes[z] }) }) }));
+const sel = Object.keys(nm.items);
+const nmItems = st.stock.map((x) => ({ n: x.n, on: nm.items[x.n] ? 'on' : '', toggle: () => { const items = Object.assign({}, nm.items); if (items[x.n]) delete items[x.n]; else items[x.n] = { a: '', u: x.pku || 'g', pk: x.pk ? String(x.pk) : '' }; setNm({ items }); } }));
+const setIng = (n, patch) => setNm({ items: Object.assign({}, nm.items, { [n]: Object.assign({}, nm.items[n], patch) }) });
+const nmIngs = sel.map((n) => { const g = nm.items[n]; const x = st.stock.find((y) => y.n === n) || { unit: 'units' };
+return { n, a: g.a, pk: g.pk, per: isBatchNm ? 'Amount in the whole batch' : 'Amount in one serving', stockUnit: this.singular(x.unit), needPk: g.u !== 'each', pkU: g.u,
+setA: (e) => setIng(n, { a: e.target.value }), setPk: (e) => setIng(n, { pk: e.target.value }), units: ['g', 'ml', 'each'].map((u) => ({ n: u, on: g.u === u ? 'on' : '', pick: () => setIng(n, { u }) })),
+remove: () => { const items = Object.assign({}, nm.items); delete items[n]; setNm({ items }); } }; });
+const yieldMl = nm.yu === 'L' ? (parseFloat(nm.yield) || 0) * 1000 : (parseFloat(nm.yield) || 0);
+const nmValid = !!nm.name.trim() && sel.length > 0 && sel.every((n) => { const g = nm.items[n]; return parseFloat(g.a) > 0 && (g.u === 'each' || parseFloat(g.pk) > 0); }) && (!isBatchNm || (yieldMl > 0 && ['Small', 'Medium', 'Large'].some((z) => nm.sizes[z])));
+const saveMenu = () => {
+const sizes = {}; if (isBatchNm) ['Small', 'Medium', 'Large'].forEach((z, k) => { if (nm.sizes[z]) sizes[z] = [200, 300, 400][k]; });
+const use = sel.map((n) => ({ n, a: parseFloat(nm.items[n].a), u: nm.items[n].u }));
+const stock = st.stock.map((x) => { const g = nm.items[x.n]; return g && g.u !== 'each' && parseFloat(g.pk) > 0 ? Object.assign({}, x, { pk: parseFloat(g.pk), pku: g.u }) : x; });
+this.setState({ stock, drinks: st.drinks.concat([{ n: nm.name.trim(), kind: nm.kind, yield: isBatchNm ? yieldMl : 0, sizes, use, sold: 0 }]), nm: { name: '', kind: 'single', yield: '1000', yu: 'ml', sizes: { Small: true, Medium: true, Large: true }, items: {} }, screen: 'menu' }); this.toast('Menu item added');
+};
+// sale
+const sd = st.drinks.find((d) => d.n === st.sale.drink) || st.drinks[0]; const isB = sd.kind === 'batch'; const sale = st.sale; const sizeKeys = Object.keys(sd.sizes);
+const size = sizeKeys.includes(sale.size) ? sale.size : sizeKeys[0]; const cupMl = sd.sizes[size] || 0; const madeMl = parseFloat(sale.made) || sd.yield;
+const batchMode = isB && sale.mode === 'batch';
+const fac = !isB ? sale.q : batchMode ? madeMl / sd.yield : (cupMl * sale.q) / sd.yield;
+const stockUse = sd.use.map((u) => { const x = st.stock.find((y) => y.n === u.n); const amt = u.a * fac; let dec = null; if (x) { if (u.u === 'each') dec = amt; else if (x.pk && x.pku === u.u) dec = amt / x.pk; } return { u, x, amt, dec }; });
+const prevTxt = stockUse.length ? stockUse.map((r) => r.u.n + ' ' + this.fmt(r.amt) + (r.u.u === 'each' ? '' : ' ' + r.u.u) + (r.dec == null ? ' (no pack size, not taken off)' : r.u.u === 'each' ? '' : ' = ' + this.fmt(r.dec) + ' ' + (r.x ? r.x.unit : ''))).join(' · ') : 'This item has no recipe yet, so no stock will drop.';
+const setSale = (patch) => this.setState({ sale: Object.assign({}, st.sale, patch) });
+const saleTitle = batchMode ? 'A batch of ' + sd.n + ' (' + this.fmt(madeMl) + ' ml) uses:' : (isB ? sale.q + ' × ' + size + ' ' + sd.n : sale.q + ' × ' + sd.n) + ' takes off:';
+const logSale = () => {
+const stock = st.stock.map((x) => { const r = stockUse.find((y) => y.x && y.x.id === x.id && y.dec != null); return r ? Object.assign({}, x, { qty: Math.max(0, +(x.qty - r.dec).toFixed(2)) }) : x; });
+const sells = !batchMode; const drinks = st.drinks.map((d) => (d.n === sd.n && sells ? Object.assign({}, d, { sold: d.sold + sale.q }) : d));
+const txt = batchMode ? 'Made a batch of ' + sd.n + ' (' + this.fmt(madeMl) + ' ml)' : 'Sold ' + sale.q + ' × ' + (isB ? size + ' ' : '') + sd.n;
+this.setState({ stock, drinks, history: [{ t: 'Today now', txt }].concat(st.history), screen: 'menu', sale: { drink: sd.n, size, q: 1, mode: 'cups', made: '' } }); this.toast(batchMode ? 'Batch logged. Stock updated' : 'Sale logged. Stock updated');
+};
+// orders
+const msgOf = (o) => 'Hi ' + o.sup + ', order for Kopi & Co:\n' + o.lines.map((l) => '- ' + l.n + ': ' + this.fmt(l.q) + ' ' + l.u).join('\n') + '\nDelivery ' + o.day + '. Thanks!';
+const orderCards = st.orders.map((o) => ({ sup: o.sup, tag: o.done ? 'Ordered' : o.day, cls: o.done ? 'ok' : 'neu', msg: msgOf(o), done: o.done, markLabel: o.done ? 'Ordered' : 'Mark ordered',
+copy: () => { try { navigator.clipboard.writeText(msgOf(o)).catch(() => {}); } catch (e) {} this.toast('Message copied'); },
+mark: () => { this.setState({ orders: st.orders.map((x) => (x.id === o.id ? Object.assign({}, x, { done: true }) : x)), history: [{ t: 'Today now', txt: 'Ordered from ' + o.sup }].concat(st.history) }); this.toast('Marked as ordered'); } }));
+const od = st.order; const supObj = st.sup.find((p) => p.n === od.sup) || st.sup[0]; const dayLabels = this.nextDays(supObj.days, 3);
+const orderDays = dayLabels.map((d) => ({ label: d, on: od.day === d && !od.other ? 'on' : '', pick: () => this.setState({ order: Object.assign({}, od, { day: d, other: false }) }) }));
+const setOrd = (patch) => this.setState({ order: Object.assign({}, od, patch) });
+const setLine = (i, patch) => setOrd({ lines: od.lines.map((l, j) => (j === i ? Object.assign({}, l, patch) : l)) });
+const orderLines = od.lines.map((l, i) => ({ n: l.n, why: l.why, q: this.fmt(l.q), u: l.u, on: l.on ? 'on' : '', onLabel: l.on ? 'Picked' : 'Add', toggle: () => setLine(i, { on: !l.on }),
+less: () => setLine(i, { q: Math.max(1, l.q - 1) }), more: () => setLine(i, { q: l.q + 1 }), setQ: (e) => setLine(i, { q: Math.max(1, parseFloat(e.target.value) || 1) }) }));
+const picked = od.lines.filter((l) => l.on); const chosenDay = od.other ? od.otherDate : od.day;
+const writeMsg = () => {
+const day = od.other ? od.otherDate : od.day; const o = { id: Date.now(), sup: od.sup, day, lines: picked.map((l) => ({ n: l.n, q: l.q, u: l.u })), done: false };
+this.setState({ orders: [o].concat(st.orders), screen: 'orders' }); this.toast('Message ready to copy');
+};
+// suppliers
+const D = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
+const supCards = st.sup.map((p) => ({ n: p.n, sub: p.days.length ? 'Delivers ' + D.filter((d) => p.days.includes(d[0])).map((d) => d[1]).join(', ') + '. Order the day before.' : 'No delivery days chosen',
+days: D.map((d) => ({ n: d[1], on: p.days.includes(d[0]) ? 'on' : '', toggle: () => this.setState({ sup: st.sup.map((x) => (x.n === p.n ? Object.assign({}, x, { days: x.days.includes(d[0]) ? x.days.filter((k) => k !== d[0]) : x.days.concat([d[0]]) }) : x)) }) })) }));
+// invoice
+const invLines = st.inv.lines.map((l, i) => { const setL = (patch) => this.setState({ inv: Object.assign({}, st.inv, { lines: st.inv.lines.map((x, j) => (j === i ? Object.assign({}, x, patch) : x)) }) });
+return { n: l.n, q: this.fmt(l.q), u: l.u, tag: l.isNew ? 'New item' : 'Matched', cls: l.isNew ? 'warn' : 'ok', less: () => setL({ q: Math.max(0, l.q - 1) }), more: () => setL({ q: l.q + 1 }), setQ: (e) => setL({ q: Math.max(0, parseFloat(e.target.value) || 0) }) }; });
+const confirmInv = () => {
+const stock = st.stock.map((x) => Object.assign({}, x)); let nid = 200;
+st.inv.lines.forEach((l) => { const x = stock.find((y) => y.n === l.n); if (x) x.qty = +(x.qty + l.q).toFixed(2); else stock.push({ id: nid++, n: l.n, loc: 'Fridge', qty: l.q, unit: l.u, min: 0, counted: true, sup: 'Metro Dairy' }); });
+this.setState({ stock, screen: 'stock', inv: { step: 'start', lines: [] }, history: [{ t: 'Today now', txt: 'Invoice INV-20418 added · ' + st.inv.lines.length + ' lines' }].concat(st.history) }); this.toast('Invoice added to stock');
+};
+// reports
+const maxSold = Math.max.apply(null, st.drinks.map((d) => d.sold).concat([1]));
+const soldBars = st.drinks.map((d) => ({ n: d.n, v: d.sold, pct: Math.round((d.sold / maxSold) * 100) }));
+const counted = st.stock.filter((x) => x.counted).length;
+// tabs
+const tabOf = { home: 'home', count: 'home', review: 'home', stock: 'stock', item: 'stock', menu: 'menu', addmenu: 'menu', sale: 'menu', orders: 'orders', order: 'orders', more: 'more', history: 'more', reports: 'more', suppliers: 'more', invoice: 'more' }[scr];
+const tabs = [['home', 'Home', '⌂'], ['stock', 'Stock', '▦'], ['menu', 'Menu', '◐'], ['orders', 'Orders', '≡'], ['more', 'More', '⋯']].map((t) => ({ n: t[1], icon: t[2], on: tabOf === t[0] ? 'on' : '', go: () => this.setState({ screen: t[0] }) }));
+const hideTabs = ['count', 'review', 'item', 'addmenu', 'sale', 'order'].includes(scr);
+return {
+s, go, tabs, showTabs: !hideTabs, toast: st.toast, hasToast: !!st.toast,
+lowRows, noLow: low.length === 0, lowCount: low.length + (low.length === 1 ? ' item' : ' items'), lowCountNum: low.length, nextOrder,
+locs, transcript: v.text || 'Tap the mic and say what you have. For example: “two cartons of oat milk”.', listenLabel: v.listening ? '● Listening… shown as you speak' : (v.text ? 'Heard' : 'Ready'), mic, micLabel: v.listening ? 'Stop listening' : 'Start listening', micBg: v.listening ? '#B42318' : '#0A0A0A',
+typed: st.typed, setTyped: (e) => this.setState({ typed: e.target.value }), toReview, voiceLoc: v.loc,
+rvLines, rvSure, rvTotal: rv.length, rvPct: rv.length ? Math.round((rvSure / rv.length) * 100) : 0, rvEmpty: rv.length === 0, rvUndo: !!st.undo, rvUndoName: st.undo ? st.undo.line.name : '',
+undo: () => { const u = st.undo; const a = rv.slice(); a.splice(Math.min(u.i, a.length), 0, u.line); this.setState({ rv: a, undo: null }); },
+confirmOff: nApply === 0, confirmLabel: nApply === 0 ? 'Fix or add a line to confirm' : 'Confirm ' + nApply + ' line' + (nApply === 1 ? '' : 's') + (nCheck ? ' (' + nCheck + ' still to check)' : ''), confirmCount,
+q: st.q, setQ: (e) => this.setState({ q: e.target.value }), groups, noResults: !!q && !anyRow, it,
+drinkRows, nm, setNmName: (e) => setNm({ name: e.target.value }), nmKind, isBatchNm, nmYu, setYield: (e) => setNm({ yield: e.target.value }), nmSizes, nmItems, nmIngs, hasIngs: sel.length > 0, batchHint: isBatchNm ? ', the batch size and a cup size' : '', nmOff: !nmValid, saveMenu,
+saleDrinks: st.drinks.map((d) => ({ n: d.n, on: d.n === sd.n ? 'on' : '', pick: () => setSale({ drink: d.n, mode: 'cups', size: Object.keys(d.sizes).includes(st.sale.size) ? st.sale.size : Object.keys(d.sizes)[0] || '' }) })),
+saleIsBatch: isB, saleModes: [['cups', 'Cups sold'], ['batch', 'Made a batch']].map((m) => ({ n: m[1], on: sale.mode === m[0] ? 'on' : '', pick: () => setSale({ mode: m[0] }) })), saleCups: !batchMode, saleMade: batchMode, madeVal: sale.made, madePh: String(sd.yield), setMade: (e) => setSale({ made: e.target.value }),
+saleSizes: sizeKeys.map((z) => ({ n: z, ml: sd.sizes[z], on: z === size ? 'on' : '', pick: () => setSale({ size: z }) })),
+sale, saleLess: () => setSale({ q: Math.max(1, sale.q - 1) }), saleMore: () => setSale({ q: sale.q + 1 }), setSaleQ: (e) => setSale({ q: Math.max(1, parseInt(e.target.value, 10) || 1) }), q5: () => setSale({ q: 5 }), q10: () => setSale({ q: 10 }), q20: () => setSale({ q: 20 }),
+salePrevTitle: saleTitle, salePrev: prevTxt, saleBtn: batchMode ? 'Log batch' : 'Log ' + sale.q + ' sale' + (sale.q === 1 ? '' : 's'), logSale,
+orderCards, noOrders: st.orders.length === 0,
+orderSups: st.sup.map((p) => ({ n: p.n, on: p.n === od.sup ? 'on' : '', pick: () => this.openOrder(p.n) })), orderDays, otherOn: od.other ? 'on' : '', toggleOther: () => setOrd({ other: !od.other }), showOther: od.other, order: od, setOtherDate: (e) => setOrd({ otherDate: e.target.value }),
+orderBy: this.byLabel(chosenDay), pickedCount: picked.length, orderLines, writeOff: picked.length === 0 || !chosenDay, writeMsg,
+history: st.history, soldBars, countedTxt: counted + ' of ' + st.stock.length + ' items', supCards,
+invStart: st.inv.step === 'start', invCheck: st.inv.step === 'check', invLines,
+readInv: () => this.setState({ inv: { step: 'check', lines: [{ n: 'Condensed milk', q: 24, u: 'tins', isNew: false }, { n: 'Fresh milk', q: 12, u: 'bottles', isNew: false }, { n: 'UHT cream', q: 6, u: 'cartons', isNew: true }] } }), confirmInv,
+resetDemo: () => { this.setState(this.fresh()); this.toast('Demo data reset'); }
+};
+}
+openOrder(supName) {
+const st = this.state; const name = supName || (st.stock.find((x) => this.isLow(x)) || {}).sup || st.sup[0].n; const sp = st.sup.find((p) => p.n === name) || st.sup[0];
+const lines = st.stock.filter((x) => x.sup === sp.n).map((x) => { const need = Math.max(1, Math.ceil(x.min * 2 - x.qty)); return { n: x.n, q: need, u: x.unit, on: this.isLow(x), why: this.isLow(x) ? 'You have ' + this.fmt(x.qty) + ', you set order below ' + this.fmt(x.min) + '.' : 'Not low. You have ' + this.fmt(x.qty) + '.' }; });
+this.setState({ screen: 'order', order: { sup: sp.n, day: this.nextDays(sp.days, 1)[0] || '', other: false, otherDate: '', lines } });
+}
+}
+</script>
+</body>
+</html>
