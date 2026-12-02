@@ -6,7 +6,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 ## Phase summary
 | Phase | Area | Outcome when the phase is done | Status |
 |---|---|---|---|
-| 0 | Project setup | A green, empty app with CI, layer rules and a database | doing |
+| 0 | Project setup | A green, empty app with CI, layer rules and a database | doing (T-001 done, T-002 todo) |
 | 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | todo |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
@@ -17,7 +17,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | ID | Phase | Task | Requirements | Branch | Depends on | Status |
 |---|---|---|---|---|---|---|
 | T-000 | 0 | Repo setup: agent files, docs, CI | none | chore/project-setup | none | review |
-| T-001 | 0 | App scaffold | NFR-06 | chore/app-scaffold | T-000 | doing |
+| T-001 | 0 | App scaffold | NFR-06 | chore/app-scaffold-finish | T-000 | done |
 | T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | todo |
 | T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | todo |
 | T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | todo |
@@ -58,7 +58,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Tests:** Unit: the layer rule rejects bad imports and allows good ones. Integration: the home route exports a component.
 - **Done when:** `bun run lint`, `typecheck`, `test` and `build` all pass, and CI is green.
 - **Spec and plan:** `docs/superpowers/specs/2026-12-01-app-scaffold-design.md`, `docs/superpowers/plans/2026-12-01-app-scaffold-plan.md`.
-- **Status note:** Spec, plan, dependencies, tsconfig, folders and two tests exist. Still to do: ESLint config, home route, Vite and Tailwind config, full run.
+- **Status note:** Done on `chore/app-scaffold-finish`. Added `eslint.config.js` (layer rule via `no-restricted-imports`), `vite.config.ts` (TanStack Start + React + Tailwind v4 plugins), `src/router.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx` (home route, "Voice Stock Count"), `src/styles.css`, `src/vite-env.d.ts`. Downgraded `typescript` to `^6.0.3` (typescript-eslint 8.74.0 does not yet support TS 7). `bun run lint`, `typecheck`, `test` and `build` all pass; verified the home route renders in a real browser at `localhost:5173`.
 
 ### T-002 Supabase base
 - **Goal:** A database the app can talk to, with no secrets in the repo.

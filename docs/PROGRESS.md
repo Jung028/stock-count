@@ -3,6 +3,8 @@
 One line per finished step, newest first, under its phase. Format: `date: what changed (task, branch)`.
 
 ## Phase 0: Setup
+- 2026-12-02: T-001 done on `chore/app-scaffold-finish`: ESLint layer rule, Vite + TanStack Start + Tailwind v4 config, home route. Downgraded `typescript` to `^6.0.3` for typescript-eslint compatibility. `lint`, `typecheck`, `test`, `build` all green; home route verified in browser.
+- 2026-12-02: `chore/app-scaffold` merged into `main` (PR #1). T-001 still `doing`: `bun test` fails (no eslint.config.js, no home route); no vite.config.ts or Tailwind config yet. Continuing on `chore/app-scaffold-finish`.
 - 2026-12-01: Prototype v76: Review count rows rebuilt as the standard line (name, status, ✕; stepper; links; Add as new item / Skip chips; progress bar) (chore/app-scaffold)
 - 2026-12-01: Prototype v75: Home rebuilt as Today (running low, next delivery, quick actions); New order lines use one row pattern with Add/Picked chip and stepper (chore/app-scaffold)
 - 2026-12-01: Prototype v74 restyled to the UI v2 standard (Inter, tokens, 44 px targets, focus ring); layout and behaviour unchanged (chore/app-scaffold)
