@@ -13,11 +13,11 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 ## Ports (application -> infrastructure)
 | ID | Name | Signature | Owner feature | Status |
 |---|---|---|---|---|
-| C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | proposed |
+| C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | implemented |
 | C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<void>`; `onHand() => Promise<OnHand[]>` | stock | implemented |
 | C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | proposed |
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | proposed |
-| C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | proposed |
+| C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | implemented |
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
 
 ## Use cases (ui -> application)
@@ -35,11 +35,12 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | `Movement` | id (bigint), itemId, change, kind, createdAt | add-only |
 | `Draft` / `DraftLine` | lines with resolution `pending`, `temporary` or `confirmed` | confirm only if `lineProblems()` is empty |
 | `OnHand` | itemId, qty, daysLeft | derived, never stored |
+| `ParsedLine` | name, quantity, unit | output of `TextParser`, before alias matching (T-013) |
 
 ## Server functions
 | ID | Name | Input -> Output | Notes | Status |
 |---|---|---|---|---|
-| S-001 | `parseText` | text -> `ParsedLine[]` | Anthropic claude-haiku-4-5, regex fallback on error | proposed |
+| S-001 | `parseText` | text -> `ParsedLine[]` | Anthropic claude-haiku-4-5, regex fallback on error | implemented |
 
 ## Database objects
 | Object | Kind | Rule |
@@ -55,3 +56,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-11-29 | all | First draft from the System Analysis | Claude | chore/project-setup |
 | 2026-12-02 | `stock_items`, `stock_item_aliases`, `suppliers` | Implemented: first migration, status proposed -> implemented | Claude | chore/supabase-base |
 | 2026-12-02 | `C-002`, `movements`, `stock_on_hand` | Implemented: ledger migration (add-only trigger, on-hand view), `MovementRepository`, status proposed -> implemented | Claude | feature/ledger |
+| 2026-12-02 | `C-001`, `C-005`, `S-001`, `ParsedLine` | Implemented: regex parser, AI parser (Anthropic, untested live), `parseText` fallback composition, `SpeechInput`, status proposed -> implemented | Claude | feature/voice-parse |

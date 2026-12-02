@@ -36,8 +36,8 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 ### 2.1 Counting (Phase 1)
 | ID | Requirement | Acceptance criteria | Priority | Phase | Status |
 |---|---|---|---|---|---|
-| FR-01 | Count stock by voice; speech becomes text | Press one button and speak; the text shows as it is heard; the person can also type it | Must | 1 | todo |
-| FR-02 | Parse text into item lines with quantities and units (AI, regex fallback) | "two cartons of oat milk and half a bag of beans" gives two lines with item, quantity, unit; if the AI fails, the regex parser still returns lines | Must | 1 | todo |
+| FR-01 | Count stock by voice; speech becomes text | Press one button and speak; the text shows as it is heard; the person can also type it | Must | 1 | doing (T-012: `SpeechInput` built; no screen or press-to-speak button wires it in yet) |
+| FR-02 | Parse text into item lines with quantities and units (AI, regex fallback) | "two cartons of oat milk and half a bag of beans" gives two lines with item, quantity, unit; if the AI fails, the regex parser still returns lines | Must | 1 | doing (T-012: regex parser and the fallback composition are tested; `aiTextParser` has never been exercised against the live Anthropic API, no key this session) |
 | FR-03 | Match spoken names to items through aliases | A known alias resolves to one item; an unknown name stays `pending` and is never guessed | Must | 1 | todo |
 | FR-04 | Show a draft for review; the person can fix any line | Every line can be edited, removed or added; nothing is written to the ledger yet | Must | 1 | todo |
 | FR-05 | Confirm a draft only when `lineProblems()` is empty; confirmed lines become ledger rows | Confirm is disabled, with reasons shown, while any line has a problem; confirm writes rows in one step | Must | 1 | doing (T-010: `lineProblems()` built; T-014 wires it to the UI and ledger write) |
@@ -89,7 +89,7 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | ID | Requirement | How we check it | Priority | Status |
 |---|---|---|---|---|
 | NFR-01 | Works on a phone, one hand, in a busy kitchen | Main actions reachable in the lower half of a 390 x 844 screen; touch targets at least 44 px; no hover-only controls | Must | todo |
-| NFR-02 | Counting still works when the AI is down | With the AI blocked, a count still parses by regex and confirms | Must | todo |
+| NFR-02 | Counting still works when the AI is down | With the AI blocked, a count still parses by regex and confirms | Must | doing (T-012: `parseText` falls back to regex on any AI rejection, tested with a fake; "and confirms" needs T-014) |
 | NFR-03 | Every stock number can be traced to ledger rows | Any number on screen can open the rows that make it | Must | doing (T-011: on-hand is a live sum over `movements`, nothing stored; no screen to open the rows from yet) |
 | NFR-04 | No secrets in the repo; keys only in environment variables | Secret scan on every PR; `.env.example` lists every variable | Must | doing (T-002: db keyed only by `DATABASE_URL`, no secret scan step yet) |
 | NFR-05 | UI follows the master design system | Colours, type and spacing come from the shared tokens; no one-off styles | Must | todo |
