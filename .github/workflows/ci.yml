@@ -6,6 +6,20 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -13,6 +27,8 @@ jobs:
         run: |
           for f in AGENTS.md docs/CONTRACTS.md docs/REQUIREMENTS.md docs/PROGRESS.md docs/AGENT-ACTIONS-LOG.md docs/TASKS.md; do test -f "$f" || { echo "missing $f"; exit 1; }; done
       - name: Install, lint, typecheck, test
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: |
           if [ -f package.json ]; then
             bun install --frozen-lockfile
