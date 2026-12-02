@@ -79,6 +79,12 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | FR-26 | Read items and instructions from a client's order PDF | Items needing printed labels are flagged; the person confirms before saving | Later | 5 | todo |
 | FR-27 | WhatsApp assistant (read only) | A person asks about a client or stock and gets an answer; no changes are made from chat | Later | 5 | todo |
 
+### 2.5b Catering lids (Phase 3)
+| ID | Requirement | Acceptance criteria | Priority | Phase | Status |
+|---|---|---|---|---|---|
+| FR-29 | Forecast the lids that catering orders will use | For each delivery day, the app shows small and big lids needed (from the dishes ordered) and a suggested order against lid stock; unknown dishes are listed, not guessed | Should | 3 | review |
+| FR-30 | Get catering orders from a client PDF | A person uploads the PDF; the dishes read appear as a draft to confirm. Reading a WhatsApp group is a later way in (Q-07) | Should | 3 | review |
+
 ### 2.6 Research (Phase 5, Later)
 | ID | Requirement | Acceptance criteria | Priority | Phase | Status |
 |---|---|---|---|---|---|
@@ -142,6 +148,8 @@ Each decision: choice, why, and what it costs. Full list with dates is also in `
 | Q-03 | How are catering orders recorded today, and when are they known? | Manager | FR-22 |
 | Q-04 | How long are photos and counts kept? | Owner | NFR-09 |
 | Q-05 | Which measures count as success, and what is the pass mark? | Owner and manager | FR-15, FR-23 |
+| Q-06 | Does Wat Tan Hor take a big lid? Which container (E7, E16, 650, 1050) takes which lid? | Manager | FR-29 |
+| Q-07 | Can the WhatsApp group be read, and do PDFs arrive as documents? | Manager and developer | FR-30 |
 
 ## 7. Traceability
 Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists its requirement IDs; a requirement is `done` only when every task that lists it is `done`.
@@ -151,6 +159,7 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | FR-01 to FR-08, FR-18, FR-19 | T-010 to T-015 |
 | FR-09, FR-10, FR-20 | T-020, T-021 |
 | FR-11 to FR-13, FR-21, FR-22 | T-030, T-031 |
+| FR-29, FR-30 | T-022 |
 | FR-14 to FR-16, FR-23, FR-24 | T-040 to T-042 |
 | FR-17, FR-25 to FR-28 | T-050 and later projects |
 | NFR-01 to NFR-15 | T-001, T-002 and checked in every feature |
@@ -160,3 +169,4 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 |---|---|---|
 | 2026-11-29 | First list from the System Analysis | Claude |
 | 2026-12-01 | Added priorities, acceptance criteria, FR-18 to FR-28, NFR-07 to NFR-15, architectural decisions AD-01 to AD-17, constraints, open questions and traceability | Claude |
+| 2026-12-02 | Added FR-29, FR-30 (catering lid forecast), Q-06, Q-07 | Claude |

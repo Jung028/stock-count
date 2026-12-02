@@ -26,6 +26,7 @@ One line per finished step, newest first, under its phase. Format: `date: what c
 _Not started._
 
 ## Phase 3: Orders
+- 2026-12-02: T-022 done on `feature/catering-lids`: catering lid forecast domain (`matchDish`, `forecastLids`, `suggestLidOrder`, default dish and container rules), use case U-005, ports C-007 and C-008 (no adapters yet); prototype v77 adds More → Catering lids (sample PDF read, review, lids per day, order amount). 12 new unit tests.
 _Not started._
 
 ## Phase 4: Reports and more

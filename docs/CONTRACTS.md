@@ -19,6 +19,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | proposed |
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
+| C-007 | `CateringOrderSource` | `listUpcoming(from: string) => Promise<CateringOrder[]>` | catering | proposed |
+| C-008 | `CateringPdfReader` | `read(pdf: Uint8Array) => Promise<CateringLine[]>` (a draft, never saved without review) | catering | proposed |
 
 ## Use cases (ui -> application)
 | ID | Name | Input -> Output | Status |
@@ -27,6 +29,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | U-002 | `confirmDraft` | draft id -> `Movement[]` or `LineProblem[]` | proposed |
 | U-003 | `logSale` | product, size, quantity -> usage `Movement[]` | proposed |
 | U-004 | `buildOrders` | none -> one `OrderMessage` per supplier | proposed |
+| U-005 | `forecastCateringLids` | today, lid stock, buffer -> `LidForecast` and `LidSuggestion` | implemented |
 
 ## Domain types
 | Type | Fields | Rule |
@@ -55,3 +58,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-11-29 | all | First draft from the System Analysis | Claude | chore/project-setup |
 | 2026-12-02 | `stock_items`, `stock_item_aliases`, `suppliers` | Implemented: first migration, status proposed -> implemented | Claude | chore/supabase-base |
 | 2026-12-02 | `C-002`, `movements`, `stock_on_hand` | Implemented: ledger migration (add-only trigger, on-hand view), `MovementRepository`, status proposed -> implemented | Claude | feature/ledger |
+| 2026-12-02 | `C-007`, `C-008`, `U-005` | Added for the catering lid forecast; U-005 implemented | Claude | feature/catering-lids |
