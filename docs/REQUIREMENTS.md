@@ -93,7 +93,7 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | NFR-03 | Every stock number can be traced to ledger rows | Any number on screen can open the rows that make it | Must | todo |
 | NFR-04 | No secrets in the repo; keys only in environment variables | Secret scan on every PR; `.env.example` lists every variable | Must | todo |
 | NFR-05 | UI follows the master design system | Colours, type and spacing come from the shared tokens; no one-off styles | Must | todo |
-| NFR-06 | Lint, typecheck and all tests pass before merge | CI runs the same commands and blocks the merge | Must | todo |
+| NFR-06 | Lint, typecheck and all tests pass before merge | CI runs the same commands and blocks the merge | Must | done |
 | NFR-07 | Speed: a count of 20 lines parses and shows a draft in under 3 seconds on a normal mobile connection | Timed in an integration test with the AI fake | Should | todo |
 | NFR-08 | Data safety: add-only ledger; daily database backups; restore tested once | Update and delete on `movements` are refused by the database; a restore is recorded in the log | Must | todo |
 | NFR-09 | Privacy: store only text, not audio; photos are deleted after reading unless the person keeps them | No audio is saved; photo retention is set in settings | Must | todo |

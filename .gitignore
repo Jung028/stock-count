@@ -9,3 +9,4 @@ coverage/
 *.log
 .vinxi
 .tanstack
+src/routeTree.gen.ts

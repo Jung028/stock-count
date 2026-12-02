@@ -34,7 +34,9 @@ A step is not done until the records match the code.
 
 ## Hard rules
 - Never push to `main`. Open a PR from your feature branch.
+- Never write implementation code for a task before its spec (`docs/superpowers/specs/`) and plan (`docs/superpowers/plans/`) files exist. If either is missing, write it first (loop steps 1-2), then branch and execute.
 - One feature branch in flight at a time: after pushing and opening a PR, wait for it to merge into `main` before creating the next feature branch.
+- Update `docs/TASKS.md` (task status) and `docs/PROGRESS.md` (one line, current phase) for every task and every step, not only at hand-off. Status must always match reality, not just intent.
 - Never commit secrets. Use `.env` and keep `.env.example` current.
 - Never edit the ledger rows or write stock on hand directly. Stock is a sum of `movements`.
 - Do not change a contract silently. A contract change needs a row in the contracts change log and a note in the PR.
