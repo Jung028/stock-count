@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useState, type ChangeEvent } from "react";
-import { recordInvoice } from "~/features/count/application/record-invoice";
+import { recordInvoice, toSydneyDateString } from "~/features/count/application/record-invoice";
 import { confirmDraft } from "~/features/count/application/confirm-draft";
 import { readInvoicePhoto } from "~/features/count/infrastructure/ai-invoice-reader";
 import { confirm, get, save } from "~/features/count/infrastructure/draft-repository";
@@ -51,12 +51,16 @@ export const Route = createFileRoute("/invoice")({
 
 type Result = { kind: "movements"; movements: Movement[] } | { kind: "problems"; problems: LineProblem[] };
 
-function isProblems(outcome: Movement[] | LineProblem[]): outcome is LineProblem[] {
+export function isProblems(outcome: Movement[] | LineProblem[]): outcome is LineProblem[] {
+  // An empty array is never actually a LineProblem[] here — confirmDraft only returns `problems`
+  // when problems.length > 0 (an all-skipped invoice draft confirms with zero movements, which is
+  // success, not a problem) — but [].every(...) is vacuously true, so guard it explicitly.
+  if (outcome.length === 0) return false;
   return outcome.every((item) => typeof item === "string");
 }
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return toSydneyDateString(new Date());
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -262,7 +266,9 @@ function InvoicePage() {
                 <div className="flex-1">
                   <p className="font-medium">{line.name}</p>
                   <p className="text-sm text-gray-600">
-                    {line.resolution === "confirmed" ? "Matched" : "Not found — remove it or it is dropped on confirm"}
+                    {line.resolution === "confirmed"
+                      ? "Matched"
+                      : "Not found — remove it, or match it another way, before you can confirm."}
                   </p>
                 </div>
                 <input

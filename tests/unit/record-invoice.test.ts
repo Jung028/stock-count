@@ -35,14 +35,30 @@ test("a line whose item's latest count is before the invoice date is not skipped
   expect(draft.lines[0]!.skipped).toBe(false);
 });
 
-test("a line whose item's latest count is on the invoice date is not skipped", async () => {
+test("a line whose item's latest count is on the invoice date (same Sydney calendar day, not UTC midnight) is skipped", async () => {
   const lines: ParsedLine[] = [{ name: "oat milk", quantity: 2, unit: "carton" }];
-  const latestCountDates = new Map<number, Date>([[1, new Date("2026-12-03")]]);
+  // 2026-12-03T05:00:00Z is 2026-12-03 16:00 in Sydney (AEDT, UTC+11) — same Sydney calendar
+  // date as the invoice, at a realistic time of day, not UTC midnight.
+  const latestCountDates = new Map<number, Date>([[1, new Date("2026-12-03T05:00:00Z")]]);
   const { save } = makeSave();
 
   const draft = await recordInvoice("2026-12-03", lines, findByAlias, latestCountDates, save);
 
-  expect(draft.lines[0]!.skipped).toBe(false);
+  expect(draft.lines[0]!.skipped).toBe(true);
+});
+
+test("a count that lands in the previous UTC calendar day, but the same Sydney calendar day as the invoice, is still skipped", async () => {
+  const lines: ParsedLine[] = [{ name: "oat milk", quantity: 2, unit: "carton" }];
+  // 2026-12-02T18:00:00Z is 2026-12-03 05:00 in Sydney (AEDT, UTC+11): the UTC calendar date is
+  // the day before the invoice date, but the Sydney calendar date is the same day. Comparing raw
+  // UTC instants (the old, buggy behaviour) reads this as "before" the invoice date's UTC
+  // midnight and fails to skip; comparing Sydney calendar dates gets it right.
+  const latestCountDates = new Map<number, Date>([[1, new Date("2026-12-02T18:00:00Z")]]);
+  const { save } = makeSave();
+
+  const draft = await recordInvoice("2026-12-03", lines, findByAlias, latestCountDates, save);
+
+  expect(draft.lines[0]!.skipped).toBe(true);
 });
 
 test("a line whose item's latest count is after the invoice date is skipped", async () => {
