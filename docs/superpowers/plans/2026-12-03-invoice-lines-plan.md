@@ -37,7 +37,9 @@
 - Create: `supabase/migrations/20261204000000_invoice_lines.sql`
 - Modify: `src/features/stock/domain/types.ts`
 - Modify: `src/features/count/infrastructure/draft-repository.ts`
-- Test: `tests/integration/draft-repository.test.ts`
+- Modify: `src/features/count/application/record-count.ts` (its `Draft` literal needs `source: "count"` once `source` is required)
+- Modify: `src/features/count/application/match-lines.ts` (its `DraftLine` construction needs `skipped: false` once `skipped` is required — every line starts not-skipped; `recordInvoice`, Task 3, overrides it afterward for invoice lines)
+- Test: `tests/integration/draft-repository.test.ts`, `tests/unit/match-lines.test.ts`, `tests/unit/record-count.test.ts`, `tests/unit/stock-domain.test.ts` — all four already build `DraftLine`/`Draft` literals (full grep: every file in the repo referencing `cartonSize` or a `resolution:` literal is exactly these four plus `confirm-draft.test.ts`, handled in Task 4); each needs `skipped`/`source` added so the new required fields don't break its `toEqual`/type-check
 
 **Interfaces:**
 - Produces: `Draft.source: "count" | "invoice"`, `Draft.date?: string` (ISO date, present only when `source === "invoice"`), `DraftLine.skipped: boolean`. `save`/`get` carry all three through to/from the `drafts`/`draft_lines` tables — this repository maps columns explicitly (no generic spread), so every new field needs its own line in both `save`'s insert and `get`'s `toDraftLine`.
@@ -91,14 +93,21 @@ Run: `DATABASE_URL=... bun run test` — expect FAIL (columns exist from Step 3,
 
 Run: `DATABASE_URL=... bun run test` — expect PASS.
 
-- [ ] **Step 9: Verify nothing broke**
+- [ ] **Step 9: Fix the now-broken build**
 
-Run: `bun run typecheck` — expect PASS (existing code that builds a `Draft`/`DraftLine` literal must still type-check; add `source: "count"` to any that don't, e.g. `record-count.ts`).
+Two required fields ripple into existing code and its tests:
+- `record-count.ts`'s `const draft: Draft = { id: crypto.randomUUID(), lines }` needs `source: "count"` added.
+- `match-lines.ts`'s pushed `DraftLine` object needs `skipped: false` added (every line starts not-skipped; only `recordInvoice`, Task 3, ever sets it `true`).
+- `tests/unit/match-lines.test.ts`'s two `toEqual([{...}])` literals each need `skipped: false` added, to match `matchLines`'s now-changed output shape.
+- `tests/unit/record-count.test.ts`'s `toEqual` similarly expects `draft.lines` (built via `matchLines`) without `skipped` — add `skipped: false` to its two expected line objects.
+- `tests/unit/stock-domain.test.ts`'s local `line()` helper is declared `: DraftLine` (the full type, not a `Pick`) — add `skipped: false` to the object it returns, even though neither `unitsAdded` nor `lineProblems` reads it (both take narrower `Pick<DraftLine, ...>` parameter types); this is a type-level fix only, no test semantics change.
+
+Run: `bun run typecheck && bun run test` — expect both PASS.
 
 - [ ] **Step 10: Commit**
 
 ```bash
-git add supabase/migrations/20261204000000_invoice_lines.sql src/features/stock/domain/types.ts src/features/count/infrastructure/draft-repository.ts tests/integration/draft-repository.test.ts
+git add supabase/migrations/20261204000000_invoice_lines.sql src/features/stock/domain/types.ts src/features/count/infrastructure/draft-repository.ts src/features/count/application/record-count.ts src/features/count/application/match-lines.ts tests/integration/draft-repository.test.ts tests/unit/match-lines.test.ts tests/unit/record-count.test.ts tests/unit/stock-domain.test.ts
 git commit -m "feat(stock): persist source/date/skipped for invoice drafts (T-015)"
 ```
 
@@ -114,19 +123,21 @@ git commit -m "feat(stock): persist source/date/skipped for invoice drafts (T-01
 
 - [ ] **Step 1: Write the failing test**
 
-In `tests/integration/movement-repository.test.ts`, add:
+There is no existing multi-item seeding helper in this file — `beforeAll` seeds exactly one `stock_items` row into `itemId`, and `movements.item_id` has a `not null references stock_items (id)` foreign key, so a second item must be a real inserted row, not an arbitrary number. Add a second item the same inline way `beforeAll` does (a second `insert into stock_items (...) returning id`, e.g. "Durian"), either in `beforeAll` or at the top of this test — read the file first and match its style:
 ```ts
 test("latestCountDates returns the most recent count date per item, omitting items never counted", async () => {
-  const [a, b] = await seedTwoItems(); // reuse this file's existing seeding helper
-  await add([{ itemId: a, change: 5, kind: "count" }]);
-  await add([{ itemId: a, change: 2, kind: "count" }]); // later — should win
-  await add([{ itemId: b, change: 1, kind: "delivery" }]); // not a count — b must be absent
+  const [durian] = await sql`
+    insert into stock_items (name, unit, contents_measure, contents_size, supplier_id)
+    values ('Durian', 'each', 'each', 1, null) returning id
+  `; // match this file's beforeAll column list/values exactly; adjust supplier_id if it's not nullable
+  const durianId = Number(durian.id);
+  await add([{ itemId, change: 5, kind: "count" }]);
+  await add([{ itemId: durianId, change: 1, kind: "delivery" }]); // not a count — must be absent below
   const dates = await latestCountDates();
-  expect(dates.has(b)).toBe(false);
-  expect(dates.get(a)?.getTime()).toBeGreaterThan(0);
+  expect(dates.get(itemId)).toBeInstanceOf(Date);
+  expect(dates.has(durianId)).toBe(false);
 });
 ```
-(Match this file's existing seeding/import style exactly — read the file first.)
 
 - [ ] **Step 2: Run it, confirm it fails**
 
@@ -202,9 +213,9 @@ git commit -m "feat(count): recordInvoice, skip lines already counted (T-015, FR
 - Consumes: `Draft.source`, `DraftLine.skipped` (Task 1).
 - Produces: no signature change to `confirmDraft` — same inputs/outputs, new internal branch.
 
-- [ ] **Step 1: Write the failing tests**
+- [ ] **Step 1: Add `source: "count"` to the file's existing fixtures, then write the failing tests**
 
-Add to `tests/unit/confirm-draft.test.ts` (match its existing fake style):
+`source` is now required on `Draft`, so the existing `cleanDraft`/`problemDraft` module-level fixtures at the top of `tests/unit/confirm-draft.test.ts` no longer type-check — add `source: "count"` to each (they represent count drafts; this doesn't change what they test). Then add new tests (match the file's existing fake style):
 ```ts
 test("an invoice draft adds each non-skipped line's units as a delivery movement", async () => { /* assert addMovements called with [{itemId, change: unitsAdded(line), kind: "delivery"}], one per non-skipped line */ });
 test("a skipped line in an invoice draft writes no movement for that line", async () => { /* Review Focus #5, partial case */ });
@@ -241,7 +252,7 @@ git commit -m "feat(count): confirmDraft adds delivery movements for invoice dra
 
 - [ ] **Step 1: Write the failing test**
 
-Seed a stock item counted "yesterday" (a `kind: "count"` movement with a known `created_at`, or compute relative to `latestCountDates()`'s real output — read how `movement-repository.test.ts` seeds dated rows, if it does, otherwise insert directly via `sql` in the test setup). Call `recordInvoice("today", [{name: item's name, quantity: 2, unit: "CTN"}, {name: "unmatched item", quantity: 1, unit: "Each"}], ...)` against the real repositories. Assert the matched line is not skipped, the unmatched one is `pending`. Remove the unmatched line via `save` (same pattern `count-flow.test.ts` uses). `confirmDraft`, then assert `onHand()` includes the added units for that item.
+Seed a stock item (same inline style as `movement-repository.test.ts`'s `beforeAll`), then back-date a count for it to "yesterday" — `add()` has no date parameter (it always writes `created_at default now()`), so insert that one row directly: `sql\`insert into movements (item_id, change, kind, created_at) values (${itemId}, 5, 'count', now() - interval '1 day')\``. Call `recordInvoice("today's ISO date", [{name: item's seeded name, quantity: 2, unit: "CTN"}, {name: "unmatched item", quantity: 1, unit: "each"}], findByAlias, await latestCountDates(), save)` against the real repositories (`findByAlias`/`save` from the existing `stock-item-repository`/`draft-repository` infrastructure, same as `count-flow.test.ts` wires them). Assert the matched line is not skipped, the unmatched one is `pending`. Remove the unmatched line via `save` (same pattern `count-flow.test.ts` uses). `confirmDraft`, then assert `onHand()` includes the added units for that item.
 
 - [ ] **Step 2: Run it, confirm it fails**
 
