@@ -58,7 +58,7 @@ Sources: `docs/ITEM-ALIASES.md`, `docs/product/RULES-AND-DECISIONS-PRD.md`, and 
 |---|---|---|
 | DR-30 | Stock on hand is the sum of `movements`. It is never stored or edited. Fixing a mistake is a new row. | Done (T-011; this row was stale — still said "Planned" after T-011 shipped it, fixed alongside T-014's own doc updates) |
 | DR-31 | A confirmed count writes one correcting movement per line: counted amount minus what the system had. | Done (T-014, `confirmDraft`: `unitsAdded(line) - (onHand for that item, or 0 if never counted)`) |
-| DR-32 | A confirmed invoice adds the units it lists. An invoice line dated before the latest count of that item is skipped, because the count already includes it. | Planned |
+| DR-32 | A confirmed invoice adds the units it lists. An invoice line dated before the latest count of that item is skipped, because the count already includes it. | Done (T-015: `confirm-draft.ts`'s `"invoice"` branch writes `+unitsAdded(line)` as `kind: "delivery"` for each non-skipped line; `record-invoice.ts` computes `skipped` from `latestCountDates()`; `invoice.tsx`'s "Add anyway" is the override, verified in a real browser against a real back-dated `count` movement) |
 | DR-33 | Quantities are zero or more. Decimals are allowed (half a bag is 0.5). | Done |
 | DR-34 | One validation function (`lineProblems()`) decides whether a line can be confirmed. The screens and the server both use it. | Done (T-010 built it, T-014 is the first to wire it into both the `/count` screen and `confirmDraft`) |
 | DR-35 | Nothing changes until the person confirms. Cancel throws away every change in the flow, including new units, new items and new links. | Done |

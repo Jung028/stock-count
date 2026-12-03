@@ -11,6 +11,7 @@ function line(overrides: Partial<DraftLine> = {}): DraftLine {
     cartonSize: 1,
     packSize: 1,
     resolution: "confirmed",
+    skipped: false,
     ...overrides,
   };
 }

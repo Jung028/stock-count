@@ -37,6 +37,12 @@ export const Route = createFileRoute("/count")({
 type Result = { kind: "movements"; movements: Movement[] } | { kind: "problems"; problems: LineProblem[] };
 
 function isProblems(outcome: Movement[] | LineProblem[]): outcome is LineProblem[] {
+  // An empty array is never actually a LineProblem[] here — confirmDraft only returns `problems`
+  // when problems.length > 0 — but [].every(...) is vacuously true, so guard it explicitly.
+  // (A count draft can't reach confirm with zero lines today, since Confirm is disabled whenever
+  // draft.lines.length === 0, but this keeps the helper correct on its own terms, matching the
+  // same fix in invoice.tsx.)
+  if (outcome.length === 0) return false;
   return outcome.every((item) => typeof item === "string");
 }
 
@@ -135,7 +141,9 @@ function CountPage() {
               <div className="flex-1">
                 <p className="font-medium">{line.name}</p>
                 <p className="text-sm text-gray-600">
-                  {line.resolution === "confirmed" ? "Matched" : "Not found — remove it or it is dropped on confirm"}
+                  {line.resolution === "confirmed"
+                    ? "Matched"
+                    : "Not found — remove it, or match it another way, before you can confirm."}
                 </p>
               </div>
               <input

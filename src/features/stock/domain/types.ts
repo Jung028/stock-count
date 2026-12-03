@@ -21,10 +21,13 @@ export interface DraftLine {
   cartonSize: number;
   packSize: number;
   resolution: Resolution;
+  skipped: boolean;
 }
 
 export interface Draft {
   id: string;
+  source: "count" | "invoice";
+  date?: string;
   lines: DraftLine[];
 }
 

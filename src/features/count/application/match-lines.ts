@@ -17,6 +17,7 @@ export async function matchLines(
       cartonSize: 1,
       packSize: 1,
       resolution: item ? "confirmed" : "pending",
+      skipped: false,
     });
   }
   return result;

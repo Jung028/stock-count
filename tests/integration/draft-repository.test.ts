@@ -25,9 +25,10 @@ afterAll(async () => {
 test("save() then get() round-trips a draft's lines", async () => {
   const draft: Draft = {
     id: crypto.randomUUID(),
+    source: "count",
     lines: [
-      { stockItemId: itemId, name: "oat milk", quantity: 2, cartonSize: 1, packSize: 1, resolution: "confirmed" },
-      { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending" },
+      { stockItemId: itemId, name: "oat milk", quantity: 2, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
+      { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending", skipped: false },
     ],
   };
 
@@ -43,14 +44,15 @@ test("save() then get() round-trips a draft's lines", async () => {
 test("saving again with a line removed drops it", async () => {
   const draft: Draft = {
     id: crypto.randomUUID(),
+    source: "count",
     lines: [
-      { stockItemId: itemId, name: "oat milk", quantity: 2, cartonSize: 1, packSize: 1, resolution: "confirmed" },
-      { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending" },
+      { stockItemId: itemId, name: "oat milk", quantity: 2, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
+      { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending", skipped: false },
     ],
   };
   await save(draft);
 
-  await save({ id: draft.id, lines: draft.lines.filter((line) => line.name === "oat milk") });
+  await save({ id: draft.id, source: draft.source, lines: draft.lines.filter((line) => line.name === "oat milk") });
   const found = await get(draft.id);
 
   expect(found?.lines).toHaveLength(1);
@@ -62,7 +64,7 @@ test("get() returns null for an unknown id", async () => {
 });
 
 test("confirm() marks the draft confirmed", async () => {
-  const draft: Draft = { id: crypto.randomUUID(), lines: [] };
+  const draft: Draft = { id: crypto.randomUUID(), source: "count", lines: [] };
   await save(draft);
 
   await confirm(draft.id);
@@ -70,4 +72,39 @@ test("confirm() marks the draft confirmed", async () => {
 
   expect(row?.status).toBe("confirmed");
   expect(row?.confirmed_at).not.toBeNull();
+});
+
+test("save/get round-trips an invoice draft's source, date and each line's skipped flag", async () => {
+  const draft: Draft = {
+    id: crypto.randomUUID(),
+    source: "invoice",
+    date: "2026-09-15",
+    lines: [
+      { stockItemId: itemId, name: "oat milk", quantity: 2, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: true },
+    ],
+  };
+
+  await save(draft);
+  const found = await get(draft.id);
+
+  expect(found?.source).toBe("invoice");
+  expect(found?.date).toBe("2026-09-15");
+  expect(found?.lines[0]?.skipped).toBe(true);
+});
+
+test("a plain count draft still round-trips with source \"count\" and no date", async () => {
+  const draft: Draft = {
+    id: crypto.randomUUID(),
+    source: "count",
+    lines: [
+      { stockItemId: itemId, name: "oat milk", quantity: 1, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
+    ],
+  };
+
+  await save(draft);
+  const found = await get(draft.id);
+
+  expect(found?.source).toBe("count");
+  expect(found?.date).toBeUndefined();
+  expect(found?.lines[0]?.skipped).toBe(false);
 });

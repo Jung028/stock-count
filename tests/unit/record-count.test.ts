@@ -44,8 +44,8 @@ test("recordCount parses, matches and saves a draft", async () => {
   );
 
   expect(draft.lines).toEqual([
-    { stockItemId: 1, name: "oat milk", quantity: 2, cartonSize: 1, packSize: 1, resolution: "confirmed" },
-    { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending" },
+    { stockItemId: 1, name: "oat milk", quantity: 2, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
+    { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending", skipped: false },
   ]);
   expect(typeof draft.id).toBe("string");
   expect(saved).toEqual([draft]);

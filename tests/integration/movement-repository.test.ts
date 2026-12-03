@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { sql, runMigrations } from "~/shared/infrastructure/db";
-import { add, onHand } from "~/features/stock/infrastructure/movement-repository";
+import { add, latestCountDates, onHand } from "~/features/stock/infrastructure/movement-repository";
 
 let itemId: number;
 
@@ -62,4 +62,17 @@ test("a raw DELETE on movements is refused by the database", async () => {
     threw = true;
   }
   expect(threw).toBe(true);
+});
+
+test("latestCountDates returns the most recent count date per item, omitting items never counted", async () => {
+  const [durian] = await sql`
+    insert into stock_items (name, unit, contents_measure, contents_size, supplier_id)
+    values ('Durian', 'each', 'each', 1, null) returning id
+  `;
+  const durianId = Number(durian.id);
+  await add([{ itemId, change: 5, kind: "count" }]);
+  await add([{ itemId: durianId, change: 1, kind: "delivery" }]); // not a count, must be absent below
+  const dates = await latestCountDates();
+  expect(dates.get(itemId)).toBeInstanceOf(Date);
+  expect(dates.has(durianId)).toBe(false);
 });

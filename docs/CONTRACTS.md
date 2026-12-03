@@ -14,13 +14,14 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | ID | Name | Signature | Owner feature | Status |
 |---|---|---|---|---|
 | C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | implemented |
-| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<Movement[]>`; `onHand() => Promise<OnHand[]>` | stock | implemented |
+| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<Movement[]>`; `onHand() => Promise<OnHand[]>`; `latestCountDates(): Promise<Map<number, Date>>` (one entry per item with a `kind = 'count'` movement, value is the latest `created_at`) | stock | implemented |
 | C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | implemented |
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | implemented (`list`, `findByAlias`); `upsert` still proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | implemented |
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
 | C-007 | `CateringOrderSource` | `listUpcoming(from: string) => Promise<CateringOrder[]>` | catering | proposed |
 | C-008 | `CateringPdfReader` | `read(pdf: Uint8Array) => Promise<ParsedOrder>` (a draft, never saved without review); `parseOrderText(text)` is the pure part | catering | proposed |
+| C-009 | `InvoicePhotoReader` | `readInvoicePhoto(image: Uint8Array, mimeType: string) => Promise<{ date: string; lines: ParsedLine[] }>` (Anthropic claude-haiku-4-5, untested live); `parseInvoiceReading(responseText: string)` is the pure, exported part | count | implemented (Anthropic, untested live) |
 
 ## Use cases (ui -> application)
 | ID | Name | Input -> Output | Status |
@@ -30,6 +31,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | U-003 | `logSale` | product, size, quantity -> usage `Movement[]` | proposed |
 | U-004 | `buildOrders` | none -> one `OrderMessage` per supplier | proposed |
 | U-005 | `forecastCateringLids` | today, range, stock of lids and containers, buffer -> `LidForecast` and `OrderSuggestion` (lids and containers) | implemented |
+| U-006 | `recordInvoice` | invoice date, raw `ParsedLine[]`, alias lookup, `latestCountDates` map, save -> `Draft` (`source: "invoice"`; each line `skipped` iff its matched item's latest count date is on or after the invoice date, comparing Sydney calendar dates, not UTC instants) | implemented |
 
 ## Domain types
 | Type | Fields | Rule |
@@ -64,3 +66,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-03 | `C-004` | Implemented `list()` and `findByAlias(name)` (name/case/punctuation/plural, then saved alias). `upsert()` stays proposed, deferred to T-014's confirm flow | Claude | feature/alias-match |
 | 2026-12-03 | `C-002`, `C-003`, `U-001`, `U-002`, `drafts`, `draft_lines` | Implemented: `drafts`/`draft_lines` migration, `DraftRepository`, `recordCount`, `confirmDraft` (DR-31 correcting math), `MovementRepository.add` now returns `Movement[]` (was `void`), status proposed -> implemented | Claude | feature/draft-confirm |
 | 2026-12-03 | `C-008`, `U-005` | Lid types are free text; food type per dish; containers get an order amount; week range; `ParsedOrder` from `parseOrderText` | Claude | feature/catering-lids |
+| 2026-12-03 | `C-002` | Added `latestCountDates(): Promise<Map<number, Date>>` (latest `kind = 'count'` movement per item, for T-015 invoice-line skip logic) | Claude | feature/invoice-lines |
+| 2026-12-03 | `U-006` | Added `recordInvoice` (implemented): matches raw invoice lines via `matchLines`, marks a line skipped iff the invoice date is on or before its item's latest count date | Claude | feature/invoice-lines |
+| 2026-12-03 | `C-009` | Added `InvoicePhotoReader` (implemented): `readInvoicePhoto` (Anthropic claude-haiku-4-5, untested live, no `ANTHROPIC_API_KEY` this session), `parseInvoiceReading` pure and exported for unit tests, status proposed -> implemented | Claude | feature/invoice-lines |
+| 2026-12-03 | `U-006`, `C-009` | `src/routes/invoice.tsx` built (T-015 Task 7, final task): manual entry (date field + add-row grid) and photo upload both call `recordInvoice`/`readInvoicePhoto` and land on the same draft/review/confirm list `confirmDraft` already serves for counts; a `skipped` line shows an "Add anyway" control that flips the flag and re-`save`s; a failed photo read shows the error and still offers manual entry. No signature changes to any port or use case — all T-015 contract rows are now implemented, none left `proposed` | Claude | feature/invoice-lines |
+| 2026-12-03 | `U-006` | Whole-branch review fix: `recordInvoice`'s skip check compared a `"YYYY-MM-DD"` invoice date (parsed as UTC midnight) against `latestCountDates()`'s raw UTC instant, so a same-day Sydney count before ~11am AEDT didn't skip the invoice. Corrected to compare Sydney calendar dates (`toSydneyDateString`, `Intl.DateTimeFormat` with `timeZone: "Australia/Sydney"`), on the on-or-after rule the approved design doc (`docs/superpowers/specs/2026-12-03-invoice-lines-design.md`) already specified — this row's earlier "strictly after"/"strictly before" wording was the one that had drifted and is now corrected to match | Claude | feature/invoice-lines |

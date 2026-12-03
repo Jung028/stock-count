@@ -8,9 +8,14 @@ function HomePage() {
   return (
     <main className="p-4">
       <h1 className="text-xl font-semibold">Voice Stock Count</h1>
-      <Link to="/count" className="text-blue-700 underline">
-        Count stock
-      </Link>
+      <nav className="mt-2 flex flex-col gap-2">
+        <Link to="/count" className="text-blue-700 underline">
+          Count stock
+        </Link>
+        <Link to="/invoice" className="text-blue-700 underline">
+          Add invoice
+        </Link>
+      </nav>
     </main>
   );
 }

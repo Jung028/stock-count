@@ -50,7 +50,7 @@ test("voice text -> draft -> fix a line -> confirm -> ledger rows -> stock on ha
   expect(durianLine?.resolution).toBe("pending");
 
   // fix the line: remove the unmatched "durian" line, keep only the matched one.
-  await save({ id: draft.id, lines: draft.lines.filter((line) => line.name !== "durian") });
+  await save({ id: draft.id, source: draft.source, lines: draft.lines.filter((line) => line.name !== "durian") });
 
   const fixed = await get(draft.id);
   expect(fixed?.lines).toHaveLength(1);

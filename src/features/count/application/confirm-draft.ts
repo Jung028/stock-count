@@ -20,17 +20,29 @@ export async function confirmDraft(
   const problems = draft.lines.flatMap((line) => lineProblems(line));
   if (problems.length > 0) return problems;
 
-  const onHand = await getOnHand();
-  const onHandByItem = new Map(onHand.map((row) => [row.itemId, row.qty]));
+  let newMovements: NewMovement[];
+  if (draft.source === "invoice") {
+    newMovements = draft.lines
+      .filter((line) => !line.skipped)
+      .map((line) => {
+        if (line.stockItemId === null) {
+          throw new Error("confirmDraft: a confirmed line has no stockItemId");
+        }
+        return { itemId: line.stockItemId, change: unitsAdded(line), kind: "delivery" };
+      });
+  } else {
+    const onHand = await getOnHand();
+    const onHandByItem = new Map(onHand.map((row) => [row.itemId, row.qty]));
 
-  const newMovements: NewMovement[] = draft.lines.map((line) => {
-    if (line.stockItemId === null) {
-      throw new Error("confirmDraft: a confirmed line has no stockItemId");
-    }
-    const counted = unitsAdded(line);
-    const current = onHandByItem.get(line.stockItemId) ?? 0;
-    return { itemId: line.stockItemId, change: counted - current, kind: "count" };
-  });
+    newMovements = draft.lines.map((line) => {
+      if (line.stockItemId === null) {
+        throw new Error("confirmDraft: a confirmed line has no stockItemId");
+      }
+      const counted = unitsAdded(line);
+      const current = onHandByItem.get(line.stockItemId) ?? 0;
+      return { itemId: line.stockItemId, change: counted - current, kind: "count" };
+    });
+  }
 
   const movements = await addMovements(newMovements);
   await confirmRow(id);
