@@ -25,6 +25,8 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | done |
 | T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | done |
 | T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | done |
+| T-016 | 1 | Retry-safe confirm | NFR-08 | feature/retry-safe-confirm | T-015 | doing |
+| T-017 | 1 | Design system for count/invoice screens | NFR-05 | feature/design-system-screens | T-016 | todo |
 | T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | todo |
 | T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | todo |
 | T-022 | 3 | Catering lid forecast | FR-29 to FR-31 | feature/catering-lids | T-010 | review |
@@ -124,6 +126,15 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** A unique index on `movements`; whatever `confirmDraft` needs added to detect and return a prior result for a draft id already confirmed.
 - **Tests:** Unit: confirming the same draft id twice returns the first result and writes no new movements; a failure partway through the transaction leaves zero rows, never a short count. Integration: two confirms of the same draft id back to back produce exactly one set of movements; a stale on-hand figure at confirm time surfaces the warning instead of applying silently.
 - **Done when:** Replaying the same Confirm request, any number of times from a flaky connection, changes stock at most once.
+- **Status note:** Branched `feature/retry-safe-confirm` from `main` (T-015 merged via PR #10). Spec written and builder-checked (`docs/superpowers/specs/2026-12-03-retry-safe-confirm-design.md`): `Draft` splits into `NewDraft`/`Draft` (adds `status`/`createdAt`); `movements` gains `draft_id`/`line_number` and a partial unique index; `confirmDraft` gains a replay guard, a staleness check (skippable with `force`), and a single-transaction write (`addMovementsAndConfirm`) with a unique-violation fallback. Plan written (`docs/superpowers/plans/2026-12-03-retry-safe-confirm-plan.md`), 6 tasks. Execution not yet started.
+
+### T-017 Design system for count/invoice screens
+- **Goal:** `count.tsx` and `invoice.tsx` (built in T-014/T-015 with plain Tailwind utility classes) actually follow the master design system this project already defines — `docs/UI-STRUCTURE.md`'s page anatomy, tokens, parts and patterns, and `design/canvas/` as the visual reference — instead of diverging from it (NFR-05).
+- **Build:** rebuild those two screens' markup onto `UI-STRUCTURE.md`'s named parts (page anatomy, the line pattern 4.1, draft/review/confirm pattern 4.3, the Alert panel for the skip/stale "needs a decision" cases already built ad hoc) and tokens (colour, type, size/space/shape), with no one-off Tailwind values left standing in for them. No business-logic change — same use cases, same server functions, same tests; this is a visual/structural rebuild of the UI layer only.
+- **Contracts:** none expected — UI-layer only.
+- **Tests:** existing unit/integration tests must keep passing unchanged (they don't touch markup); a manual/browser pass confirms every screen element against the Section 6 checklist in `UI-STRUCTURE.md`.
+- **Done when:** both screens pass that checklist and NFR-05 can move from `todo` to `done`.
+- **Status note:** Added 2026-12-03 at Adam's request, queued right after T-016 — both tasks touch the same two route files, so doing them in sequence avoids rebasing one on top of the other mid-flight. Not started: needs its own design doc and plan (AGENTS.md's loop) before any branch or code.
 
 ### T-020 Menu, recipes, cup sizes
 - **Goal:** Know what each drink uses.
