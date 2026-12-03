@@ -30,6 +30,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | U-003 | `logSale` | product, size, quantity -> usage `Movement[]` | proposed |
 | U-004 | `buildOrders` | none -> one `OrderMessage` per supplier | proposed |
 | U-005 | `forecastCateringLids` | today, range, stock of lids and containers, buffer -> `LidForecast` and `OrderSuggestion` (lids and containers) | implemented |
+| U-006 | `recordInvoice` | invoice date, raw `ParsedLine[]`, alias lookup, `latestCountDates` map, save -> `Draft` (`source: "invoice"`; each line `skipped` iff its matched item's latest count date is strictly after the invoice date) | implemented |
 
 ## Domain types
 | Type | Fields | Rule |
@@ -65,3 +66,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-03 | `C-002`, `C-003`, `U-001`, `U-002`, `drafts`, `draft_lines` | Implemented: `drafts`/`draft_lines` migration, `DraftRepository`, `recordCount`, `confirmDraft` (DR-31 correcting math), `MovementRepository.add` now returns `Movement[]` (was `void`), status proposed -> implemented | Claude | feature/draft-confirm |
 | 2026-12-03 | `C-008`, `U-005` | Lid types are free text; food type per dish; containers get an order amount; week range; `ParsedOrder` from `parseOrderText` | Claude | feature/catering-lids |
 | 2026-12-03 | `C-002` | Added `latestCountDates(): Promise<Map<number, Date>>` (latest `kind = 'count'` movement per item, for T-015 invoice-line skip logic) | Claude | feature/invoice-lines |
+| 2026-12-03 | `U-006` | Added `recordInvoice` (implemented): matches raw invoice lines via `matchLines`, marks a line skipped iff the invoice date is strictly before its item's latest count date | Claude | feature/invoice-lines |
