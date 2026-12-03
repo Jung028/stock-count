@@ -7,3 +7,5 @@ Single-file clickable prototype of Voice Stock Count. It is the reference for ho
 - Published copy: https://claude.ai/artifact/CCT9HaRrrnroMRE4sh2sFH (private to the owner).
 
 Behaviour rules it follows are in `docs/product/RULES-AND-DECISIONS-PRD.md`. The design canvas it matches is in `design/canvas/`.
+- v77: More → Catering lids. Sample PDF read (not real PDF reading), review lines, lids per day, order amount against lid stock, editable dish and lid rules. Logic mirrors `src/features/catering/domain/`. WhatsApp group reading is not connected.
+- v78: Catering lids reads a real order PDF in the browser (pdf.js 3.11.174 from cdnjs, loaded only when a PDF is chosen). Totals by food type (rice, noodles, other), lids and containers, with This week, Next week and All upcoming. Dish rules, container lid types and added dishes are editable. Defaults for the new dishes are guesses marked Check.

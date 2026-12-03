@@ -27,6 +27,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | todo |
 | T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | todo |
 | T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | todo |
+| T-022 | 3 | Catering lid forecast | FR-29 to FR-31 | feature/catering-lids | T-010 | review |
 | T-030 | 3 | Days left | FR-11 | feature/days-left | T-021 | todo |
 | T-031 | 3 | Suppliers and order messages | FR-12, FR-13 | feature/orders | T-030 | todo |
 | T-040 | 4 | History | FR-14 | feature/history | T-014 | todo |
@@ -129,6 +130,14 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** U-003.
 - **Tests:** Unit: a large flat white writes the right rows. Integration: logging a sale lowers stock on hand.
 - **Done when:** Usage is traceable to the sale.
+
+### T-022 Catering lid forecast
+- **Goal:** Know how many small and big lids catering orders will use, and how many to order.
+- **Build:** Pure domain (`matchDish`, `forecastLids`, `suggestLidOrder`, editable dish rules); ports C-007 and C-008; use case U-005; a Catering screen in the prototype. PDF reading and WhatsApp are ports only.
+- **Contracts:** C-007, C-008, U-005.
+- **Also (2026-12-03):** food types, container and lid types beyond small and big, week range, `parseOrderText` for the real order PDF, container order amounts.
+- **Tests:** Unit: see the spec.
+- **Done when:** An order of known dishes gives lids per day and an order amount; unknown dishes are listed.
 
 ### T-030 Days left
 - **Goal:** Show how long each item will last.

@@ -35,3 +35,6 @@ h1,.mh h2,.big,.stat .v{letter-spacing:0}
  .tabs{padding-top:6px}
  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));border-radius:14px}
 }
+/*catering*/
+.olt .t .inp{width:100%;min-width:0;box-sizing:border-box;height:48px}
+.olt>.x{flex:none}

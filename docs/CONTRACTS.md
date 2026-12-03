@@ -19,6 +19,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | implemented (`list`, `findByAlias`); `upsert` still proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | implemented |
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
+| C-007 | `CateringOrderSource` | `listUpcoming(from: string) => Promise<CateringOrder[]>` | catering | proposed |
+| C-008 | `CateringPdfReader` | `read(pdf: Uint8Array) => Promise<ParsedOrder>` (a draft, never saved without review); `parseOrderText(text)` is the pure part | catering | proposed |
 
 ## Use cases (ui -> application)
 | ID | Name | Input -> Output | Status |
@@ -27,6 +29,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | U-002 | `confirmDraft` | draft id -> `Movement[]` or `LineProblem[]` | implemented |
 | U-003 | `logSale` | product, size, quantity -> usage `Movement[]` | proposed |
 | U-004 | `buildOrders` | none -> one `OrderMessage` per supplier | proposed |
+| U-005 | `forecastCateringLids` | today, range, stock of lids and containers, buffer -> `LidForecast` and `OrderSuggestion` (lids and containers) | implemented |
 
 ## Domain types
 | Type | Fields | Rule |
@@ -56,6 +59,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-11-29 | all | First draft from the System Analysis | Claude | chore/project-setup |
 | 2026-12-02 | `stock_items`, `stock_item_aliases`, `suppliers` | Implemented: first migration, status proposed -> implemented | Claude | chore/supabase-base |
 | 2026-12-02 | `C-002`, `movements`, `stock_on_hand` | Implemented: ledger migration (add-only trigger, on-hand view), `MovementRepository`, status proposed -> implemented | Claude | feature/ledger |
+| 2026-12-02 | `C-007`, `C-008`, `U-005` | Added for the catering lid forecast; U-005 implemented | Claude | feature/catering-lids |
 | 2026-12-02 | `C-001`, `C-005`, `S-001`, `ParsedLine` | Implemented: regex parser, AI parser (Anthropic, untested live), `parseText` fallback composition, `SpeechInput`, status proposed -> implemented | Claude | feature/voice-parse |
 | 2026-12-03 | `C-004` | Implemented `list()` and `findByAlias(name)` (name/case/punctuation/plural, then saved alias). `upsert()` stays proposed, deferred to T-014's confirm flow | Claude | feature/alias-match |
 | 2026-12-03 | `C-002`, `C-003`, `U-001`, `U-002`, `drafts`, `draft_lines` | Implemented: `drafts`/`draft_lines` migration, `DraftRepository`, `recordCount`, `confirmDraft` (DR-31 correcting math), `MovementRepository.add` now returns `Movement[]` (was `void`), status proposed -> implemented | Claude | feature/draft-confirm |
+| 2026-12-03 | `C-008`, `U-005` | Lid types are free text; food type per dish; containers get an order amount; week range; `ParsedOrder` from `parseOrderText` | Claude | feature/catering-lids |
