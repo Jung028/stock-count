@@ -8,7 +8,7 @@ import { confirm, get, save } from "~/features/count/infrastructure/draft-reposi
 import { findByAlias } from "~/features/stock/infrastructure/stock-item-repository";
 import { add, latestCountDates, onHand } from "~/features/stock/infrastructure/movement-repository";
 import type { ParsedLine } from "~/features/count/domain/types";
-import type { Draft, DraftLine, Movement } from "~/features/stock/domain/types";
+import type { NewDraft, DraftLine, Movement } from "~/features/stock/domain/types";
 import type { LineProblem } from "~/features/stock/domain/line-problems";
 
 const checkInvoiceServerFn = createServerFn({ method: "POST" })
@@ -18,7 +18,7 @@ const checkInvoiceServerFn = createServerFn({ method: "POST" })
     return recordInvoice(data.date, data.lines, findByAlias, countDates, save);
   });
 
-type UploadOutcome = { kind: "draft"; draft: Draft } | { kind: "error"; message: string };
+type UploadOutcome = { kind: "draft"; draft: NewDraft } | { kind: "error"; message: string };
 
 const uploadInvoiceServerFn = createServerFn({ method: "POST" })
   .validator((data: { image: string; mimeType: string }) => data)
@@ -35,7 +35,7 @@ const uploadInvoiceServerFn = createServerFn({ method: "POST" })
   });
 
 const saveLinesServerFn = createServerFn({ method: "POST" })
-  .validator((draft: Draft) => draft)
+  .validator((draft: NewDraft) => draft)
   .handler(async ({ data: draft }) => {
     await save(draft);
     return draft;
@@ -75,7 +75,7 @@ function toBase64(bytes: Uint8Array): string {
 function InvoicePage() {
   const [date, setDate] = useState(todayIso());
   const [rows, setRows] = useState<ParsedLine[]>([{ name: "", quantity: 1, unit: "" }]);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<NewDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -122,7 +122,7 @@ function InvoicePage() {
 
   async function updateLines(lines: DraftLine[]) {
     if (!draft) return;
-    const next: Draft = { ...draft, lines };
+    const next: NewDraft = { ...draft, lines };
     setDraft(next);
     await saveLinesServerFn({ data: next });
   }

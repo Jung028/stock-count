@@ -1,5 +1,5 @@
 import { sql } from "~/shared/infrastructure/db";
-import type { Draft, DraftLine, Resolution } from "~/features/stock/domain/types";
+import type { Draft, NewDraft, DraftLine, Resolution } from "~/features/stock/domain/types";
 
 interface DraftLineRow {
   stock_item_id: string | null;
@@ -23,7 +23,7 @@ function toDraftLine(row: DraftLineRow): DraftLine {
   };
 }
 
-export async function save(draft: Draft): Promise<void> {
+export async function save(draft: NewDraft): Promise<void> {
   await sql`
     insert into drafts (id, source, date)
     values (${draft.id}, ${draft.source}, ${draft.date ?? null})
@@ -48,7 +48,7 @@ export async function save(draft: Draft): Promise<void> {
 }
 
 export async function get(id: string): Promise<Draft | null> {
-  const [draftRow] = await sql`select id, source, date from drafts where id = ${id}`;
+  const [draftRow] = await sql`select id, source, date, status, created_at from drafts where id = ${id}`;
   if (!draftRow) return null;
   const lineRows = await sql`select * from draft_lines where draft_id = ${id} order by id`;
   return {
@@ -56,6 +56,8 @@ export async function get(id: string): Promise<Draft | null> {
     source: draftRow.source,
     date: draftRow.date === null ? undefined : draftRow.date.toISOString().slice(0, 10),
     lines: lineRows.map(toDraftLine),
+    status: draftRow.status,
+    createdAt: draftRow.created_at,
   };
 }
 

@@ -8,6 +8,8 @@ const cleanDraft: Draft = {
   lines: [
     { stockItemId: 1, name: "oat milk", quantity: 7, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
   ],
+  status: "open",
+  createdAt: new Date(),
 };
 
 const problemDraft: Draft = {
@@ -16,6 +18,8 @@ const problemDraft: Draft = {
   lines: [
     { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending", skipped: false },
   ],
+  status: "open",
+  createdAt: new Date(),
 };
 
 test("confirm is refused while any line has a problem, and writes nothing", async () => {
@@ -82,6 +86,8 @@ test("an invoice draft adds each non-skipped line's units as a delivery movement
       { stockItemId: 1, name: "oat milk", quantity: 7, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
       { stockItemId: 2, name: "soy milk", quantity: 3, cartonSize: 2, packSize: 1, resolution: "confirmed", skipped: false },
     ],
+    status: "open",
+    createdAt: new Date(),
   };
   const get = async () => invoiceDraft;
   const getOnHand = async (): Promise<OnHand[]> => [];
@@ -108,6 +114,8 @@ test("a skipped line in an invoice draft writes no movement for that line", asyn
       { stockItemId: 1, name: "oat milk", quantity: 7, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
       { stockItemId: 2, name: "soy milk", quantity: 3, cartonSize: 2, packSize: 1, resolution: "confirmed", skipped: true },
     ],
+    status: "open",
+    createdAt: new Date(),
   };
   const get = async () => invoiceDraft;
   const getOnHand = async (): Promise<OnHand[]> => [];
@@ -131,6 +139,8 @@ test("an invoice draft where every line is skipped confirms the row and writes z
       { stockItemId: 1, name: "oat milk", quantity: 7, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: true },
       { stockItemId: 2, name: "soy milk", quantity: 3, cartonSize: 2, packSize: 1, resolution: "confirmed", skipped: true },
     ],
+    status: "open",
+    createdAt: new Date(),
   };
   const get = async () => invoiceDraft;
   const getOnHand = async (): Promise<OnHand[]> => [];

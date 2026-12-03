@@ -1,9 +1,9 @@
 import type { TextParser } from "~/features/count/domain/types";
 import { parseText } from "~/features/count/application/parse-text";
 import { matchLines, type FindByAlias } from "~/features/count/application/match-lines";
-import type { Draft, StockItem } from "~/features/stock/domain/types";
+import type { NewDraft, StockItem } from "~/features/stock/domain/types";
 
-export type SaveDraft = (draft: Draft) => Promise<void>;
+export type SaveDraft = (draft: NewDraft) => Promise<void>;
 
 export async function recordCount(
   text: string,
@@ -12,10 +12,10 @@ export async function recordCount(
   regex: TextParser,
   findByAlias: FindByAlias,
   save: SaveDraft,
-): Promise<Draft> {
+): Promise<NewDraft> {
   const parsedLines = await parseText(text, items, ai, regex);
   const lines = await matchLines(parsedLines, findByAlias);
-  const draft: Draft = { id: crypto.randomUUID(), source: "count", lines };
+  const draft: NewDraft = { id: crypto.randomUUID(), source: "count", lines };
   await save(draft);
   return draft;
 }

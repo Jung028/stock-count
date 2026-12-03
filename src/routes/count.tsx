@@ -9,7 +9,7 @@ import { createSpeechInput } from "~/features/count/infrastructure/speech-input"
 import { confirm, get, save } from "~/features/count/infrastructure/draft-repository";
 import { findByAlias, list } from "~/features/stock/infrastructure/stock-item-repository";
 import { add, onHand } from "~/features/stock/infrastructure/movement-repository";
-import type { Draft, DraftLine, Movement } from "~/features/stock/domain/types";
+import type { NewDraft, DraftLine, Movement } from "~/features/stock/domain/types";
 import type { LineProblem } from "~/features/stock/domain/line-problems";
 
 const parseServerFn = createServerFn({ method: "POST" })
@@ -20,7 +20,7 @@ const parseServerFn = createServerFn({ method: "POST" })
   });
 
 const saveLinesServerFn = createServerFn({ method: "POST" })
-  .validator((draft: Draft) => draft)
+  .validator((draft: NewDraft) => draft)
   .handler(async ({ data: draft }) => {
     await save(draft);
     return draft;
@@ -48,7 +48,7 @@ function isProblems(outcome: Movement[] | LineProblem[]): outcome is LineProblem
 
 function CountPage() {
   const [text, setText] = useState("");
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<NewDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [micSupported, setMicSupported] = useState(true);
@@ -63,7 +63,7 @@ function CountPage() {
 
   async function updateLines(lines: DraftLine[]) {
     if (!draft) return;
-    const next: Draft = { ...draft, lines };
+    const next: NewDraft = { ...draft, lines };
     setDraft(next);
     await saveLinesServerFn({ data: next });
   }

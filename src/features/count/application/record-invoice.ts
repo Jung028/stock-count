@@ -1,7 +1,7 @@
 import type { ParsedLine } from "~/features/count/domain/types";
 import { matchLines, type FindByAlias } from "~/features/count/application/match-lines";
 import type { SaveDraft } from "~/features/count/application/record-count";
-import type { Draft } from "~/features/stock/domain/types";
+import type { NewDraft } from "~/features/stock/domain/types";
 
 // Dates and times are stored in UTC but shown and reasoned about in the cafe's time zone
 // (docs/REQUIREMENTS.md's constraints section). The skip check below must compare calendar
@@ -21,7 +21,7 @@ export async function recordInvoice(
   findByAlias: FindByAlias,
   latestCountDates: Map<number, Date>,
   save: SaveDraft,
-): Promise<Draft> {
+): Promise<NewDraft> {
   const matched = await matchLines(rawLines, findByAlias);
   const lines = matched.map((line) => ({
     ...line,
@@ -33,7 +33,7 @@ export async function recordInvoice(
       latestCountDates.has(line.stockItemId) &&
       date <= toSydneyDateString(latestCountDates.get(line.stockItemId)!),
   }));
-  const draft: Draft = { id: crypto.randomUUID(), source: "invoice", date, lines };
+  const draft: NewDraft = { id: crypto.randomUUID(), source: "invoice", date, lines };
   await save(draft);
   return draft;
 }
