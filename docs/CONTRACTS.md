@@ -14,7 +14,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | ID | Name | Signature | Owner feature | Status |
 |---|---|---|---|---|
 | C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | implemented |
-| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<Movement[]>`; `onHand() => Promise<OnHand[]>` | stock | implemented |
+| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<Movement[]>`; `onHand() => Promise<OnHand[]>`; `latestCountDates(): Promise<Map<number, Date>>` (one entry per item with a `kind = 'count'` movement, value is the latest `created_at`) | stock | implemented |
 | C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | implemented |
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | implemented (`list`, `findByAlias`); `upsert` still proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | implemented |
@@ -64,3 +64,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-03 | `C-004` | Implemented `list()` and `findByAlias(name)` (name/case/punctuation/plural, then saved alias). `upsert()` stays proposed, deferred to T-014's confirm flow | Claude | feature/alias-match |
 | 2026-12-03 | `C-002`, `C-003`, `U-001`, `U-002`, `drafts`, `draft_lines` | Implemented: `drafts`/`draft_lines` migration, `DraftRepository`, `recordCount`, `confirmDraft` (DR-31 correcting math), `MovementRepository.add` now returns `Movement[]` (was `void`), status proposed -> implemented | Claude | feature/draft-confirm |
 | 2026-12-03 | `C-008`, `U-005` | Lid types are free text; food type per dish; containers get an order amount; week range; `ParsedOrder` from `parseOrderText` | Claude | feature/catering-lids |
+| 2026-12-03 | `C-002` | Added `latestCountDates(): Promise<Map<number, Date>>` (latest `kind = 'count'` movement per item, for T-015 invoice-line skip logic) | Claude | feature/invoice-lines |
