@@ -142,7 +142,15 @@ function InvoicePage() {
     if (!draft) return;
     setBusy(true);
     const outcome = await confirmServerFn({ data: draft.id });
-    setResult(isProblems(outcome) ? { kind: "problems", problems: outcome } : { kind: "movements", movements: outcome });
+    if (isProblems(outcome)) {
+      setResult({ kind: "problems", problems: outcome });
+    } else {
+      // Confirm succeeded: drop the draft so the line list and Confirm button disappear.
+      // Otherwise a second tap would re-run confirmDraft on the same (already-confirmed)
+      // draft id and add the invoice's units to stock again (movements is add-only).
+      setResult({ kind: "movements", movements: outcome });
+      setDraft(null);
+    }
     setBusy(false);
   }
 
