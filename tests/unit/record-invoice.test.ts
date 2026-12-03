@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { recordInvoice } from "~/features/count/application/record-invoice";
 import type { ParsedLine } from "~/features/count/domain/types";
-import type { Draft, StockItem } from "~/features/stock/domain/types";
+import type { NewDraft, StockItem } from "~/features/stock/domain/types";
 
 const oatMilk: StockItem = {
   id: 1,
@@ -18,8 +18,8 @@ const oatMilk: StockItem = {
 const findByAlias = async (name: string) => (name === "oat milk" ? oatMilk : null);
 
 function makeSave() {
-  const saved: Draft[] = [];
-  const save = async (draft: Draft) => {
+  const saved: NewDraft[] = [];
+  const save = async (draft: NewDraft) => {
     saved.push(draft);
   };
   return { saved, save };

@@ -1,6 +1,6 @@
-import { sql } from "bun";
+import { sql, SQL } from "bun";
 
-export { sql };
+export { sql, SQL };
 
 export async function runMigrations(dir = "supabase/migrations") {
   const glob = new Bun.Glob("*.sql");

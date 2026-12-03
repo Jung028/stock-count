@@ -14,8 +14,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | ID | Name | Signature | Owner feature | Status |
 |---|---|---|---|---|
 | C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | implemented |
-| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<Movement[]>`; `onHand() => Promise<OnHand[]>`; `latestCountDates(): Promise<Map<number, Date>>` (one entry per item with a `kind = 'count'` movement, value is the latest `created_at`) | stock | implemented |
-| C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | implemented |
+| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<Movement[]>` (each row may now carry optional `draftId`/`lineNumber`, persisted to `movements.draft_id`/`line_number`); `onHand() => Promise<OnHand[]>`; `latestCountDates(): Promise<Map<number, Date>>` (one entry per item with a `kind = 'count'` movement, value is the latest `created_at`); `getByDraftId(draftId: string): Promise<Movement[]>` (rows for a draft, ordered by `line_number`); `latestMovementDates(itemIds: number[]): Promise<Map<number, Date>>` (latest `created_at` per item, any kind, for only the given ids; empty map for an empty input); `addMovementsAndConfirm(rows: NewMovement[], draftId: string): Promise<Movement[]>` (inserts the rows and marks the draft `confirmed` in one transaction; a repeated `(draft_id, line_number)` rejects with `DraftAlreadyConfirmedError(draftId)` (the Postgres `23505` is translated here, in infrastructure); every other error propagates unchanged) | stock | implemented |
+| C-003 | `DraftRepository` | `save(draft: NewDraft)`, `get(id): Promise<Draft \| null>` (now returns `status: "open" \| "confirmed"` and `createdAt`). `confirm(id)` removed: a draft is marked confirmed only inside `MovementRepository.addMovementsAndConfirm`'s transaction | count | implemented |
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | implemented (`list`, `findByAlias`); `upsert` still proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | implemented |
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
@@ -26,8 +26,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 ## Use cases (ui -> application)
 | ID | Name | Input -> Output | Status |
 |---|---|---|---|
-| U-001 | `recordCount` | spoken text -> `Draft` | implemented |
-| U-002 | `confirmDraft` | draft id -> `Movement[]` or `LineProblem[]` | implemented |
+| U-001 | `recordCount` | spoken text -> `NewDraft` | implemented |
+| U-002 | `confirmDraft` | `(id, get, getOnHand, latestMovementDates, getMovementsByDraft, addMovementsAndConfirm, options: { force?: boolean } = {})` -> `Movement[]`, `LineProblem[]` or `StaleWarning`. Order: (1) replay guard: an already-`confirmed` draft returns its stored movements and writes nothing; (2) `lineProblems()` gate; (3) staleness check: if any item the draft writes moved after `draft.createdAt`, returns `{ kind: "stale", onHand }` and writes nothing. `force: true` skips step 3 only, never 1 or 2; (4) one `addMovementsAndConfirm` write, each row tagged `draftId`/`lineNumber` (the line's index in `draft.lines`). A `DraftAlreadyConfirmedError` from step 4 falls back to the stored movements; any other error propagates | implemented |
 | U-003 | `logSale` | product, size, quantity -> usage `Movement[]` | proposed |
 | U-004 | `buildOrders` | none -> one `OrderMessage` per supplier | proposed |
 | U-005 | `forecastCateringLids` | today, range, stock of lids and containers, buffer -> `LidForecast` and `OrderSuggestion` (lids and containers) | implemented |
@@ -37,9 +37,12 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | Type | Fields | Rule |
 |---|---|---|
 | `StockItem` | id, name, unit, contentsMeasure, contentsSize, packSize, thresholdQty, targetQty, supplierId | |
-| `Movement` | id (bigint), itemId, change, kind, createdAt | add-only |
-| `Draft` / `DraftLine` | lines with resolution `pending`, `temporary` or `confirmed` | confirm only if `lineProblems()` is empty |
+| `Movement` | id (bigint), itemId, change, kind, createdAt, optional draftId, optional lineNumber | add-only; `draftId`/`lineNumber` are set when the movement came from a draft confirm (T-016), undefined otherwise |
+| `NewDraft` | id, source (`"count"` \| `"invoice"`), optional date, lines (resolution `pending`, `temporary` or `confirmed`) | the shape produced before a draft is saved; `recordCount` (U-001) returns this |
+| `Draft` | `NewDraft`'s fields, plus `status` (`"open"` \| `"confirmed"`) and `createdAt` | the shape `DraftRepository.get()` returns once a draft exists in the database; confirm only if `lineProblems()` is empty |
 | `OnHand` | itemId, qty, daysLeft | derived, never stored |
+| `StaleWarning` | kind `"stale"`, onHand (only the draft's items) | `confirmDraft` wrote nothing; the user decides whether to retry with `force` |
+| `DraftAlreadyConfirmedError` | `Error` subclass, name `"DraftAlreadyConfirmedError"`, built from a draft id | domain-level signal that a concurrent confirm of the same draft already wrote its movements; raised by infrastructure, caught by `confirmDraft` |
 | `ParsedLine` | name, quantity, unit | output of `TextParser`, before alias matching (T-013) |
 
 ## Server functions
@@ -50,7 +53,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 ## Database objects
 | Object | Kind | Rule |
 |---|---|---|
-| `movements` | table | implemented, `supabase/migrations/20261202093610_movements.sql`. Add-only, bigint id; `UPDATE`/`DELETE` refused by a trigger. |
+| `movements` | table | implemented, `supabase/migrations/20261202093610_movements.sql`. Add-only, bigint id; `UPDATE`/`DELETE` refused by a trigger. `supabase/migrations/20261205000000_retry_safe_confirm.sql` (T-016) added nullable `draft_id` (references `drafts.id`) and `line_number` columns, plus the partial unique index `movements_draft_line_unique` on `(draft_id, line_number) where draft_id is not null` — the constraint `addMovementsAndConfirm` relies on to reject a repeated confirm's rows. |
 | `stock_on_hand` | view | implemented, same migration. Sum of `movements.change` per item. |
 | `drafts`, `draft_lines` | tables | implemented, `supabase/migrations/20261203000000_drafts.sql`. Resolution pending, temporary, confirmed; `draft_lines.draft_id` cascades on delete. |
 | `stock_items`, `stock_item_aliases`, `suppliers` | tables | implemented, `supabase/migrations/20261202054851_stock_base.sql`. `suppliers` is minimal (id, name) until T-031 adds delivery day, lead days and message template. |
@@ -71,3 +74,6 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-03 | `C-009` | Added `InvoicePhotoReader` (implemented): `readInvoicePhoto` (Anthropic claude-haiku-4-5, untested live, no `ANTHROPIC_API_KEY` this session), `parseInvoiceReading` pure and exported for unit tests, status proposed -> implemented | Claude | feature/invoice-lines |
 | 2026-12-03 | `U-006`, `C-009` | `src/routes/invoice.tsx` built (T-015 Task 7, final task): manual entry (date field + add-row grid) and photo upload both call `recordInvoice`/`readInvoicePhoto` and land on the same draft/review/confirm list `confirmDraft` already serves for counts; a `skipped` line shows an "Add anyway" control that flips the flag and re-`save`s; a failed photo read shows the error and still offers manual entry. No signature changes to any port or use case — all T-015 contract rows are now implemented, none left `proposed` | Claude | feature/invoice-lines |
 | 2026-12-03 | `U-006` | Whole-branch review fix: `recordInvoice`'s skip check compared a `"YYYY-MM-DD"` invoice date (parsed as UTC midnight) against `latestCountDates()`'s raw UTC instant, so a same-day Sydney count before ~11am AEDT didn't skip the invoice. Corrected to compare Sydney calendar dates (`toSydneyDateString`, `Intl.DateTimeFormat` with `timeZone: "Australia/Sydney"`), on the on-or-after rule the approved design doc (`docs/superpowers/specs/2026-12-03-invoice-lines-design.md`) already specified — this row's earlier "strictly after"/"strictly before" wording was the one that had drifted and is now corrected to match | Claude | feature/invoice-lines |
+| 2026-12-03 | `C-002` | T-016 Task 2: `add()`'s rows now carry optional `draftId`/`lineNumber` (persisted to the `draft_id`/`line_number` columns Task 1 added); added `getByDraftId(draftId)`, `latestMovementDates(itemIds)`, and `addMovementsAndConfirm(rows, draftId)` (one `sql.begin` transaction: inserts the rows, then marks the draft confirmed; a repeated `(draft_id, line_number)` rejects with the unique-violation error uncaught, for Task 3's replay guard to catch) | Claude | feature/retry-safe-confirm |
+| 2026-12-04 | `U-002`, `C-002`, `C-003`, `StaleWarning`, `DraftAlreadyConfirmedError` | T-016 Task 3: `confirmDraft` takes `latestMovementDates`, `getMovementsByDraft`, `addMovementsAndConfirm` and `options.force` (replaces `addMovements`/`confirmRow`); adds a replay guard, a staleness check returning `StaleWarning` (skipped only by `force`) and a conflict fallback. New domain `DraftAlreadyConfirmedError`: `addMovementsAndConfirm` now throws it in place of the raw Postgres `23505`, so the application layer never sees a vendor error. `DraftRepository.confirm(id)` removed. `get()` returns `status`/`createdAt` | Claude | feature/retry-safe-confirm |
+| 2026-12-04 | `movements`, `Movement`, `NewDraft`/`Draft`, `U-001` | T-016 final whole-branch review, docs-only: documented the `movements.draft_id`/`line_number` columns and the `movements_draft_line_unique` partial index added by `supabase/migrations/20261205000000_retry_safe_confirm.sql`; added `Movement`'s optional `draftId`/`lineNumber` fields; split the `Draft` domain-type row into `NewDraft` and `Draft` (status/createdAt) to match `src/features/stock/domain/types.ts`; corrected `U-001 recordCount`'s return type from `Draft` to `NewDraft` to match `src/features/count/application/record-count.ts`. No code changed | Claude | feature/retry-safe-confirm |

@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { sql, runMigrations } from "~/shared/infrastructure/db";
-import { recordInvoice } from "~/features/count/application/record-invoice";
+import { recordInvoice, toSydneyDateString } from "~/features/count/application/record-invoice";
 import { confirmDraft } from "~/features/count/application/confirm-draft";
-import { save, get, confirm } from "~/features/count/infrastructure/draft-repository";
+import { save, get } from "~/features/count/infrastructure/draft-repository";
 import { findByAlias } from "~/features/stock/infrastructure/stock-item-repository";
-import { add, latestCountDates, onHand } from "~/features/stock/infrastructure/movement-repository";
+import { add, latestCountDates, onHand, addMovementsAndConfirm, getByDraftId, latestMovementDates } from "~/features/stock/infrastructure/movement-repository";
 
 let itemId: number;
 
@@ -29,7 +29,9 @@ afterAll(async () => {
 });
 
 test("invoice -> matched line not skipped, unmatched line pending -> fix -> confirm -> stock on hand", async () => {
-  const today = new Date().toISOString().slice(0, 10);
+  // Sydney calendar date, as the app uses: a UTC date is a day behind after 13:00 UTC, which made
+  // the back-dated count land on the invoice date and skip the line.
+  const today = toSydneyDateString(new Date());
   const countDates = await latestCountDates();
 
   const draft = await recordInvoice(
@@ -63,7 +65,7 @@ test("invoice -> matched line not skipped, unmatched line pending -> fix -> conf
   const fixed = await get(draft.id);
   expect(fixed?.lines).toHaveLength(1);
 
-  const result = await confirmDraft(draft.id, get, onHand, add, confirm);
+  const result = await confirmDraft(draft.id, get, onHand, latestMovementDates, getByDraftId, addMovementsAndConfirm);
   expect(Array.isArray(result)).toBe(true);
   const movements = result as Awaited<ReturnType<typeof add>>;
   expect(movements).toHaveLength(1);

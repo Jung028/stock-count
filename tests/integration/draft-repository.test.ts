@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { sql, runMigrations } from "~/shared/infrastructure/db";
-import { confirm, get, save } from "~/features/count/infrastructure/draft-repository";
-import type { Draft } from "~/features/stock/domain/types";
+import { get, save } from "~/features/count/infrastructure/draft-repository";
+import { addMovementsAndConfirm } from "~/features/stock/infrastructure/movement-repository";
+import type { NewDraft } from "~/features/stock/domain/types";
 
 let itemId: number;
 
@@ -23,7 +24,7 @@ afterAll(async () => {
 });
 
 test("save() then get() round-trips a draft's lines", async () => {
-  const draft: Draft = {
+  const draft: NewDraft = {
     id: crypto.randomUUID(),
     source: "count",
     lines: [
@@ -42,7 +43,7 @@ test("save() then get() round-trips a draft's lines", async () => {
 });
 
 test("saving again with a line removed drops it", async () => {
-  const draft: Draft = {
+  const draft: NewDraft = {
     id: crypto.randomUUID(),
     source: "count",
     lines: [
@@ -63,19 +64,8 @@ test("get() returns null for an unknown id", async () => {
   expect(await get(crypto.randomUUID())).toBeNull();
 });
 
-test("confirm() marks the draft confirmed", async () => {
-  const draft: Draft = { id: crypto.randomUUID(), source: "count", lines: [] };
-  await save(draft);
-
-  await confirm(draft.id);
-  const [row] = await sql`select status, confirmed_at from drafts where id = ${draft.id}`;
-
-  expect(row?.status).toBe("confirmed");
-  expect(row?.confirmed_at).not.toBeNull();
-});
-
 test("save/get round-trips an invoice draft's source, date and each line's skipped flag", async () => {
-  const draft: Draft = {
+  const draft: NewDraft = {
     id: crypto.randomUUID(),
     source: "invoice",
     date: "2026-09-15",
@@ -93,7 +83,7 @@ test("save/get round-trips an invoice draft's source, date and each line's skipp
 });
 
 test("a plain count draft still round-trips with source \"count\" and no date", async () => {
-  const draft: Draft = {
+  const draft: NewDraft = {
     id: crypto.randomUUID(),
     source: "count",
     lines: [
@@ -107,4 +97,20 @@ test("a plain count draft still round-trips with source \"count\" and no date", 
   expect(found?.source).toBe("count");
   expect(found?.date).toBeUndefined();
   expect(found?.lines[0]?.skipped).toBe(false);
+});
+
+test("get() surfaces status \"open\" and a createdAt for a freshly saved draft", async () => {
+  const draft: NewDraft = { id: crypto.randomUUID(), source: "count", lines: [] };
+  await save(draft);
+  const found = await get(draft.id);
+  expect(found?.status).toBe("open");
+  expect(found?.createdAt).toBeInstanceOf(Date);
+});
+
+test("get() surfaces status \"confirmed\" after addMovementsAndConfirm()", async () => {
+  const draft: NewDraft = { id: crypto.randomUUID(), source: "count", lines: [] };
+  await save(draft);
+  await addMovementsAndConfirm([], draft.id);
+  const found = await get(draft.id);
+  expect(found?.status).toBe("confirmed");
 });

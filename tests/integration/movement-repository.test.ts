@@ -1,6 +1,14 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { sql, runMigrations } from "~/shared/infrastructure/db";
-import { add, latestCountDates, onHand } from "~/features/stock/infrastructure/movement-repository";
+import {
+  add,
+  addMovementsAndConfirm,
+  getByDraftId,
+  latestCountDates,
+  latestMovementDates,
+  onHand,
+} from "~/features/stock/infrastructure/movement-repository";
+import { DraftAlreadyConfirmedError } from "~/features/stock/domain/types";
 
 let itemId: number;
 
@@ -75,4 +83,48 @@ test("latestCountDates returns the most recent count date per item, omitting ite
   const dates = await latestCountDates();
   expect(dates.get(itemId)).toBeInstanceOf(Date);
   expect(dates.has(durianId)).toBe(false);
+});
+
+test("add() persists draftId/lineNumber, and getByDraftId reads them back in order", async () => {
+  const draftId = crypto.randomUUID();
+  await sql`insert into drafts (id, source) values (${draftId}, 'count')`;
+  await add([
+    { itemId, change: 1, kind: "delivery", draftId, lineNumber: 1 },
+    { itemId, change: 2, kind: "delivery", draftId, lineNumber: 0 },
+  ]);
+  const rows = await getByDraftId(draftId);
+  expect(rows.map((r) => r.lineNumber)).toEqual([0, 1]);
+});
+
+test("latestMovementDates returns the latest created_at per item, any kind, for only the given ids", async () => {
+  const [other] = await sql`
+    insert into stock_items (name, unit, contents_measure, contents_size, supplier_id)
+    values ('Mango', 'each', 'each', 1, null) returning id
+  `;
+  const otherId = Number(other.id);
+  await add([{ itemId, change: 1, kind: "sale" }]);
+  const dates = await latestMovementDates([itemId]);
+  expect(dates.get(itemId)).toBeInstanceOf(Date);
+  expect(dates.has(otherId)).toBe(false);
+});
+
+test("addMovementsAndConfirm inserts rows and marks the draft confirmed, atomically", async () => {
+  const draftId = crypto.randomUUID();
+  await sql`insert into drafts (id, source) values (${draftId}, 'count')`;
+  const inserted = await addMovementsAndConfirm(
+    [{ itemId, change: 3, kind: "delivery", draftId, lineNumber: 0 }],
+    draftId,
+  );
+  expect(inserted).toHaveLength(1);
+  const [row] = await sql`select status from drafts where id = ${draftId}`;
+  expect(row?.status).toBe("confirmed");
+});
+
+test("addMovementsAndConfirm rejects a repeated (draft_id, line_number) with DraftAlreadyConfirmedError", async () => {
+  const draftId = crypto.randomUUID();
+  await sql`insert into drafts (id, source) values (${draftId}, 'count')`;
+  await addMovementsAndConfirm([{ itemId, change: 1, kind: "delivery", draftId, lineNumber: 0 }], draftId);
+  await expect(
+    addMovementsAndConfirm([{ itemId, change: 1, kind: "delivery", draftId, lineNumber: 0 }], draftId),
+  ).rejects.toThrow(DraftAlreadyConfirmedError);
 });

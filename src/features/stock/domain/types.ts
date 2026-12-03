@@ -24,11 +24,16 @@ export interface DraftLine {
   skipped: boolean;
 }
 
-export interface Draft {
+export interface NewDraft {
   id: string;
   source: "count" | "invoice";
   date?: string;
   lines: DraftLine[];
+}
+
+export interface Draft extends NewDraft {
+  status: "open" | "confirmed";
+  createdAt: Date;
 }
 
 export type MovementKind = "count" | "sale" | "delivery" | "correction";
@@ -37,6 +42,8 @@ export interface NewMovement {
   itemId: number;
   change: number;
   kind: MovementKind;
+  draftId?: string;
+  lineNumber?: number;
 }
 
 export interface Movement extends NewMovement {
@@ -48,4 +55,16 @@ export interface OnHand {
   itemId: number;
   qty: number;
   daysLeft: number | null;
+}
+
+export interface StaleWarning {
+  kind: "stale";
+  onHand: OnHand[];
+}
+
+export class DraftAlreadyConfirmedError extends Error {
+  constructor(draftId: string) {
+    super(`Draft ${draftId} was already confirmed by a concurrent request`);
+    this.name = "DraftAlreadyConfirmedError";
+  }
 }

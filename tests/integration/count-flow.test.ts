@@ -3,9 +3,9 @@ import { sql, runMigrations } from "~/shared/infrastructure/db";
 import { recordCount } from "~/features/count/application/record-count";
 import { confirmDraft } from "~/features/count/application/confirm-draft";
 import { regexTextParser } from "~/features/count/infrastructure/regex-text-parser";
-import { save, get, confirm } from "~/features/count/infrastructure/draft-repository";
+import { save, get } from "~/features/count/infrastructure/draft-repository";
 import { findByAlias, list } from "~/features/stock/infrastructure/stock-item-repository";
-import { add, onHand } from "~/features/stock/infrastructure/movement-repository";
+import { add, onHand, addMovementsAndConfirm, getByDraftId, latestMovementDates } from "~/features/stock/infrastructure/movement-repository";
 
 const noKey = async () => {
   throw new Error("no ANTHROPIC_API_KEY this session");
@@ -55,7 +55,7 @@ test("voice text -> draft -> fix a line -> confirm -> ledger rows -> stock on ha
   const fixed = await get(draft.id);
   expect(fixed?.lines).toHaveLength(1);
 
-  const result = await confirmDraft(draft.id, get, onHand, add, confirm);
+  const result = await confirmDraft(draft.id, get, onHand, latestMovementDates, getByDraftId, addMovementsAndConfirm);
   expect(Array.isArray(result)).toBe(true);
   const movements = result as Awaited<ReturnType<typeof add>>;
   expect(movements).toHaveLength(1);
