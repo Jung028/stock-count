@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { sql, runMigrations } from "~/shared/infrastructure/db";
-import { confirm, get, save } from "~/features/count/infrastructure/draft-repository";
+import { get, save } from "~/features/count/infrastructure/draft-repository";
+import { addMovementsAndConfirm } from "~/features/stock/infrastructure/movement-repository";
 import type { NewDraft } from "~/features/stock/domain/types";
 
 let itemId: number;
@@ -63,17 +64,6 @@ test("get() returns null for an unknown id", async () => {
   expect(await get(crypto.randomUUID())).toBeNull();
 });
 
-test("confirm() marks the draft confirmed", async () => {
-  const draft: NewDraft = { id: crypto.randomUUID(), source: "count", lines: [] };
-  await save(draft);
-
-  await confirm(draft.id);
-  const [row] = await sql`select status, confirmed_at from drafts where id = ${draft.id}`;
-
-  expect(row?.status).toBe("confirmed");
-  expect(row?.confirmed_at).not.toBeNull();
-});
-
 test("save/get round-trips an invoice draft's source, date and each line's skipped flag", async () => {
   const draft: NewDraft = {
     id: crypto.randomUUID(),
@@ -117,10 +107,10 @@ test("get() surfaces status \"open\" and a createdAt for a freshly saved draft",
   expect(found?.createdAt).toBeInstanceOf(Date);
 });
 
-test("get() surfaces status \"confirmed\" after confirm()", async () => {
+test("get() surfaces status \"confirmed\" after addMovementsAndConfirm()", async () => {
   const draft: NewDraft = { id: crypto.randomUUID(), source: "count", lines: [] };
   await save(draft);
-  await confirm(draft.id);
+  await addMovementsAndConfirm([], draft.id);
   const found = await get(draft.id);
   expect(found?.status).toBe("confirmed");
 });

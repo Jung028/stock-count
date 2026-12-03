@@ -61,3 +61,10 @@ export interface StaleWarning {
   kind: "stale";
   onHand: OnHand[];
 }
+
+export class DraftAlreadyConfirmedError extends Error {
+  constructor(draftId: string) {
+    super(`Draft ${draftId} was already confirmed by a concurrent request`);
+    this.name = "DraftAlreadyConfirmedError";
+  }
+}

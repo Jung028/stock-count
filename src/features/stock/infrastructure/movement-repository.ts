@@ -1,5 +1,5 @@
-import { sql } from "~/shared/infrastructure/db";
-import type { Movement, NewMovement, OnHand } from "~/features/stock/domain/types";
+import { sql, SQL } from "~/shared/infrastructure/db";
+import { DraftAlreadyConfirmedError, type Movement, type NewMovement, type OnHand } from "~/features/stock/domain/types";
 
 interface MovementRow {
   id: string;
@@ -66,22 +66,29 @@ export async function latestMovementDates(itemIds: number[]): Promise<Map<number
 }
 
 export async function addMovementsAndConfirm(rows: NewMovement[], draftId: string): Promise<Movement[]> {
-  return sql.begin(async (tx) => {
-    const inserted =
-      rows.length === 0
-        ? []
-        : await tx`insert into movements ${tx(
-            rows.map((row) => ({
-              item_id: row.itemId,
-              change: row.change,
-              kind: row.kind,
-              draft_id: row.draftId,
-              line_number: row.lineNumber,
-            })),
-          )} returning *`;
-    await tx`update drafts set status = 'confirmed', confirmed_at = now() where id = ${draftId}`;
-    return inserted.map(toMovement);
-  });
+  try {
+    return await sql.begin(async (tx) => {
+      const inserted =
+        rows.length === 0
+          ? []
+          : await tx`insert into movements ${tx(
+              rows.map((row) => ({
+                item_id: row.itemId,
+                change: row.change,
+                kind: row.kind,
+                draft_id: row.draftId,
+                line_number: row.lineNumber,
+              })),
+            )} returning *`;
+      await tx`update drafts set status = 'confirmed', confirmed_at = now() where id = ${draftId}`;
+      return inserted.map(toMovement);
+    });
+  } catch (err) {
+    // Only the (draft_id, line_number) unique index can raise 23505 here: a concurrent confirm of
+    // this draft already wrote its movements. Callers see a domain error, not a driver detail.
+    if (err instanceof SQL.PostgresError && err.errno === "23505") throw new DraftAlreadyConfirmedError(draftId);
+    throw err;
+  }
 }
 
 export async function onHand(): Promise<OnHand[]> {

@@ -8,6 +8,7 @@ import {
   latestMovementDates,
   onHand,
 } from "~/features/stock/infrastructure/movement-repository";
+import { DraftAlreadyConfirmedError } from "~/features/stock/domain/types";
 
 let itemId: number;
 
@@ -119,11 +120,11 @@ test("addMovementsAndConfirm inserts rows and marks the draft confirmed, atomica
   expect(row?.status).toBe("confirmed");
 });
 
-test("addMovementsAndConfirm rejects on a repeated (draft_id, line_number)", async () => {
+test("addMovementsAndConfirm rejects a repeated (draft_id, line_number) with DraftAlreadyConfirmedError", async () => {
   const draftId = crypto.randomUUID();
   await sql`insert into drafts (id, source) values (${draftId}, 'count')`;
   await addMovementsAndConfirm([{ itemId, change: 1, kind: "delivery", draftId, lineNumber: 0 }], draftId);
   await expect(
     addMovementsAndConfirm([{ itemId, change: 1, kind: "delivery", draftId, lineNumber: 0 }], draftId),
-  ).rejects.toMatchObject({ errno: "23505" });
+  ).rejects.toThrow(DraftAlreadyConfirmedError);
 });

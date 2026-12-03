@@ -60,7 +60,3 @@ export async function get(id: string): Promise<Draft | null> {
     createdAt: draftRow.created_at,
   };
 }
-
-export async function confirm(id: string): Promise<void> {
-  await sql`update drafts set status = 'confirmed', confirmed_at = now() where id = ${id}`;
-}

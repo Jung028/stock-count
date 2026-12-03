@@ -4,9 +4,15 @@ import { useState, type ChangeEvent } from "react";
 import { recordInvoice, toSydneyDateString } from "~/features/count/application/record-invoice";
 import { confirmDraft } from "~/features/count/application/confirm-draft";
 import { readInvoicePhoto } from "~/features/count/infrastructure/ai-invoice-reader";
-import { confirm, get, save } from "~/features/count/infrastructure/draft-repository";
+import { get, save } from "~/features/count/infrastructure/draft-repository";
 import { findByAlias } from "~/features/stock/infrastructure/stock-item-repository";
-import { add, latestCountDates, onHand } from "~/features/stock/infrastructure/movement-repository";
+import {
+  addMovementsAndConfirm,
+  getByDraftId,
+  latestCountDates,
+  latestMovementDates,
+  onHand,
+} from "~/features/stock/infrastructure/movement-repository";
 import type { ParsedLine } from "~/features/count/domain/types";
 import type { NewDraft, DraftLine, Movement } from "~/features/stock/domain/types";
 import type { LineProblem } from "~/features/stock/domain/line-problems";
@@ -43,7 +49,7 @@ const saveLinesServerFn = createServerFn({ method: "POST" })
 
 const confirmServerFn = createServerFn({ method: "POST" })
   .validator((id: string) => id)
-  .handler(async ({ data: id }) => confirmDraft(id, get, onHand, add, confirm));
+  .handler(async ({ data: id }) => confirmDraft(id, get, onHand, latestMovementDates, getByDraftId, addMovementsAndConfirm));
 
 export const Route = createFileRoute("/invoice")({
   component: InvoicePage,
@@ -146,6 +152,11 @@ function InvoicePage() {
     if (!draft) return;
     setBusy(true);
     const outcome = await confirmServerFn({ data: draft.id });
+    // Interim (T-016 Task 3): a StaleWarning wrote nothing; the stale panel arrives in Task 5.
+    if (!Array.isArray(outcome)) {
+      setBusy(false);
+      return;
+    }
     if (isProblems(outcome)) {
       setResult({ kind: "problems", problems: outcome });
     } else {

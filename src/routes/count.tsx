@@ -6,9 +6,9 @@ import { confirmDraft } from "~/features/count/application/confirm-draft";
 import { regexTextParser } from "~/features/count/infrastructure/regex-text-parser";
 import { aiTextParser } from "~/features/count/infrastructure/ai-text-parser";
 import { createSpeechInput } from "~/features/count/infrastructure/speech-input";
-import { confirm, get, save } from "~/features/count/infrastructure/draft-repository";
+import { get, save } from "~/features/count/infrastructure/draft-repository";
 import { findByAlias, list } from "~/features/stock/infrastructure/stock-item-repository";
-import { add, onHand } from "~/features/stock/infrastructure/movement-repository";
+import { addMovementsAndConfirm, getByDraftId, latestMovementDates, onHand } from "~/features/stock/infrastructure/movement-repository";
 import type { NewDraft, DraftLine, Movement } from "~/features/stock/domain/types";
 import type { LineProblem } from "~/features/stock/domain/line-problems";
 
@@ -28,7 +28,7 @@ const saveLinesServerFn = createServerFn({ method: "POST" })
 
 const confirmServerFn = createServerFn({ method: "POST" })
   .validator((id: string) => id)
-  .handler(async ({ data: id }) => confirmDraft(id, get, onHand, add, confirm));
+  .handler(async ({ data: id }) => confirmDraft(id, get, onHand, latestMovementDates, getByDraftId, addMovementsAndConfirm));
 
 export const Route = createFileRoute("/count")({
   component: CountPage,
@@ -82,6 +82,11 @@ function CountPage() {
     if (!draft) return;
     setBusy(true);
     const outcome = await confirmServerFn({ data: draft.id });
+    // Interim (T-016 Task 3): a StaleWarning wrote nothing; the stale panel arrives in Task 5.
+    if (!Array.isArray(outcome)) {
+      setBusy(false);
+      return;
+    }
     setResult(isProblems(outcome) ? { kind: "problems", problems: outcome } : { kind: "movements", movements: outcome });
     setBusy(false);
   }
