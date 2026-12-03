@@ -1,0 +1,91 @@
+Reference #PO-119588-161
+Order Version: 2
+Purchase Order for Ipoh Town Printed on 02/12/26
+Delivery details
+Customer:
+Name: Test Customer
+Number: 0400000000
+Address:
+Test Building
+Level 1
+1 Test St Sydney
+2000, Sydney
+Delivery instructions:
+NO LOADING DOCK AVAILABLE
+Event details
+Delivery date: Thursday 3rd December 2026
+Delivered by: 11:50AM
+Hot food can be delivered up to 15 minutes prior and cold food up to 60 minutes prior.
+Event comments:
+This order is for a shared lunch. Please deliver all food in disposable share platters/trays.
+Serving and packaging: [ NO ]Serviettes
+[ NO ]Cutlery
+[ NO ]Plates
+Number of attendees: 65
+Order contents
+Substitutions are allowed.
+Location: No location specifed
+Description Qty Unit* Tax Total
+Plain Roti (+$3.71)
+Vegetarian Halal Friendly 
+Description: Crispy &amp; faky Malaysian fat bread.
+25 $ 3.71 0% $ 102.03
+Purchase Order #PO-119588-161 Version: 2 Page 1 of 3
+Tofu & Eggplant Stir Fry (+$69.96)
+Share Platters Vegetarian Vegan Gluten Free Dairy Free Halal Friendly Contains Soy 
+Serving Size: Serves 10
+1 $ 63.60 0% $ 69.96
+Rice
+Share Platters Vegetarian Dairy Free Gluten Free Vegan Halal Friendly 
+Options
+Sharing Container Steamed
+Steamed jasmine fried rice. | Unit (Quantity Label): Each | Serving Size: Serves 4
+2 $ 21.20 0% $ 46.64
+Beef Rendang Platter (+$76.32)
+Share Platters Halal Friendly 
+Unit (Quantity Label): 30 Pieces
+Serving Size: Serves 10
+2 $ 69.38 0% $ 152.64
+Szechuan Chicken (+$69.96)
+Share Platters Halal Friendly Contains Soy 
+Serving Size: Serves 10
+2 $ 63.60 0% $ 139.92
+Chicken Satay
+Contains Sesame Contains Soy Gluten Free Halal Friendly 
+Options
+6 Sticks
+6 $ 15.42 0% $ 101.76
+Spring Roll
+Vegetarian Halal Friendly 
+Options
+3 Pieces
+4 $ 5.78 0% $ 25.44
+Mee Goreng Platter
+Share Platters Halal Friendly Contains Soy 
+Options
+Mee Goreng Chicken Contains Egg 
+Serving Size: Serves 10
+1 $ 66.77 0% $ 73.45
+Nasi Goreng Platter
+Share Platters Halal Friendly Contains Soy 
+Options
+Nasi Goreng Vegan (Veg & Tofu) Vegan Vegetarian Dairy Free 
+Serving Size: Serves 10
+1 $ 63.60 0% $ 69.96
+Ipoh Char Kway Teow Platter
+Share Platters Contains Soy Halal Friendly 
+Options
+Ipoh Char Kway Teow Vegetarian (Veg & Egg) Vegetarian Contains Egg 
+Serving Size: Serves 10
+1 $ 63.60 0% $ 69.96
+Purchase Order #PO-119588-161 Version: 2 Page 2 of 3
+Hainanese Chicken Whole (+$38.47)
+Share Platters Gluten Free Halal Friendly 
+Serving Size: Serves 6
+3 $ 34.97 0% $ 115.41
+Subtotal: $ 879.24
+Below min. order fee: $ 0.00
+Delivery fee: $ 0.00
+GST: $ 87.93
+Total: $ 967.17
+Purchase Order #PO-119588-161 Version: 2 Page 3 of 3

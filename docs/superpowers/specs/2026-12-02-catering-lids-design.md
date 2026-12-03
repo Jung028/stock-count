@@ -58,3 +58,14 @@ New: C-007 `CateringOrderSource`, C-008 `CateringPdfReader`, U-005 `forecastCate
 ## Open questions
 - Q-06: Wat Tan Hor lid size, and the exact container to lid map (E7, E16, 650, 1050).
 - Q-07: can the WhatsApp group be read, and will PDFs from it arrive as documents?
+
+## Addendum 2026-12-03: real order PDF, food types, weekly view (T-022)
+Adam attached a real purchase order (reference PO-119588-161, 65 people, 3 Dec). It has rice, noodle and platter lines, satay, spring rolls, roti and Hainanese chicken. It shows that small and big lids are not enough.
+
+- **Food type.** Each dish has a type: rice, noodles or other. The forecast totals servings per type, so the manager sees "rice 7, noodles 3, other 22".
+- **More lid and container types.** A container has a code, a name and a lid type. Lid types are free text (small, big, tray, share), not just two. Defaults added: `TRAY` (share tray, tray lid) and `SHARE` (sharing container, share lid). Container sizes and lid names are guesses until Adam confirms (Q-06).
+- **Containers are ordered too.** The suggestion covers each container type and each lid type, using the same rule (need plus spare, minus stock, rounded up).
+- **Weekly view.** The forecast takes a date range. The screen offers This week, Next week (Mon to Sun) and All upcoming. Default is Next week.
+- **Reading the PDF.** `parseOrderText(text)` turns the order's text into reference, customer, delivery date and lines (name, quantity, options). It is pure and tested against a copy of this PDF's text with the customer's name, phone and address removed. Getting text out of the PDF file is the adapter (C-008); the prototype uses pdf.js in the browser.
+- **Honest flags.** A dish with no container set (satay, spring rolls, roti), or whose rule is marked confirm, shows in a "Check these rules" panel. They are counted but never presented as sure.
+- **Still a draft.** The person reviews the lines before they count (US-20).

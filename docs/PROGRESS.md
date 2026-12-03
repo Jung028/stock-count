@@ -29,6 +29,7 @@ One line per finished step, newest first, under its phase. Format: `date: what c
 _Not started._
 
 ## Phase 3: Orders
+- 2026-12-03: T-022 extended on `feature/catering-lids` for a real order PDF (PO-119588-161): `parseOrderText`, food types (rice, noodles, other), lid and container types beyond small and big (tray, share), container order amounts, week range; prototype v78 reads a PDF in the browser (pdf.js) and shows This week, Next week, All upcoming. 22 catering unit tests.
 - 2026-12-02: T-022 done on `feature/catering-lids`: catering lid forecast domain (`matchDish`, `forecastLids`, `suggestLidOrder`, default dish and container rules), use case U-005, ports C-007 and C-008 (no adapters yet); prototype v77 adds More → Catering lids (sample PDF read, review, lids per day, order amount). 12 new unit tests.
 _Not started._
 

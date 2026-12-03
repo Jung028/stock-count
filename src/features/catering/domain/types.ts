@@ -1,16 +1,22 @@
-export type LidSize = "small" | "big";
+/** A lid type is a short name such as small, big, tray or share. The person can add more. */
+export type LidType = string;
 
 /** A container the cafe packs food in. Each one takes one lid. */
 export interface ContainerSpec {
   code: string;
-  lid: LidSize;
+  /** Plain name shown to the person. */
+  label?: string;
+  lid: LidType;
 }
 
-/** One dish and the containers one serving needs. Editable by the person. */
+/** One dish and the containers one unit needs. Editable by the person. */
 export interface DishRule {
   /** Normal-form name (lower case, no punctuation, one space). */
   key: string;
   label: string;
+  /** Food type: rice, noodles or other. */
+  category: string;
+  /** Empty means "no container set yet": counted as a dish, but no containers. */
   parts: { container: string; per: number }[];
   /** True while the rule is a guess that the manager has not confirmed. */
   confirm?: boolean;
@@ -29,14 +35,25 @@ export interface CateringOrder {
   lines: CateringLine[];
 }
 
-export interface LidCount {
-  small: number;
-  big: number;
+/** What `parseOrderText` finds in an order PDF's text. A draft only. */
+export interface ParsedOrder {
+  reference: string;
+  client: string;
+  deliveryDate: string | null;
+  attendees: number | null;
+  lines: CateringLine[];
 }
 
-export interface LidDay extends LidCount {
+export type Counts = Record<string, number>;
+
+export interface LidDay {
   date: string;
-  containers: Record<string, number>;
+  /** Lids needed, by lid type. */
+  lids: Counts;
+  /** Containers needed, by container code. */
+  containers: Counts;
+  /** Items ordered, by food type. */
+  foods: Counts;
 }
 
 export interface UnknownDish {
@@ -47,17 +64,16 @@ export interface UnknownDish {
 
 export interface LidForecast {
   days: LidDay[];
-  totals: LidCount;
+  totals: { lids: Counts; containers: Counts; foods: Counts };
   unknown: UnknownDish[];
+  /** Dishes counted with no container set, or with a rule not yet confirmed. */
+  needsCheck: string[];
 }
 
-export interface LidLineSuggestion {
+export interface OrderLine {
   need: number;
   onHand: number;
   toOrder: number;
 }
 
-export interface LidSuggestion {
-  small: LidLineSuggestion;
-  big: LidLineSuggestion;
-}
+export type OrderSuggestion = Record<string, OrderLine>;
