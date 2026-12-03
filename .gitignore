@@ -11,3 +11,4 @@ coverage/
 .tanstack
 src/routeTree.gen.ts
 .playwright-mcp
+.superpowers/
