@@ -30,6 +30,7 @@ test("a name that resolves gets the item's id and resolution confirmed", async (
       cartonSize: 1,
       packSize: 1,
       resolution: "confirmed",
+      skipped: false,
     },
   ]);
 });
@@ -47,6 +48,7 @@ test("a name that does not resolve stays pending with no item id", async () => {
       cartonSize: 1,
       packSize: 1,
       resolution: "pending",
+      skipped: false,
     },
   ]);
 });

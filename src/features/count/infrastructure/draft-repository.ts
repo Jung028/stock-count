@@ -8,6 +8,7 @@ interface DraftLineRow {
   carton_size: string;
   pack_size: string;
   resolution: Resolution;
+  skipped: boolean;
 }
 
 function toDraftLine(row: DraftLineRow): DraftLine {
@@ -18,11 +19,16 @@ function toDraftLine(row: DraftLineRow): DraftLine {
     cartonSize: Number(row.carton_size),
     packSize: Number(row.pack_size),
     resolution: row.resolution,
+    skipped: row.skipped,
   };
 }
 
 export async function save(draft: Draft): Promise<void> {
-  await sql`insert into drafts (id) values (${draft.id}) on conflict (id) do nothing`;
+  await sql`
+    insert into drafts (id, source, date)
+    values (${draft.id}, ${draft.source}, ${draft.date ?? null})
+    on conflict (id) do nothing
+  `;
   await sql`delete from draft_lines where draft_id = ${draft.id}`;
   if (draft.lines.length === 0) return;
   await sql`
@@ -35,16 +41,22 @@ export async function save(draft: Draft): Promise<void> {
         carton_size: line.cartonSize,
         pack_size: line.packSize,
         resolution: line.resolution,
+        skipped: line.skipped,
       })),
     )}
   `;
 }
 
 export async function get(id: string): Promise<Draft | null> {
-  const [draftRow] = await sql`select id from drafts where id = ${id}`;
+  const [draftRow] = await sql`select id, source, date from drafts where id = ${id}`;
   if (!draftRow) return null;
   const lineRows = await sql`select * from draft_lines where draft_id = ${id} order by id`;
-  return { id, lines: lineRows.map(toDraftLine) };
+  return {
+    id,
+    source: draftRow.source,
+    date: draftRow.date === null ? undefined : draftRow.date.toISOString().slice(0, 10),
+    lines: lineRows.map(toDraftLine),
+  };
 }
 
 export async function confirm(id: string): Promise<void> {

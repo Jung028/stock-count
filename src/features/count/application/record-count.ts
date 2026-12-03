@@ -15,7 +15,7 @@ export async function recordCount(
 ): Promise<Draft> {
   const parsedLines = await parseText(text, items, ai, regex);
   const lines = await matchLines(parsedLines, findByAlias);
-  const draft: Draft = { id: crypto.randomUUID(), lines };
+  const draft: Draft = { id: crypto.randomUUID(), source: "count", lines };
   await save(draft);
   return draft;
 }

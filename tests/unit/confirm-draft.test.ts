@@ -4,12 +4,18 @@ import type { Draft, Movement, NewMovement, OnHand } from "~/features/stock/doma
 
 const cleanDraft: Draft = {
   id: "draft-1",
-  lines: [{ stockItemId: 1, name: "oat milk", quantity: 7, cartonSize: 1, packSize: 1, resolution: "confirmed" }],
+  source: "count",
+  lines: [
+    { stockItemId: 1, name: "oat milk", quantity: 7, cartonSize: 1, packSize: 1, resolution: "confirmed", skipped: false },
+  ],
 };
 
 const problemDraft: Draft = {
   id: "draft-2",
-  lines: [{ stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending" }],
+  source: "count",
+  lines: [
+    { stockItemId: null, name: "durian", quantity: 1, cartonSize: 1, packSize: 1, resolution: "pending", skipped: false },
+  ],
 };
 
 test("confirm is refused while any line has a problem, and writes nothing", async () => {
