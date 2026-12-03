@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { recordInvoice, toSydneyDateString } from "~/features/count/application/record-invoice";
 import { confirmDraft } from "~/features/count/application/confirm-draft";
 import { readInvoicePhoto } from "~/features/count/infrastructure/ai-invoice-reader";
@@ -14,7 +14,7 @@ import {
   onHand,
 } from "~/features/stock/infrastructure/movement-repository";
 import type { ParsedLine } from "~/features/count/domain/types";
-import type { NewDraft, DraftLine, Movement } from "~/features/stock/domain/types";
+import type { NewDraft, DraftLine, Movement, OnHand } from "~/features/stock/domain/types";
 import type { LineProblem } from "~/features/stock/domain/line-problems";
 
 const checkInvoiceServerFn = createServerFn({ method: "POST" })
@@ -48,14 +48,19 @@ const saveLinesServerFn = createServerFn({ method: "POST" })
   });
 
 const confirmServerFn = createServerFn({ method: "POST" })
-  .validator((id: string) => id)
-  .handler(async ({ data: id }) => confirmDraft(id, get, onHand, latestMovementDates, getByDraftId, addMovementsAndConfirm));
+  .validator((data: { id: string; force?: boolean }) => data)
+  .handler(async ({ data }) =>
+    confirmDraft(data.id, get, onHand, latestMovementDates, getByDraftId, addMovementsAndConfirm, { force: data.force }),
+  );
 
 export const Route = createFileRoute("/invoice")({
   component: InvoicePage,
 });
 
-type Result = { kind: "movements"; movements: Movement[] } | { kind: "problems"; problems: LineProblem[] };
+type Result =
+  | { kind: "movements"; movements: Movement[] }
+  | { kind: "problems"; problems: LineProblem[] }
+  | { kind: "stale"; onHand: OnHand[] };
 
 export function isProblems(outcome: Movement[] | LineProblem[]): outcome is LineProblem[] {
   // An empty array is never actually a LineProblem[] here — confirmDraft only returns `problems`
@@ -85,6 +90,7 @@ function InvoicePage() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const confirmingRef = useRef(false);
 
   function updateRow(index: number, patch: Partial<ParsedLine>) {
     setRows((current) => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -148,25 +154,27 @@ function InvoicePage() {
     void updateLines(draft.lines.map((line, i) => (i === index ? { ...line, skipped: false } : line)));
   }
 
-  async function handleConfirm() {
-    if (!draft) return;
+  async function handleConfirm(force = false) {
+    if (!draft || confirmingRef.current) return;
+    confirmingRef.current = true;
     setBusy(true);
-    const outcome = await confirmServerFn({ data: draft.id });
-    // Interim (T-016 Task 3): a StaleWarning wrote nothing; the stale panel arrives in Task 5.
-    if (!Array.isArray(outcome)) {
+    try {
+      const outcome = await confirmServerFn({ data: { id: draft.id, force } });
+      if (!Array.isArray(outcome)) {
+        setResult({ kind: "stale", onHand: outcome.onHand });
+      } else if (isProblems(outcome)) {
+        setResult({ kind: "problems", problems: outcome });
+      } else {
+        // Confirm succeeded: drop the draft so the line list and Confirm button disappear.
+        // Otherwise a second tap would re-run confirmDraft on the same (already-confirmed)
+        // draft id and add the invoice's units to stock again (movements is add-only).
+        setResult({ kind: "movements", movements: outcome });
+        setDraft(null);
+      }
+    } finally {
+      confirmingRef.current = false;
       setBusy(false);
-      return;
     }
-    if (isProblems(outcome)) {
-      setResult({ kind: "problems", problems: outcome });
-    } else {
-      // Confirm succeeded: drop the draft so the line list and Confirm button disappear.
-      // Otherwise a second tap would re-run confirmDraft on the same (already-confirmed)
-      // draft id and add the invoice's units to stock again (movements is add-only).
-      setResult({ kind: "movements", movements: outcome });
-      setDraft(null);
-    }
-    setBusy(false);
   }
 
   const hasPending = draft?.lines.some((line) => line.resolution === "pending") ?? false;
@@ -315,11 +323,35 @@ function InvoicePage() {
         </ul>
       )}
 
-      {draft && (
+      {draft && result?.kind === "stale" && (
+        <div className="flex flex-col gap-2 rounded bg-amber-50 p-2">
+          <p className="text-sm text-amber-800">Stock changed since this invoice was checked:</p>
+          <ul className="flex flex-col gap-1 text-sm text-amber-800">
+            {result.onHand.map((row) => {
+              const line = draft.lines.find((l) => l.stockItemId === row.itemId);
+              return (
+                <li key={row.itemId}>
+                  {line?.name ?? `Item ${row.itemId}`}: now {row.qty} on hand
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            className="mt-auto min-h-11 rounded border border-amber-600 px-4 font-medium text-amber-800 disabled:opacity-50"
+            onClick={() => handleConfirm(true)}
+            disabled={busy}
+          >
+            Confirm anyway
+          </button>
+        </div>
+      )}
+
+      {draft && result?.kind !== "stale" && (
         <button
           type="button"
           className="mt-auto min-h-11 rounded bg-green-700 px-4 font-medium text-white disabled:opacity-50"
-          onClick={handleConfirm}
+          onClick={() => handleConfirm()}
           disabled={busy || hasPending || draft.lines.length === 0}
         >
           Confirm
