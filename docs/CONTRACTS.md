@@ -21,6 +21,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
 | C-007 | `CateringOrderSource` | `listUpcoming(from: string) => Promise<CateringOrder[]>` | catering | proposed |
 | C-008 | `CateringPdfReader` | `read(pdf: Uint8Array) => Promise<ParsedOrder>` (a draft, never saved without review); `parseOrderText(text)` is the pure part | catering | proposed |
+| C-009 | `InvoicePhotoReader` | `readInvoicePhoto(image: Uint8Array, mimeType: string) => Promise<{ date: string; lines: ParsedLine[] }>` (Anthropic claude-haiku-4-5, untested live); `parseInvoiceReading(responseText: string)` is the pure, exported part | count | implemented (Anthropic, untested live) |
 
 ## Use cases (ui -> application)
 | ID | Name | Input -> Output | Status |
@@ -67,3 +68,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-03 | `C-008`, `U-005` | Lid types are free text; food type per dish; containers get an order amount; week range; `ParsedOrder` from `parseOrderText` | Claude | feature/catering-lids |
 | 2026-12-03 | `C-002` | Added `latestCountDates(): Promise<Map<number, Date>>` (latest `kind = 'count'` movement per item, for T-015 invoice-line skip logic) | Claude | feature/invoice-lines |
 | 2026-12-03 | `U-006` | Added `recordInvoice` (implemented): matches raw invoice lines via `matchLines`, marks a line skipped iff the invoice date is strictly before its item's latest count date | Claude | feature/invoice-lines |
+| 2026-12-03 | `C-009` | Added `InvoicePhotoReader` (implemented): `readInvoicePhoto` (Anthropic claude-haiku-4-5, untested live, no `ANTHROPIC_API_KEY` this session), `parseInvoiceReading` pure and exported for unit tests, status proposed -> implemented | Claude | feature/invoice-lines |
