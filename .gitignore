@@ -12,3 +12,4 @@ coverage/
 src/routeTree.gen.ts
 .playwright-mcp
 .superpowers/
+.claude/worktrees/
