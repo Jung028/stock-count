@@ -56,11 +56,11 @@ Sources: `docs/ITEM-ALIASES.md`, `docs/product/RULES-AND-DECISIONS-PRD.md`, and 
 ## Stock, counts and invoices
 | ID | Rule | Status |
 |---|---|---|
-| DR-30 | Stock on hand is the sum of `movements`. It is never stored or edited. Fixing a mistake is a new row. | Planned (prototype overwrites the number) |
-| DR-31 | A confirmed count writes one correcting movement per line: counted amount minus what the system had. | Planned |
+| DR-30 | Stock on hand is the sum of `movements`. It is never stored or edited. Fixing a mistake is a new row. | Done (T-011; this row was stale — still said "Planned" after T-011 shipped it, fixed alongside T-014's own doc updates) |
+| DR-31 | A confirmed count writes one correcting movement per line: counted amount minus what the system had. | Done (T-014, `confirmDraft`: `unitsAdded(line) - (onHand for that item, or 0 if never counted)`) |
 | DR-32 | A confirmed invoice adds the units it lists. An invoice line dated before the latest count of that item is skipped, because the count already includes it. | Planned |
 | DR-33 | Quantities are zero or more. Decimals are allowed (half a bag is 0.5). | Done |
-| DR-34 | One validation function (`lineProblems()`) decides whether a line can be confirmed. The screens and the server both use it. | Planned |
+| DR-34 | One validation function (`lineProblems()`) decides whether a line can be confirmed. The screens and the server both use it. | Done (T-010 built it, T-014 is the first to wire it into both the `/count` screen and `confirmDraft`) |
 | DR-35 | Nothing changes until the person confirms. Cancel throws away every change in the flow, including new units, new items and new links. | Done |
 
 ## Orders and suppliers
@@ -74,6 +74,7 @@ Sources: `docs/ITEM-ALIASES.md`, `docs/product/RULES-AND-DECISIONS-PRD.md`, and 
 | DR-41 | A person sends the order. The app only writes the message and marks it ordered. | Done |
 
 ## Open questions
+- DR-12 describes per-line partial confirm ("lines on Check stay on screen, the rest confirm"). T-014 built whole-draft, all-or-nothing confirm instead, gated on `lineProblems()` across every line — that's what `docs/CONTRACTS.md` already said ("confirm only if `lineProblems()` is empty") and what T-014's own task tests asked for. Someone should decide which model DR-12 is meant to describe going forward.
 - DR-04 and DR-30 change how the prototype stores data. Confirm they are the target for the real app (they match AD in `docs/REQUIREMENTS.md`).
 - DR-17: should a rename also update the name already printed on past orders? Proposed: no, history keeps the name it had.
 - DR-40: do suppliers want their own product names in the message, or yours?

@@ -42,6 +42,8 @@ A step is not done until the records match the code.
 - Do not change a contract silently. A contract change needs a row in the contracts change log and a note in the PR.
 - If a rule here blocks you, stop and ask. Do not work around it.
 - Commit messages: `type(scope): short summary`, for example `feat(count): parse spoken quantities`.
+- Run the dev server as `bun --bun node_modules/.bin/vite dev`, not `bun run dev`: `vite`'s bin has a `node` shebang, so a plain `bun run dev` executes it under Node, where `Bun.sql` (`import ... from "bun"`) cannot resolve. `bun run build`/`bun test` are unaffected (they already run under Bun).
+- Run tests as `bun run test` (or `bun test --max-concurrency=1`), not bare `bun test`: the default concurrency runs integration test files in parallel against the one shared local Postgres database, and their `afterAll`s drop tables another file is still using.
 
 ## Handoff
 When you stop, leave the log row complete and set any unfinished task to `doing` or `blocked` with a reason, so the next agent can start from the files alone.

@@ -7,7 +7,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | Phase | Area | Outcome when the phase is done | Status |
 |---|---|---|---|
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
-| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010, T-011 done) |
+| 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010, T-011, T-012, T-013, T-014 done) |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
@@ -21,9 +21,9 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-002 | 0 | Supabase base | NFR-04 | chore/supabase-base | T-001 | done |
 | T-010 | 1 | Stock domain | FR-05 | feature/stock-domain | T-001 | done |
 | T-011 | 1 | Ledger | FR-06, NFR-03 | feature/ledger | T-002, T-010 | done |
-| T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | todo |
-| T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | todo |
-| T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | todo |
+| T-012 | 1 | Voice input and text parser | FR-01, FR-02, NFR-02 | feature/voice-parse | T-010 | done |
+| T-013 | 1 | Alias matching | FR-03 | feature/alias-match | T-010, T-011 | done |
+| T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | done |
 | T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | todo |
 | T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | todo |
 | T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | todo |
@@ -91,6 +91,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** C-001, C-005, S-001.
 - **Tests:** Unit: regex parser on spoken quantities ("two cartons", "half a bag"). Integration: AI failure falls back to regex with no user-facing error.
 - **Done when:** A spoken sentence produces item lines both with and without the AI.
+- **Status note:** Done on `feature/voice-parse`. `src/features/count/domain/{types,regex-parser}.ts` (`ParsedLine`, `TextParser`, `parseTextRegex`); `src/features/count/application/parse-text.ts` (`parseText(text, items, ai, regex)`, the fallback composition, kept free of infrastructure imports by taking both parsers as arguments); `src/features/count/infrastructure/{regex-text-parser,ai-text-parser,speech-input}.ts`. 8 new unit tests. `aiTextParser` calls the real Anthropic API (`claude-haiku-4-5`) but has only been exercised through fakes — no `ANTHROPIC_API_KEY` this session; Adam still needs to add that line to `.env.example` himself. `SpeechInput` wraps the browser's `SpeechRecognition`; nothing wires it into a screen yet (T-014).
 
 ### T-013 Alias matching
 - **Goal:** Match what people say ("oat", "oaty") to the right stock item.
@@ -98,6 +99,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** C-004.
 - **Tests:** Unit: exact, case, plural and unknown names. Integration: parsed lines resolve to stored items.
 - **Done when:** Known aliases match, and unknown names are flagged, never guessed.
+- **Status note:** Done on `feature/alias-match`. `src/features/stock/domain/alias-matching.ts` (`normalizeName` — lower case, punctuation stripped, simple plural folded; `findMatchingItem`, pure, checks item names then saved aliases); `src/features/stock/infrastructure/stock-item-repository.ts` (`list`, `findByAlias`, both against the real DB); `src/features/count/application/match-lines.ts` (`matchLines(lines, findByAlias)`, the application-layer matcher, kept free of infrastructure imports by taking the lookup as an argument, same pattern as `parseText`). 8 new unit tests, 4 new integration tests (44/44 total, run twice for migration idempotency), lint/typecheck/build all pass. `StockItemRepository.upsert()` stays `proposed`: creating a new item is a person's decision, not matching, and belongs to T-014. DR-08's fuzzy "Check" tier (three closest items on a near-miss) is not built — T-013 only distinguishes exact match from no match, per its own "Done when"; worth a task of its own later. No screen shows a `pending` line yet (T-014).
 
 ### T-014 Draft, review and confirm
 - **Goal:** Nothing reaches the ledger without a person checking it.
@@ -105,6 +107,8 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** C-003, U-001, U-002.
 - **Tests:** Unit: confirm is refused while `lineProblems()` is not empty. Integration: voice text -> draft -> fix a line -> confirm -> ledger rows -> stock on hand.
 - **Done when:** The full count flow works end to end.
+- **Status note:** Done on `feature/draft-confirm`. Migration `supabase/migrations/20261203000000_drafts.sql` (`drafts`, `draft_lines`). `Movement` added to `stock/domain/types.ts`; `MovementRepository.add()` now `returning *`s and returns `Movement[]` (was `void`) so `confirmDraft` can return real movements. `count/infrastructure/draft-repository.ts` (`save`/`get`/`confirm`). `count/application/{record-count,confirm-draft}.ts`: `recordCount` composes the existing `parseText` + `matchLines`; `confirmDraft` gates on `lineProblems()` across every line (all-or-nothing, see the DR-12 note added to `docs/DATA-RULES.md`) and, on a clean draft, writes DR-31's correcting movement (`unitsAdded(line) - currentOnHand, defaulting to 0`). `src/routes/count.tsx`: one phone screen — text/mic input, Parse, per-line quantity edit and remove (each re-saves), Confirm (disabled while any line is `pending`). Driven end to end in a real browser (playwright): parsed a sentence with one matching and one unmatched item, confirmed Confirm was disabled, removed the unmatched line, edited the quantity, confirmed, and verified the written `movements`/`drafts` rows directly in Postgres. 10 new tests (7 unit, 3 integration via file content, several assertions each); full suite 54/54, run three times, lint/typecheck/build all pass.
+  Two tooling issues found and fixed along the way, same spirit as T-011's `bun test` hang: (1) TanStack Start's dev-mode route code-splitting (`?tsr-split=component` / `?tss-serverfn-split`) doesn't resolve the tsconfig `"~/"` path alias, even though `vite build` does — fixed with an explicit `resolve.alias` in `vite.config.ts`. (2) `vite dev`'s bin resolves to a `node`-shebang script, so `bun run dev` was actually running the dev server under Node, where `Bun.sql`'s `import ... from "bun"` can't resolve at all; `bun --bun node_modules/.bin/vite dev` forces it onto Bun. Worth a README/AGENTS.md line so this isn't rediscovered. (3) `bun test`'s default `--max-concurrency=20` let integration test files race on the same shared local Postgres (each file's `afterAll` does `drop table ... cascade` on tables another concurrently-running file was still using) — intermittently gave wrong on-hand sums. Fixed by adding `--max-concurrency=1` to the `test` script and CI's `bun test` call; confirmed stable over several repeated runs after the fix.
 
 ### T-015 Invoice lines
 - **Goal:** Add deliveries from an invoice without double counting.
