@@ -10,3 +10,4 @@ coverage/
 .vinxi
 .tanstack
 src/routeTree.gen.ts
+.playwright-mcp

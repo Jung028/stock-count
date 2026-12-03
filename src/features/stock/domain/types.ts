@@ -36,6 +36,11 @@ export interface NewMovement {
   kind: MovementKind;
 }
 
+export interface Movement extends NewMovement {
+  id: number;
+  createdAt: Date;
+}
+
 export interface OnHand {
   itemId: number;
   qty: number;

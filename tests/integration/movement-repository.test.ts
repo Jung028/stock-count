@@ -35,6 +35,15 @@ test("two add() calls sum, proving on hand is a running total", async () => {
   expect(row?.qty).toBe(7);
 });
 
+test("add() returns the inserted rows with real ids and timestamps", async () => {
+  const [row] = await add([{ itemId, change: 1, kind: "correction" }]);
+  expect(typeof row?.id).toBe("number");
+  expect(row?.itemId).toBe(itemId);
+  expect(row?.change).toBe(1);
+  expect(row?.kind).toBe("correction");
+  expect(row?.createdAt).toBeInstanceOf(Date);
+});
+
 test("a raw UPDATE on movements is refused by the database", async () => {
   let threw = false;
   try {
