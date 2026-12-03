@@ -34,7 +34,7 @@ jobs:
             bun install --frozen-lockfile
             bun run lint
             bun run typecheck
-            bun test
+            bun test --max-concurrency=1
           else
             echo "No app yet (see T-001)."
           fi

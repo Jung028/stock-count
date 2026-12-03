@@ -14,8 +14,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | ID | Name | Signature | Owner feature | Status |
 |---|---|---|---|---|
 | C-001 | `TextParser` | `parse(text: string, items: StockItem[]) => Promise<ParsedLine[]>` | count | implemented |
-| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<void>`; `onHand() => Promise<OnHand[]>` | stock | implemented |
-| C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | proposed |
+| C-002 | `MovementRepository` | `add(rows: NewMovement[]) => Promise<Movement[]>`; `onHand() => Promise<OnHand[]>` | stock | implemented |
+| C-003 | `DraftRepository` | `save(draft: Draft)`, `get(id)`, `confirm(id)` | count | implemented |
 | C-004 | `StockItemRepository` | `list()`, `findByAlias(name)`, `upsert(item)` | stock | implemented (`list`, `findByAlias`); `upsert` still proposed |
 | C-005 | `SpeechInput` | `start()`, `stop()`, `onText(cb: (text: string) => void)` | count | implemented |
 | C-006 | `SupplierRepository` | `list()`, `get(id)` | orders | proposed |
@@ -23,8 +23,8 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 ## Use cases (ui -> application)
 | ID | Name | Input -> Output | Status |
 |---|---|---|---|
-| U-001 | `recordCount` | spoken text -> `Draft` | proposed |
-| U-002 | `confirmDraft` | draft id -> `Movement[]` or `LineProblem[]` | proposed |
+| U-001 | `recordCount` | spoken text -> `Draft` | implemented |
+| U-002 | `confirmDraft` | draft id -> `Movement[]` or `LineProblem[]` | implemented |
 | U-003 | `logSale` | product, size, quantity -> usage `Movement[]` | proposed |
 | U-004 | `buildOrders` | none -> one `OrderMessage` per supplier | proposed |
 
@@ -47,7 +47,7 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 |---|---|---|
 | `movements` | table | implemented, `supabase/migrations/20261202093610_movements.sql`. Add-only, bigint id; `UPDATE`/`DELETE` refused by a trigger. |
 | `stock_on_hand` | view | implemented, same migration. Sum of `movements.change` per item. |
-| `drafts`, `draft_lines` | tables | resolution pending, temporary, confirmed |
+| `drafts`, `draft_lines` | tables | implemented, `supabase/migrations/20261203000000_drafts.sql`. Resolution pending, temporary, confirmed; `draft_lines.draft_id` cascades on delete. |
 | `stock_items`, `stock_item_aliases`, `suppliers` | tables | implemented, `supabase/migrations/20261202054851_stock_base.sql`. `suppliers` is minimal (id, name) until T-031 adds delivery day, lead days and message template. |
 
 ## Change log (append only)
@@ -58,3 +58,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-02 | `C-002`, `movements`, `stock_on_hand` | Implemented: ledger migration (add-only trigger, on-hand view), `MovementRepository`, status proposed -> implemented | Claude | feature/ledger |
 | 2026-12-02 | `C-001`, `C-005`, `S-001`, `ParsedLine` | Implemented: regex parser, AI parser (Anthropic, untested live), `parseText` fallback composition, `SpeechInput`, status proposed -> implemented | Claude | feature/voice-parse |
 | 2026-12-03 | `C-004` | Implemented `list()` and `findByAlias(name)` (name/case/punctuation/plural, then saved alias). `upsert()` stays proposed, deferred to T-014's confirm flow | Claude | feature/alias-match |
+| 2026-12-03 | `C-002`, `C-003`, `U-001`, `U-002`, `drafts`, `draft_lines` | Implemented: `drafts`/`draft_lines` migration, `DraftRepository`, `recordCount`, `confirmDraft` (DR-31 correcting math), `MovementRepository.add` now returns `Movement[]` (was `void`), status proposed -> implemented | Claude | feature/draft-confirm |

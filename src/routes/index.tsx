@@ -1,9 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
 function HomePage() {
-  return <h1>Voice Stock Count</h1>;
+  return (
+    <main className="p-4">
+      <h1 className="text-xl font-semibold">Voice Stock Count</h1>
+      <Link to="/count" className="text-blue-700 underline">
+        Count stock
+      </Link>
+    </main>
+  );
 }
