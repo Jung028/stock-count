@@ -1,5 +1,7 @@
 # UI structure: the standard every screen follows
 
+> **2026-12-06:** a proposed agentic capture pipeline raised a chat-style, single-thread phone UI as an alternative to the per-feature screen map in section 5. Recorded as proposed, not yet planned, in `docs/ARCHITECTURE.md`; whether it replaces or supplements this standard is open question Q-08 in `docs/REQUIREMENTS.md`. This file is unchanged until that is answered.
+
 One page layout, one set of parts, one set of patterns. A new screen is built by picking parts from this file. If a screen needs something that is not here, add it here first, then use it.
 
 Sources: `docs/research/mobile-inventory-ui-research.md` (why), `docs/UI-DECISIONS.md` (Adam's picks), and the working UI canvas app, `design/canvas/` board 8 (what it looks like). Rule IDs are `US-nn`. Never renumber. Change a rule in the same branch as the screen that needs it.

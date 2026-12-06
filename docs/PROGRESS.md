@@ -46,3 +46,6 @@ _Not started._
 
 ## Phase 5: Research
 _Not started._
+
+## Phase 6: Agentic capture pipeline (proposed)
+- 2026-12-06: Reviewed Adam's "Voice Stock Count" architecture diagram and a chat-UI prototype on `chore/agentic-architecture-review`. Wrote `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md`; added a proposed-pipeline section and decision-log entry to `docs/ARCHITECTURE.md`; added FR-32 to FR-40, NFR-16 to NFR-18, AD-18 to AD-21, Q-08 to Q-10 to `docs/REQUIREMENTS.md`; added T-060 to T-069 (all `blocked`) to `docs/TASKS.md`, plus status notes on T-017 and T-020; added C-010 to C-013, U-007 and new data stores to `docs/CONTRACTS.md` as `proposed`; flagged the open screen-design question (Q-08) in `design/README.md`, `design/ui-v2/README.md` and `docs/UI-STRUCTURE.md`. No code changed; no screens redrawn. Everything is blocked on Adam answering Q-08 to Q-10.

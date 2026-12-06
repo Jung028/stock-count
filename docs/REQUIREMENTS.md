@@ -86,6 +86,21 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | FR-30 | Get catering orders from a client PDF | A person uploads the PDF; the dishes read appear as a draft to confirm. Reading a WhatsApp group is a later way in (Q-07) | Should | 3 | review |
 | FR-31 | Weekly catering forecast by food type, containers and lids | For a chosen week the app shows servings by food type (rice, noodles, other), containers and lids needed per type, and how many of each to order after stock and spare | Should | 3 | review |
 
+### 2.7 Agentic capture pipeline (proposed, Phase 1, not yet planned)
+Source: `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` (Adam's "Voice Stock Count" architecture diagram). None of these are planned into branchable tasks yet — see T-060 to T-069 in `docs/TASKS.md`, blocked on Q-08 to Q-10 below.
+
+| ID | Requirement | Acceptance criteria | Priority | Phase | Status |
+|---|---|---|---|---|---|
+| FR-32 | Count a shelf by video: phone records, cuts into chunks, sends each with a resume/retry key | A dropped connection resumes or retries the chunk in flight, never the whole video; the phone keeps a local draft and an offline queue | Must | 1 | todo |
+| FR-33 | Each chunk is read by a speech reader and a visual reader at the same time, matched against known items, and saved as a draft line keyed by chunk id + line number | A repeat send of the same chunk id adds no duplicate line | Must | 1 | todo |
+| FR-34 | A Reconcile step merges lines from every chunk of one video, combining the same item seen twice (by item + shelf spot), and raises questions for anything left unclear | Two chunks that both see the same tin produce one line, not two; an unclear line becomes a question, never a guess | Must | 1 | todo |
+| FR-35 | Everything read or heard is staged as a plain fact before it is matched or linked, then sorted into a count line, a relationship line, or a needs-list entry | A fact with no match yet still saves; matching can happen later without re-reading the source | Must | 1 | todo |
+| FR-36 | Unknowns are researched in order — existing invoices, then the web, then the manager — ranked by impact, batched, capped at 3 questions at a time | A web-sourced answer is kept as a proposal with its source, never applied on its own; the manager always gets the final say | Must | 1 | todo |
+| FR-37 | Learn a packing/recipe rule by talking or by a packing-walkthrough video, saved as a relationship line (dish, items, rule, channel) apart from stock counts | Confirming rules never changes stock; an unresolved rule stays a draft | Should | 1/2 | todo |
+| FR-38 | Confirm generalises to six line types (`count`, `relationship`, `rule_upgrade`, `pack_size`, `invoice_line`, `need`); only a `count` line may write stock | Confirm, in one transaction with a retry key, writes every ready line of any type but only `count` lines reach `movements` | Must | 1 | todo |
+| FR-39 | A named set of blocking flags stop Confirm; other flags are shown but don't block | Blocking: unclear item type, a close-match duplicate, an unchecked video estimate, an unresolved dish, an unconfirmed threshold. Not blocking: missing pack size, missing unit, an unclear photo | Must | 1 | todo |
+| FR-40 | The same photo sent twice returns the same saved answer instead of re-reading it | A duplicate invoice/menu photo is detected by content and short-circuits to the cached result | Could | 1 | todo |
+
 ### 2.6 Research (Phase 5, Later)
 | ID | Requirement | Acceptance criteria | Priority | Phase | Status |
 |---|---|---|---|---|---|
@@ -110,6 +125,9 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | NFR-13 | Observability: errors from server functions are logged with a request id and no personal data | Logs searchable by id; no names or keys in logs | Should | todo |
 | NFR-14 | Cost: AI cost per count is logged; a monthly cap is set | A cost row per AI call; the cap stops AI calls and uses the regex fallback | Should | todo |
 | NFR-15 | Maintainability: each feature lives in its own folder; a layer rule blocks wrong-way imports | The lint rule fails the build on a bad import | Must | todo |
+| NFR-16 | Budget guard: AI spend (tokens, frames, minutes) has a daily cap; the cap stops further AI calls for the day | A cost row per AI call; hitting the cap is visible and logged, not silent | Should | todo |
+| NFR-17 | An audit log records who did what (role, action), separate from the app's own error logs | Every login and confirm is attributable to a person and a time | Must | todo |
+| NFR-18 | A real-shelf-video evaluation suite runs before any change to the capture pipeline | A fixed set of real videos with known-correct results; a change that regresses any of them is caught before merge | Should | todo |
 
 ## 4. Architectural decisions
 Each decision: choice, why, and what it costs. Full list with dates is also in `docs/ARCHITECTURE.md`.
@@ -133,6 +151,10 @@ Each decision: choice, why, and what it costs. Full list with dates is also in `
 | AD-15 | Forecast starts simple: same-weekday average plus catering covers; accept only if the back-test error is within a set limit (target about 15%) | Cheap to build and explain; tells us if a smarter model is worth it | May be too rough for some items | proposed |
 | AD-16 | Hosting: Vercel for the app, Supabase for data | Easy deploys and previews | Two vendors | proposed |
 | AD-17 | Catering client profiles are a separate project that shares the database and design system | Different users and rules; avoids growing this app too soon | Needs a shared base later | proposed |
+| AD-18 | Video capture is chunked on the phone and processed through a server-side queue (Postgres, pg-boss), one worker lane per chunk | A dropped connection loses one chunk's progress, not the whole recording; chunks can process in parallel | A queue to run and monitor | proposed |
+| AD-19 | A fact-staging layer sits between "read or heard" and "matched": every input is saved as a plain fact first, sorted after | Matching can improve or be retried without re-reading the source; partial/unclear input still saves something | One more table and indirection step | proposed |
+| AD-20 | Unknowns are resolved by an ordered fallback — invoices, then the web, then the manager — never by the AI alone | Web-sourced answers are proposals with a kept source, never silent fact; keeps DR-10 (never auto-link a close match) | A slower resolution path for genuinely new items | proposed |
+| AD-21 | Confirm's line model generalises from one `source` to six `type`s, with a named blocking/non-blocking flag split, replacing the single `lineProblems()` gate | One mechanism for every kind of draft line, not a bespoke one per feature | `lineProblems()` and its callers need a migration plan, not a rewrite-in-place | proposed |
 
 ## 5. Constraints
 - Budget: small team; prefer hosted services with free or low tiers.
@@ -151,6 +173,9 @@ Each decision: choice, why, and what it costs. Full list with dates is also in `
 | Q-05 | Which measures count as success, and what is the pass mark? | Owner and manager | FR-15, FR-23 |
 | Q-06 | Does Wat Tan Hor take a big lid? Which container (E7, E16, 650, 1050) takes which lid? | Manager | FR-29 |
 | Q-07 | Can the WhatsApp group be read, and do PDFs arrive as documents? | Manager and developer | FR-30 |
+| Q-08 | Does the conversational chat-thread UI (from the chat prototype) replace the per-feature draft/review/confirm screens, including T-017's planned rebuild, or sit alongside them as another way in? | Adam | T-017, T-066 |
+| Q-09 | Is Gmail/Calendar/Sheets connectivity (shown in the chat prototype's Connectors page) actually in scope, or is it prototype flourish beyond the architecture diagram? | Adam | T-069 |
+| Q-10 | What signals "last chunk" to the Reconcile step — an explicit end-of-recording marker from the phone, a timeout, or something else? | Adam | T-062 |
 
 ## 7. Traceability
 Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists its requirement IDs; a requirement is `done` only when every task that lists it is `done`.
@@ -163,7 +188,9 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | FR-29 to FR-31 | T-022 |
 | FR-14 to FR-16, FR-23, FR-24 | T-040 to T-042 |
 | FR-17, FR-25 to FR-28 | T-050 and later projects |
+| FR-32 to FR-40 | T-060 to T-069 (none planned yet, all blocked on Q-08 to Q-10) |
 | NFR-01 to NFR-15 | T-001, T-002 and checked in every feature |
+| NFR-16 to NFR-18 | T-069 |
 
 ## Change log (append only)
 | Date | Change | Agent |
@@ -172,3 +199,4 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | 2026-12-01 | Added priorities, acceptance criteria, FR-18 to FR-28, NFR-07 to NFR-15, architectural decisions AD-01 to AD-17, constraints, open questions and traceability | Claude |
 | 2026-12-02 | Added FR-29, FR-30 (catering lid forecast), Q-06, Q-07 | Claude |
 | 2026-12-03 | Added FR-31 (weekly forecast by food type, containers and lids) after a real order PDF | Claude |
+| 2026-12-06 | Reviewed Adam's "Voice Stock Count" architecture diagram and chat-UI prototype; added FR-32 to FR-40 (agentic capture pipeline, proposed, not yet planned), NFR-16 to NFR-18 (budget guard, audit log, evaluation suite), AD-18 to AD-21, Q-08 to Q-10. See `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` | Claude |

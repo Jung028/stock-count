@@ -58,6 +58,29 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | `drafts`, `draft_lines` | tables | implemented, `supabase/migrations/20261203000000_drafts.sql`. Resolution pending, temporary, confirmed; `draft_lines.draft_id` cascades on delete. |
 | `stock_items`, `stock_item_aliases`, `suppliers` | tables | implemented, `supabase/migrations/20261202054851_stock_base.sql`. `suppliers` is minimal (id, name) until T-031 adds delivery day, lead days and message template. |
 
+## Proposed (new agentic pipeline, not yet implemented)
+From reviewing Adam's "Voice Stock Count" architecture diagram and a chat-UI prototype (2026-12-06); full detail in `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md`. Everything below is `proposed` only — high-level shape, not a finished signature, since the diagrams didn't give one. Each gets a real signature when its task (T-060 to T-069 in `docs/TASKS.md`) is actually planned, and all of them are blocked on Q-08 to Q-10 in `docs/REQUIREMENTS.md`.
+
+| ID | Name | Shape | Owner feature | Status |
+|---|---|---|---|---|
+| C-010 | `ChunkQueue` | Accepts a video chunk keyed by chunk id (idempotency key); hands chunks to worker lanes; signals "last chunk" to the Reconcile step (signal itself is Q-10, unresolved) | count | proposed |
+| C-011 | `ReconcileAgent` | AI port, same pattern as `aiTextParser`: merges same-item lines across a video's chunks, raises questions for anything unclear | count | proposed |
+| C-012 | `ResearchAgent` | AI port: tries invoices, then the web (proposal + source, never acted on alone), then a ranked batch (max 3) of questions to the manager | count | proposed |
+| C-013 | `PhotoDedupeCache` | Content-hash lookup so the same invoice/menu photo sent twice returns the cached read instead of re-reading | count | proposed |
+
+| Use case | Input -> Output | Status |
+|---|---|---|
+| U-007 `confirmDraftV2` | Extends U-002: one transaction, a retry key, writes every ready line of any of the six line types, but only a `count` line reaches `movements` | proposed |
+
+### New data stores
+| Object | Kind | Rule |
+|---|---|---|
+| `facts` | table | Everything read or heard, saved before any matching or sorting (FR-35). Never edited, only superseded. |
+| `relationship_drafts` | table | Dish/items/rule/channel lines (menu, packing rules); a generalisation of `draft_lines` to a non-`count` line type. Confirming one never writes `movements`. |
+| `needs` | table | A needs-list entry (a `need`-type line) — something flagged as required but not yet resolved into a count or relationship. |
+| `questions` | table | Ranked, batched (max 3 open at a time) questions raised by Reconcile or Research, with their answer once the manager responds. |
+| `draft_lines` (extended) | table | Generalises today's implicit "it's a count line" assumption to a `line_type` of `count` \| `relationship` \| `rule_upgrade` \| `pack_size` \| `invoice_line` \| `need`, plus the named blocking/non-blocking flags from FR-39. |
+
 ## Change log (append only)
 | Date | Contract | Change | Agent | Branch |
 |---|---|---|---|---|
@@ -77,3 +100,4 @@ Status: `proposed` (agreed on paper), `implemented` (code and tests exist), `dep
 | 2026-12-03 | `C-002` | T-016 Task 2: `add()`'s rows now carry optional `draftId`/`lineNumber` (persisted to the `draft_id`/`line_number` columns Task 1 added); added `getByDraftId(draftId)`, `latestMovementDates(itemIds)`, and `addMovementsAndConfirm(rows, draftId)` (one `sql.begin` transaction: inserts the rows, then marks the draft confirmed; a repeated `(draft_id, line_number)` rejects with the unique-violation error uncaught, for Task 3's replay guard to catch) | Claude | feature/retry-safe-confirm |
 | 2026-12-04 | `U-002`, `C-002`, `C-003`, `StaleWarning`, `DraftAlreadyConfirmedError` | T-016 Task 3: `confirmDraft` takes `latestMovementDates`, `getMovementsByDraft`, `addMovementsAndConfirm` and `options.force` (replaces `addMovements`/`confirmRow`); adds a replay guard, a staleness check returning `StaleWarning` (skipped only by `force`) and a conflict fallback. New domain `DraftAlreadyConfirmedError`: `addMovementsAndConfirm` now throws it in place of the raw Postgres `23505`, so the application layer never sees a vendor error. `DraftRepository.confirm(id)` removed. `get()` returns `status`/`createdAt` | Claude | feature/retry-safe-confirm |
 | 2026-12-04 | `movements`, `Movement`, `NewDraft`/`Draft`, `U-001` | T-016 final whole-branch review, docs-only: documented the `movements.draft_id`/`line_number` columns and the `movements_draft_line_unique` partial index added by `supabase/migrations/20261205000000_retry_safe_confirm.sql`; added `Movement`'s optional `draftId`/`lineNumber` fields; split the `Draft` domain-type row into `NewDraft` and `Draft` (status/createdAt) to match `src/features/stock/domain/types.ts`; corrected `U-001 recordCount`'s return type from `Draft` to `NewDraft` to match `src/features/count/application/record-count.ts`. No code changed | Claude | feature/retry-safe-confirm |
+| 2026-12-06 | `C-010` to `C-013`, `U-007`, `facts`, `relationship_drafts`, `needs`, `questions`, `draft_lines` (extended) | Added as `proposed`, from reviewing Adam's architecture diagram and chat-UI prototype: the agentic capture pipeline's ports, generalised confirm, and new data stores. No code yet — all blocked on Q-08 to Q-10 in `docs/REQUIREMENTS.md`. See `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` | Claude | chore/agentic-architecture-review |

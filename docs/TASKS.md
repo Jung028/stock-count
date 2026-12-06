@@ -12,6 +12,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
 | 5 | Research (later) | Decisions on video counting, an own AI model and a POS link | todo |
+| 6 | Agentic capture pipeline (proposed, 2026-12-06) | Video/photo/voice chunks reconciled by an agent into count, relationship and need lines, confirmed in one generalised transaction | blocked (Q-08 to Q-10 unanswered; not yet planned) |
 
 ## Task board
 | ID | Phase | Task | Requirements | Branch | Depends on | Status |
@@ -36,6 +37,16 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-041 | 4 | Reports | FR-15 | feature/reports | T-040 | todo |
 | T-042 | 4 | Settings | FR-16 | feature/settings | T-031 | todo |
 | T-050 | 5 | Research | FR-17 | feature/research-later | T-031 | todo |
+| T-060 | 6 | Phone capture & chunking | FR-32 | feature/capture-chunking | T-016 | blocked |
+| T-061 | 6 | Scan lane (speech + visual readers, match, save) | FR-33 | feature/scan-lane | T-060, T-013 | blocked |
+| T-062 | 6 | Reconcile agent | FR-34 | feature/reconcile-agent | T-061 | blocked |
+| T-063 | 6 | Facts staging & three-way sort | FR-35 | feature/facts-staging | T-062 | blocked |
+| T-064 | 6 | Research agent & question inbox | FR-36 | feature/research-agent | T-063 | blocked |
+| T-065 | 6 | Confirm transaction v2 (six line types, blocking flags) | FR-38, FR-39 | feature/confirm-v2 | T-016, T-063 | blocked |
+| T-066 | 6 | Teach rules by talking + menu walkthrough | FR-37 | feature/teach-rules | T-063 | blocked |
+| T-067 | 6 | Read invoice/menu via agent readers, dedupe by content | FR-40 | feature/agent-readers | T-015, T-020 | blocked |
+| T-068 | 6 | Conversational phone UI | FR-37, FR-39 | feature/chat-ui | T-065 | blocked |
+| T-069 | 6 | Platform: cost tracker, budget guard, eval suite, PII redaction, audit log | NFR-16, NFR-17, NFR-18 | chore/agentic-platform | T-062, T-064 | blocked |
 
 Every feature task also needs: spec written, plan written, unit tests, integration test (see Definition of done). Track those in the task's own spec and plan files, not in this table.
 
@@ -135,6 +146,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Tests:** existing unit/integration tests must keep passing unchanged (they don't touch markup); a manual/browser pass confirms every screen element against the Section 6 checklist in `UI-STRUCTURE.md`.
 - **Done when:** both screens pass that checklist and NFR-05 can move from `todo` to `done`.
 - **Status note:** Added 2026-12-03 at Adam's request, queued right after T-016 — both tasks touch the same two route files, so doing them in sequence avoids rebasing one on top of the other mid-flight. Not started: needs its own design doc and plan (AGENTS.md's loop) before any branch or code.
+  **2026-12-06:** a chat-prototype UI reviewed alongside the new agentic pipeline (see T-068) proposes a single conversational thread in place of `count.tsx`/`invoice.tsx` as separate per-feature screens. Whether T-017 still rebuilds those two screens onto `UI-STRUCTURE.md`, or is superseded by T-068's thread, is open question Q-08 in `docs/REQUIREMENTS.md` — unanswered. Do not start either T-017 or T-068 until Adam answers it.
 
 ### T-020 Menu, recipes, cup sizes
 - **Goal:** Know what each drink uses.
@@ -142,6 +154,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** New tables for menu and recipes. Add them to `CONTRACTS.md` first.
 - **Tests:** Unit: recipe amounts per size. Integration: create a drink with sizes and read it back.
 - **Done when:** A drink has a recipe for each size.
+- **Status note:** **2026-12-06:** T-067 (agent reader for menu/invoice photos, proposed) would read a menu photo into this same data, as a relationship line rather than typed entry. Not a scope conflict — T-067 depends on T-020 existing first — but T-020's editor screen may need a second entry path once T-067 lands; see `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md`.
 
 ### T-021 Log a sale
 - **Goal:** Selling a drink lowers stock.
@@ -194,6 +207,90 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Goal:** Decide, with evidence, on the later ideas.
 - **Build:** A written finding for each: video counting, an own AI model, a POS link. No production code.
 - **Done when:** Each finding says build, wait or drop, with reasons.
+
+## Phase 6: Agentic capture pipeline (proposed, 2026-12-06)
+
+All ten tasks below come from reviewing Adam's "Voice Stock Count" architecture diagram and a chat-UI prototype; full transcription in `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md`, summarized in `docs/ARCHITECTURE.md`. **None of these are planned into branchable work.** Each needs its own design doc and plan (AGENTS.md's loop) before any branch, and all are blocked on Adam answering Q-08, Q-09 and Q-10 in `docs/REQUIREMENTS.md` first, since the answers change several of these tasks' scope.
+
+### T-060 Phone capture & chunking
+- **Goal:** A video (shelf scan or packing walkthrough) reaches the server as independent, resumable chunks, never as one big risky upload.
+- **Build:** Phone-side local draft copy and offline queue; a chunk carries a chunk id as its idempotency key; a queue (proposed: Postgres, pg-boss) with worker lanes.
+- **Contracts:** New — chunk id, queue table. Add to `CONTRACTS.md` first, as `proposed`.
+- **Tests:** Unit: a resumed/retried chunk is accepted once. Integration: a dropped connection mid-chunk resumes only that chunk.
+- **Done when:** A long video survives a dropped connection without restarting from zero (FR-32).
+- **Status note:** Blocked on Q-08 to Q-10. Not started.
+
+### T-061 Scan lane (speech + visual readers, match, save)
+- **Goal:** Each chunk becomes draft lines on its own, without waiting for the rest of the video.
+- **Build:** A speech reader and a visual reader run per chunk (plain code, AI-backed); match against known items (extends T-013's `matchLines`); size lookup proposal (web, not acted on alone); save a draft line keyed by chunk id + line number.
+- **Contracts:** Extends C-004 (alias matching). Add to `CONTRACTS.md` first.
+- **Tests:** Unit: a repeat send of the same chunk id adds no duplicate line. Integration: two readers on one chunk produce one merged candidate line.
+- **Done when:** FR-33's acceptance criteria hold on a real chunk.
+- **Status note:** Blocked on Q-08 to Q-10 and on T-060. Not started.
+
+### T-062 Reconcile agent
+- **Goal:** All of one video's chunks become one merged, de-duplicated set of lines, with unclear cases raised as questions, not guesses.
+- **Build:** An AI agent (new `application`/`infrastructure` piece, same AI-port pattern as `aiTextParser`) that runs on the last chunk, merges same-item-same-shelf-spot lines across chunks, and raises questions for anything left unclear.
+- **Contracts:** New — question record shape. Add to `CONTRACTS.md` first, as `proposed`.
+- **Tests:** Unit: two chunks seeing the same tin merge to one line, not two. Integration: a genuinely unclear case becomes a question, never an auto-pick.
+- **Done when:** FR-34's acceptance criteria hold.
+- **Status note:** Blocked on Q-08 to Q-10 and on T-061. Not started.
+
+### T-063 Facts staging & three-way sort
+- **Goal:** Nothing read or heard is lost or forced into the wrong bucket before it's matched.
+- **Build:** A plain-fact store written before any matching; a sort step placing each fact into exactly one of: a count line, a relationship line (dish/items/rule/channel), or a needs-list entry.
+- **Contracts:** New tables — facts, relationship drafts, needs list. Add to `CONTRACTS.md` first, as `proposed`.
+- **Tests:** Unit: an unmatched fact still saves and can be matched later without re-reading the source.
+- **Done when:** FR-35's acceptance criteria hold.
+- **Status note:** Blocked on Q-08 to Q-10 and on T-062. Not started.
+
+### T-064 Research agent & question inbox
+- **Goal:** Gaps get resolved in a cheap-to-expensive order, and the manager is never asked more than 3 things at once.
+- **Build:** A research agent trying invoices, then the web (proposal + source only, never acted on alone), then a ranked, batched (max 3) question to the manager; a question inbox.
+- **Contracts:** New — question/answer record, web-proposal record (with source). Add to `CONTRACTS.md` first, as `proposed`.
+- **Tests:** Unit: a web-sourced answer never writes anything on its own. Integration: more than 3 open questions still surface only 3 at a time, ranked.
+- **Done when:** FR-36's acceptance criteria hold.
+- **Status note:** Blocked on Q-08 to Q-10 and on T-063. Not started.
+
+### T-065 Confirm transaction v2 (six line types, blocking flags)
+- **Goal:** One generalised Confirm, unchanged in spirit from T-016, writes every ready line of any type but only ever writes stock from a `count` line.
+- **Build:** Extends T-016's `confirmDraft`/`addMovementsAndConfirm` to six line types (`count`, `relationship`, `rule_upgrade`, `pack_size`, `invoice_line`, `need`); a named blocking/non-blocking flag split (blocking: `type_unclear`, `close_match`, `estimate_unchecked`, `dish_unresolved`, `threshold_unconfirmed`; not blocking: `pack_missing`, `unit_missing`, `photo_unclear`).
+- **Contracts:** Extends U-002 (`confirmDraft`). Update `CONTRACTS.md` first.
+- **Tests:** Unit: a ready non-`count` line writes its own table, never `movements`. Integration: a draft with mixed line types and mixed flags confirms only what's ready, in one transaction, with T-016's retry-safety intact.
+- **Done when:** FR-38 and FR-39's acceptance criteria hold, and T-016's existing retry-safety tests still pass unchanged.
+- **Status note:** Blocked on Q-08 to Q-10. Not started.
+
+### T-066 Teach rules by talking + menu walkthrough
+- **Goal:** A manager can teach a packing/recipe rule by talking or showing a packing-walkthrough video, without it touching stock.
+- **Build:** Relationship-line capture (dish, items, rule, channel) from speech or video, separate from count lines; confirming a rule never changes stock.
+- **Contracts:** Extends T-063's relationship-draft tables. Add to `CONTRACTS.md` first.
+- **Tests:** Unit: confirming an unresolved rule leaves it a draft, not applied.
+- **Done when:** FR-37's acceptance criteria hold.
+- **Status note:** Blocked on Q-08 to Q-10 and on T-063. Not started.
+
+### T-067 Read invoice/menu via agent readers, dedupe by content
+- **Goal:** Invoice and menu photos are read by an agent reader instead of (or alongside) today's typed/AI-parsed entry, and a repeat photo never re-reads.
+- **Build:** AI-call readers for invoice photos and menu photos (parallel to T-061's chunk readers); a content-hash cache so the same photo sent twice returns the cached result.
+- **Contracts:** May extend T-015's invoice-photo port and T-020's menu tables. Add to `CONTRACTS.md` first.
+- **Tests:** Unit: the same photo bytes twice short-circuit to one cached read. Integration: a menu photo produces the same shape of data T-020's editor already uses.
+- **Done when:** FR-40's acceptance criteria hold.
+- **Status note:** Blocked on Q-08 to Q-10 and on T-015, T-020. Not started.
+
+### T-068 Conversational phone UI
+- **Goal:** Resolve whether the chat-prototype's single conversational thread (inline draft cards, quick-reply chips, live voice-call mode with captions, a Connectors settings page) replaces or supplements the per-feature screens this project already plans (`UI-STRUCTURE.md`, T-017).
+- **Build:** Not specified until Q-08 is answered — this task is a placeholder, not a committed design.
+- **Contracts:** None yet.
+- **Tests:** None yet.
+- **Done when:** Q-08 is answered and this task either gets a real spec, or is dropped in favour of T-017.
+- **Status note:** Blocked on Q-08. The chat-UI prototype itself is **not** part of the architecture diagram — see the design spec's "What's prototype-only" section. Do not start T-017 or T-068 until Q-08 is answered.
+
+### T-069 Platform: cost tracker, budget guard, eval suite, PII redaction, audit log
+- **Goal:** The agentic pipeline's AI calls stay bounded in cost, measured against real footage, and safe to run on real customer photos.
+- **Build:** A cost tracker and budget guard across the Reconcile and Research agents; an evaluation suite of real shelf videos; PII redaction on captured photo/video before storage; an audit log of agent decisions.
+- **Contracts:** New — budget/cost record, audit log record. Add to `CONTRACTS.md` first, as `proposed`.
+- **Tests:** Unit: a budget guard stops further AI calls once its cap is hit. Integration: the eval suite runs against a fixed set of sample videos and reports pass/fail per case.
+- **Done when:** NFR-16, NFR-17 and NFR-18's acceptance criteria hold.
+- **Status note:** Blocked on Q-08 to Q-10 and on T-062, T-064 (needs the agents to exist to guard/audit). Not started.
 
 ---
 
