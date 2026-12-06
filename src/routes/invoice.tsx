@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useRef, useState, type ChangeEvent } from "react";
 import { recordInvoice, toSydneyDateString } from "~/features/count/application/record-invoice";
@@ -180,16 +180,29 @@ function InvoicePage() {
   const hasPending = draft?.lines.some((line) => line.resolution === "pending") ?? false;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold">Add invoice</h1>
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-eyebrow font-bold uppercase tracking-wide text-link">ADD INVOICE</p>
+          <h1 className="text-title font-extrabold text-ink">Add invoice</h1>
+          <p className="text-sub text-muted">Add what arrived. Nothing changes until you confirm.</p>
+        </div>
+        <Link
+          to="/"
+          aria-label="Close"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-edge text-ink"
+        >
+          ✕
+        </Link>
+      </header>
 
-      <section className="flex flex-col gap-2 rounded border border-gray-300 p-3">
-        <p className="font-medium">Enter manually</p>
+      <section className="flex flex-col gap-3 rounded-2xl border border-line p-3">
+        <p className="text-label font-bold text-muted">Enter manually</p>
         <label className="flex flex-col gap-1">
-          <span className="text-sm text-gray-600">Invoice date</span>
+          <span className="text-label font-bold text-muted">Invoice date</span>
           <input
             type="date"
-            className="min-h-11 rounded border border-gray-400 px-3"
+            className="h-12 rounded-xl border border-edge px-3"
             value={date}
             onChange={(e) => setDate(e.target.value)}
             aria-label="Invoice date"
@@ -200,7 +213,7 @@ function InvoicePage() {
           {rows.map((row, index) => (
             <li key={index} className="flex items-center gap-2">
               <input
-                className="min-h-11 flex-1 rounded border border-gray-400 px-2"
+                className="h-12 flex-1 rounded-xl border border-edge px-2"
                 placeholder="Item name"
                 value={row.name}
                 onChange={(e) => updateRow(index, { name: e.target.value })}
@@ -208,13 +221,13 @@ function InvoicePage() {
               />
               <input
                 type="number"
-                className="min-h-11 w-16 rounded border border-gray-400 px-2"
+                className="h-12 w-16 rounded-xl border border-edge px-2"
                 value={row.quantity}
                 onChange={(e) => updateRow(index, { quantity: Number(e.target.value) })}
                 aria-label={`Row ${index + 1} quantity`}
               />
               <input
-                className="min-h-11 w-20 rounded border border-gray-400 px-2"
+                className="h-12 w-20 rounded-xl border border-edge px-2"
                 placeholder="unit"
                 value={row.unit}
                 onChange={(e) => updateRow(index, { unit: e.target.value })}
@@ -222,7 +235,7 @@ function InvoicePage() {
               />
               <button
                 type="button"
-                className="min-h-11 min-w-11 rounded border border-gray-400"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-edge text-ink"
                 onClick={() => removeRow(index)}
                 aria-label={`Remove row ${index + 1}`}
               >
@@ -235,14 +248,14 @@ function InvoicePage() {
         <div className="flex gap-2">
           <button
             type="button"
-            className="min-h-11 flex-1 rounded border border-gray-400 font-medium"
+            className="h-11 flex-1 rounded-full border border-edge font-medium text-ink"
             onClick={addRow}
           >
             Add row
           </button>
           <button
             type="button"
-            className="min-h-11 flex-1 rounded bg-blue-700 font-medium text-white disabled:opacity-50"
+            className="h-11 flex-1 rounded-full border border-edge font-medium text-ink disabled:opacity-50"
             onClick={handleCheck}
             disabled={busy || rows.every((row) => row.name.trim() === "")}
           >
@@ -251,11 +264,11 @@ function InvoicePage() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-2 rounded border border-gray-300 p-3">
-        <p className="font-medium">Or upload a photo</p>
+      <section className="flex flex-col gap-3 rounded-2xl border border-line p-3">
+        <p className="text-label font-bold text-muted">Or upload a photo</p>
         <label
           htmlFor="invoice-photo"
-          className="flex min-h-11 cursor-pointer items-center justify-center rounded border border-gray-400 px-4 font-medium"
+          className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-edge px-4 font-medium text-ink"
         >
           Upload a photo
         </label>
@@ -268,50 +281,57 @@ function InvoicePage() {
           aria-label="Upload invoice photo"
         />
         {uploadError && (
-          <p className="text-red-800">
-            Could not read the photo: {uploadError}. Use &quot;Enter manually&quot; above instead.
-          </p>
+          <div className="rounded-2xl border-2 border-bad-text bg-bad-bg p-3">
+            <p className="text-hint text-bad-text">
+              Could not read the photo: {uploadError}. Use &quot;Enter manually&quot; above instead.
+            </p>
+          </div>
         )}
       </section>
 
       {draft && (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-4">
           {draft.lines.map((line, index) => (
             <li
               key={`${line.name}-${index}`}
-              className="flex flex-col gap-2 rounded border border-gray-300 p-2"
+              className="flex flex-col gap-3 rounded-2xl border border-line p-3"
             >
               <div className="flex items-center gap-2">
-                <div className="flex-1">
-                  <p className="font-medium">{line.name}</p>
-                  <p className="text-sm text-gray-600">
-                    {line.resolution === "confirmed"
-                      ? "Matched"
-                      : "Not found — remove it, or match it another way, before you can confirm."}
-                  </p>
-                </div>
-                <input
-                  type="number"
-                  className="min-h-11 w-16 rounded border border-gray-400 px-2"
-                  value={line.quantity}
-                  onChange={(e) => handleQuantityChange(index, Number(e.target.value))}
-                  aria-label={`Quantity for ${line.name}`}
-                />
+                <p className="flex-1 text-[17px] font-bold text-ink">{line.name}</p>
+                <span
+                  className={
+                    line.resolution === "confirmed"
+                      ? "rounded-full bg-ok-bg px-3 py-1 text-eyebrow font-bold uppercase text-ok-text"
+                      : "rounded-full bg-warn-bg px-3 py-1 text-eyebrow font-bold uppercase text-warn-text"
+                  }
+                >
+                  {line.resolution === "confirmed" ? "Matched" : "Not found"}
+                </span>
                 <button
                   type="button"
-                  className="min-h-11 min-w-11 rounded border border-gray-400"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-edge text-ink"
                   onClick={() => handleRemoveLine(index)}
                   aria-label={`Remove ${line.name}`}
                 >
                   ✕
                 </button>
               </div>
+              {line.resolution !== "confirmed" && (
+                <p className="text-hint text-muted">Not found — remove it.</p>
+              )}
+              <input
+                type="number"
+                className="h-12 w-16 rounded-xl border border-edge px-2"
+                value={line.quantity}
+                onChange={(e) => handleQuantityChange(index, Number(e.target.value))}
+                aria-label={`Quantity for ${line.name}`}
+              />
               {line.skipped && (
-                <div className="flex items-center justify-between gap-2 rounded bg-amber-50 p-2">
-                  <p className="text-sm text-amber-800">Already counted — skipped, not added to stock.</p>
+                <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-warn-text bg-warn-bg p-3">
+                  <p className="text-hint text-warn-text">Already counted — skipped, not added to stock.</p>
                   <button
                     type="button"
-                    className="min-h-11 rounded border border-amber-600 px-3 font-medium text-amber-800"
+                    className="h-11 rounded-full border border-warn-text px-3 font-medium text-warn-text"
                     onClick={() => handleAddAnyway(index)}
                   >
                     Add anyway
@@ -324,9 +344,9 @@ function InvoicePage() {
       )}
 
       {draft && result?.kind === "stale" && (
-        <div className="flex flex-col gap-2 rounded bg-amber-50 p-2">
-          <p className="text-sm text-amber-800">Stock changed since this invoice was checked:</p>
-          <ul className="flex flex-col gap-1 text-sm text-amber-800">
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-warn-text p-4">
+          <p className="text-sub font-bold text-warn-text">Stock changed since this invoice was checked:</p>
+          <ul className="flex flex-col gap-1 text-hint text-warn-text">
             {result.onHand.map((row) => {
               const line = draft.lines.find((l) => l.stockItemId === row.itemId);
               return (
@@ -338,7 +358,7 @@ function InvoicePage() {
           </ul>
           <button
             type="button"
-            className="mt-auto min-h-11 rounded border border-amber-600 px-4 font-medium text-amber-800 disabled:opacity-50"
+            className="mt-auto h-11 rounded-full border border-warn-text px-4 font-medium text-warn-text disabled:opacity-50"
             onClick={() => handleConfirm(true)}
             disabled={busy}
           >
@@ -350,7 +370,7 @@ function InvoicePage() {
       {draft && result?.kind !== "stale" && (
         <button
           type="button"
-          className="mt-auto min-h-11 rounded bg-green-700 px-4 font-medium text-white disabled:opacity-50"
+          className="mt-auto h-14 rounded-full bg-ink px-4 font-medium text-white disabled:opacity-50"
           onClick={() => handleConfirm()}
           disabled={busy || hasPending || draft.lines.length === 0}
         >
@@ -359,10 +379,14 @@ function InvoicePage() {
       )}
 
       {result?.kind === "movements" && (
-        <p className="text-green-800">{result.movements.length} line(s) written to the ledger.</p>
+        <div className="rounded-2xl bg-ok-bg p-3">
+          <p className="text-sub font-bold text-ok-text">{result.movements.length} line(s) written to the ledger.</p>
+        </div>
       )}
       {result?.kind === "problems" && (
-        <p className="text-red-800">Can&apos;t confirm: {result.problems.join(", ")}</p>
+        <div className="rounded-2xl border-2 border-warn-text p-4">
+          <p className="text-sub text-warn-text">Can&apos;t confirm: {result.problems.join(", ")}</p>
+        </div>
       )}
     </main>
   );
