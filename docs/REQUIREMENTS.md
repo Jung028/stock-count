@@ -173,7 +173,7 @@ Each decision: choice, why, and what it costs. Full list with dates is also in `
 | Q-05 | Which measures count as success, and what is the pass mark? | Owner and manager | FR-15, FR-23 |
 | Q-06 | Does Wat Tan Hor take a big lid? Which container (E7, E16, 650, 1050) takes which lid? | Manager | FR-29 |
 | Q-07 | Can the WhatsApp group be read, and do PDFs arrive as documents? | Manager and developer | FR-30 |
-| Q-08 | Does the conversational chat-thread UI (from the chat prototype) replace the per-feature draft/review/confirm screens, including T-017's planned rebuild, or sit alongside them as another way in? | Adam | T-017, T-066 |
+| Q-08 | ~~Does the conversational chat-thread UI (from the chat prototype) replace the per-feature draft/review/confirm screens, including T-017's planned rebuild, or sit alongside them as another way in?~~ **Answered 2026-12-06 by Adam: sits alongside — the chat thread supplements the existing screens, it does not replace them.** | Adam | T-017, T-066 |
 | Q-09 | Is Gmail/Calendar/Sheets connectivity (shown in the chat prototype's Connectors page) actually in scope, or is it prototype flourish beyond the architecture diagram? | Adam | T-069 |
 | Q-10 | What signals "last chunk" to the Reconcile step — an explicit end-of-recording marker from the phone, a timeout, or something else? | Adam | T-062 |
 
@@ -200,3 +200,4 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | 2026-12-02 | Added FR-29, FR-30 (catering lid forecast), Q-06, Q-07 | Claude |
 | 2026-12-03 | Added FR-31 (weekly forecast by food type, containers and lids) after a real order PDF | Claude |
 | 2026-12-06 | Reviewed Adam's "Voice Stock Count" architecture diagram and chat-UI prototype; added FR-32 to FR-40 (agentic capture pipeline, proposed, not yet planned), NFR-16 to NFR-18 (budget guard, audit log, evaluation suite), AD-18 to AD-21, Q-08 to Q-10. See `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` | Claude |
+| 2026-12-06 | Q-08 answered by Adam: the chat-thread UI supplements the existing per-feature screens, it does not replace them. First design pass added to `design/ui-v2/` (Capture, CaptureVoice, Connectors boards) | Claude |
