@@ -7,14 +7,19 @@ import { list as listSuppliers } from "~/features/orders/infrastructure/supplier
 import { getLowStock } from "~/features/orders/application/get-low-stock";
 import { buildOrders } from "~/features/orders/application/build-orders";
 import type { LowStockRow, OrderMessage } from "~/features/orders/domain/types";
-import { NavShell, StatusPill } from "~/components/nav-shell";
+import { setupFacts } from "~/features/home/infrastructure/setup-repository";
+import { setupSteps, type SetupFacts } from "~/features/home/domain/setup-steps";
+import { NavShell, PageBody } from "~/components/nav-shell";
+import { PageHeader, Pill } from "~/components/ui/controls";
+import { Icon, type IconName } from "~/components/ui/icons";
+import { notBuiltYet, useToast } from "~/components/ui/toast";
 import { daysLeftLabel, daysLeftTone } from "~/features/stock/ui/days-left-status";
-import { card, mainAction, outlinedAction } from "~/components/ui-classes";
+import { card, mainAction, outlinedAction, outlinedActionLarge, pressable } from "~/components/ui-classes";
 
 const homeDataServerFn = createServerFn({ method: "GET" }).handler(async () => {
   const low = await getLowStock(list, onHand, latestOrderMarks, latestDeliveryDates);
   const orders = await buildOrders(() => Promise.resolve(low), listSuppliers);
-  return { low, orders };
+  return { low, orders, facts: await setupFacts() };
 });
 
 export const Route = createFileRoute("/")({
@@ -22,74 +27,112 @@ export const Route = createFileRoute("/")({
   loader: () => homeDataServerFn(),
 });
 
+const STEP_ICONS = ["mic", "file", "up", "plus"] as const satisfies readonly IconName[];
+
+function SetupChecklist({ facts }: { facts: SetupFacts }) {
+  const setup = setupSteps(facts);
+  if (setup.nextIndex === null) return null;
+  return (
+    <section className={`${card} flex animate-rise-in flex-col gap-3 p-[18px] [animation-delay:60ms]`}>
+      <div>
+        <p className="text-[17px] font-bold text-ink">Setup · {setup.doneCount} of 4 done</p>
+        <p className="text-sub text-muted">Your stock list comes first, so the invoice and menu match to your names.</p>
+      </div>
+      <div className="flex flex-col gap-2">
+        {setup.steps.map((step, index) => {
+          const isNext = index === setup.nextIndex;
+          return (
+            <Link
+              key={step.title}
+              to={step.to}
+              className={`flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-2.5 text-left ${pressable} ${
+                isNext ? "border-ink bg-ink text-white hover:bg-ink/85" : "border-edge bg-white text-ink hover:bg-soft"
+              } ${step.done ? "opacity-70" : ""}`}
+            >
+              <Icon name={step.done ? "check" : (STEP_ICONS[index] ?? "plus")} size={18} />
+              <span className="flex flex-col">
+                <span className="font-bold">
+                  {index + 1}. {step.title}
+                </span>
+                <span className={`text-hint ${isNext ? "text-white/80" : "text-muted"}`}>
+                  {step.done ? "Done" : isNext ? `Next: ${step.hint}` : step.hint}
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function HomePage() {
-  const { low, orders } = Route.useLoaderData() as { low: LowStockRow[]; orders: OrderMessage[] };
-  const runningLow = low.filter((row) => !row.onOrder);
+  const { low, orders, facts } = Route.useLoaderData() as { low: LowStockRow[]; orders: OrderMessage[]; facts: SetupFacts };
+  const toast = useToast();
+  const runningLow = low.filter((row) => !row.onOrder).sort((a, b) => (a.daysLeft ?? 99) - (b.daysLeft ?? 99));
   const nextOrder = orders[0];
 
   return (
     <NavShell active="home">
-      <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
-        <header className="flex flex-col gap-1">
-          <p className="text-eyebrow font-bold uppercase tracking-wide text-link">TODAY</p>
-          <h1 className="text-title font-extrabold text-ink">Voice Stock Count</h1>
-          <p className="text-sub text-muted">Say what you have. Check it. Confirm.</p>
-        </header>
+      <PageBody narrow>
+        <PageHeader eyebrow="Voice Stock Count" title="Today" subtitle="Say what you have. Check it. Confirm." />
 
         <Link to="/count" className={`${mainAction} animate-rise-in`}>
-          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-            <rect x="9" y="3" width="6" height="11" rx="3" />
-            <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-          </svg>
+          <Icon name="mic" size={22} />
           Start counting
         </Link>
+        <button
+          type="button"
+          className={`${outlinedActionLarge} animate-rise-in`}
+          onClick={() => toast(notBuiltYet("scan as you go. Use Start counting for now."))}
+        >
+          <Icon name="video" size={22} />
+          Scan as you go (new draft)
+        </button>
 
-        <section className={`${card} flex animate-rise-in flex-col gap-3 p-4 [animation-delay:60ms]`}>
+        <SetupChecklist facts={facts} />
+
+        <section className={`${card} flex animate-rise-in flex-col gap-2 p-[18px] [animation-delay:120ms]`}>
           <div className="flex items-center justify-between">
             <p className="text-[17px] font-bold text-ink">Running low</p>
             <p className="text-hint text-muted">
               {runningLow.length} item{runningLow.length === 1 ? "" : "s"}
             </p>
           </div>
-          {runningLow.length === 0 ? (
-            <p className="text-sub text-muted">
-              {low.length === 0 ? "Nothing to order yet. Count a shelf first." : "Nothing is running low."}
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {runningLow.slice(0, 4).map((row) => (
-                <li key={row.itemId} className="flex items-center justify-between gap-2 border-b border-line pb-2 last:border-0 last:pb-0">
-                  <span className="text-sub font-semibold text-ink">{row.name}</span>
-                  <StatusPill tone={daysLeftTone(row.daysLeft)}>{daysLeftLabel(row.daysLeft)}</StatusPill>
-                </li>
-              ))}
-            </ul>
+          {runningLow.length === 0 && (
+            <p className="text-sub text-muted">{facts.counted ? "Nothing is running low." : "Nothing to order yet. Count a shelf first."}</p>
           )}
-          <Link
-            to="/low-stock"
-            className="-mx-2 flex h-11 items-center gap-1 self-start rounded-full px-2 text-sub font-bold text-link transition-colors hover:bg-soft"
-          >
-            See all
-            <span aria-hidden="true">→</span>
-          </Link>
+          {runningLow.slice(0, 4).map((row) => (
+            <Link
+              key={row.itemId}
+              to="/stock"
+              className="-mx-2 flex min-h-11 items-center justify-between gap-2 rounded-xl px-2 py-1.5 transition-colors hover:bg-soft"
+            >
+              <span className="flex-1 font-semibold text-ink">{row.name}</span>
+              <Pill tone={daysLeftTone(row.daysLeft)}>{daysLeftLabel(row.daysLeft)}</Pill>
+            </Link>
+          ))}
+          {runningLow.length > 4 && (
+            <Link to="/stock" className="self-start rounded-full px-2 py-2 text-sub font-bold text-link hover:bg-soft">
+              See all {runningLow.length} →
+            </Link>
+          )}
         </section>
 
-        <section className="flex animate-rise-in flex-col gap-2 rounded-2xl bg-soft p-4 [animation-delay:120ms]">
-          <p className="text-label font-bold uppercase tracking-wide text-muted">
-            {nextOrder ? "Next order" : "Orders"}
-          </p>
-          <p className="text-[17px] font-bold text-ink">{nextOrder ? nextOrder.supplierName : "No order needed right now"}</p>
+        <section className="flex animate-rise-in flex-col gap-1 rounded-2xl bg-soft p-[18px] [animation-delay:180ms]">
+          <p className="text-label font-bold uppercase tracking-wide text-muted">Next order</p>
+          <p className="text-[20px] font-extrabold text-ink">{nextOrder ? nextOrder.supplierName : "No order planned"}</p>
           <p className="text-sub text-muted">
             {nextOrder
               ? `${nextOrder.lines.length} item${nextOrder.lines.length === 1 ? "" : "s"} ready to send`
               : "Orders you make will show here."}
           </p>
-          <Link to="/orders" className={`${outlinedAction} mt-1`}>
+          <Link to="/orders" className={`${outlinedAction} mt-1.5 w-full`}>
             {nextOrder ? "See orders" : "Make an order"}
           </Link>
         </section>
 
-        <div className="flex animate-rise-in gap-2 [animation-delay:180ms]">
+        <div className="flex animate-rise-in gap-2 [animation-delay:240ms]">
           <Link to="/log-sale" className={`${outlinedAction} flex-1`}>
             Log a sale
           </Link>
@@ -97,7 +140,7 @@ function HomePage() {
             Add invoice
           </Link>
         </div>
-      </main>
+      </PageBody>
     </NavShell>
   );
 }

@@ -45,3 +45,29 @@ export async function findByAlias(name: string): Promise<StockItem | null> {
   const id = findMatchingItem(name, items, aliases);
   return items.find((item) => item.id === id) ?? null;
 }
+
+export async function listAliases(): Promise<Map<number, string[]>> {
+  const rows = await sql`select stock_item_id, alias from stock_item_aliases order by id`;
+  const byItem = new Map<number, string[]>();
+  for (const row of rows as { stock_item_id: string; alias: string }[]) {
+    const id = Number(row.stock_item_id);
+    byItem.set(id, [...(byItem.get(id) ?? []), row.alias]);
+  }
+  return byItem;
+}
+
+export type StockItemPatch = Omit<StockItem, "id" | "supplierId">;
+
+export async function updateItem(id: number, patch: StockItemPatch): Promise<void> {
+  await sql`
+    update stock_items set
+      name = ${patch.name},
+      unit = ${patch.unit},
+      contents_measure = ${patch.contentsMeasure},
+      contents_size = ${patch.contentsSize},
+      pack_size = ${patch.packSize},
+      threshold_qty = ${patch.thresholdQty},
+      target_qty = ${patch.targetQty}
+    where id = ${id}
+  `;
+}

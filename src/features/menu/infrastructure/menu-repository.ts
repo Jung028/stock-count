@@ -162,3 +162,13 @@ export async function getRecipeForSize(menuItemSizeId: number): Promise<RecipeLi
     unit: row.unit,
   }));
 }
+
+export async function sizeUsage(): Promise<{ label: string; menuItemCount: number }[]> {
+  const rows = await sql`
+    select (array_agg(label order by id))[1] as label, count(distinct menu_item_id)::int as menu_item_count
+    from menu_item_sizes
+    group by lower(label)
+    order by lower(label)
+  `;
+  return rows.map((row: { label: string; menu_item_count: number }) => ({ label: row.label, menuItemCount: row.menu_item_count }));
+}

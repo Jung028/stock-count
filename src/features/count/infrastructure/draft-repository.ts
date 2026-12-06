@@ -60,3 +60,27 @@ export async function get(id: string): Promise<Draft | null> {
     createdAt: draftRow.created_at,
   };
 }
+
+export interface ConfirmedDraftSummary {
+  id: string;
+  date: string | null;
+  confirmedAt: Date;
+  lineCount: number;
+}
+
+export async function listConfirmed(source: "count" | "invoice", limit = 50): Promise<ConfirmedDraftSummary[]> {
+  const rows = await sql`
+    select d.id, d.date, coalesce(d.confirmed_at, d.created_at) as confirmed_at, count(l.id)::int as line_count
+    from drafts d left join draft_lines l on l.draft_id = d.id and not l.skipped
+    where d.status = 'confirmed' and d.source = ${source}
+    group by d.id
+    order by confirmed_at desc
+    limit ${limit}
+  `;
+  return rows.map((row: { id: string; date: Date | null; confirmed_at: Date; line_count: number }) => ({
+    id: row.id,
+    date: row.date === null ? null : row.date.toISOString().slice(0, 10),
+    confirmedAt: row.confirmed_at,
+    lineCount: row.line_count,
+  }));
+}
