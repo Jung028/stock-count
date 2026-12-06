@@ -1,9 +1,13 @@
+import type { DeliverySchedule } from "./delivery-schedule";
+
 export interface Supplier {
   id: number;
   name: string;
   deliveryDay: string | null;
   leadDays: number | null;
   messageTemplate: string | null;
+  /** When they deliver. Missing on suppliers made before delivery days existed. */
+  schedule?: DeliverySchedule;
 }
 
 export interface LowStockRow {

@@ -1,3 +1,4 @@
+import { toSydneyDateString } from "~/features/count/application/record-invoice";
 import type { LowStockRow, OrderLine, OrderMessage, Supplier } from "~/features/orders/domain/types";
 
 function buildText(supplier: Supplier, date: string, lines: OrderLine[]): string {
@@ -13,7 +14,8 @@ export async function buildOrders(
   const rows = await getLowStock();
   const suppliers = await listSuppliers();
   const suppliersById = new Map(suppliers.map((supplier) => [supplier.id, supplier]));
-  const date = new Date().toISOString().slice(0, 10);
+  // The shop's own day, not UTC: before 11am in Sydney UTC is still yesterday.
+  const date = toSydneyDateString(new Date());
 
   const linesBySupplierId = new Map<number, OrderLine[]>();
   for (const row of rows) {

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Outlet, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { list } from "~/features/stock/infrastructure/stock-item-repository";
@@ -42,6 +42,10 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  // Marks the page as interactive, so automated checks wait for React before they click.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = "true";
+  }, []);
   return (
     <RootDocument>
       <ToastProvider>

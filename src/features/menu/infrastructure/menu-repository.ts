@@ -1,4 +1,5 @@
 import { sql } from "~/shared/infrastructure/db";
+import { ingredientsForSize } from "~/features/menu/infrastructure/menu-catalog-repository";
 import type {
   MenuItem,
   MenuItemSize,
@@ -145,7 +146,13 @@ export async function listItems(): Promise<MenuItemWithSizes[]> {
   return [...items.values()];
 }
 
+/** A size's own recipe lines; a size without any takes its share of the item's ingredient list. */
 export async function getRecipeForSize(menuItemSizeId: number): Promise<RecipeLineWithItem[]> {
+  const own = await ownRecipeForSize(menuItemSizeId);
+  return own.length > 0 ? own : ingredientsForSize(menuItemSizeId);
+}
+
+async function ownRecipeForSize(menuItemSizeId: number): Promise<RecipeLineWithItem[]> {
   const rows = await sql`
     select rl.id as line_id, rl.stock_item_id, rl.amount, si.name as stock_item_name, si.unit
     from recipe_lines rl
