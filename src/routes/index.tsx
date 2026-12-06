@@ -18,6 +18,9 @@ function HomePage() {
         <Link to="/menu" className="text-blue-700 underline">
           Menu
         </Link>
+        <Link to="/log-sale" className="text-blue-700 underline">
+          Log a sale
+        </Link>
       </nav>
     </main>
   );
