@@ -178,6 +178,11 @@ function InvoicePage() {
   }
 
   const hasPending = draft?.lines.some((line) => line.resolution === "pending") ?? false;
+  const confirmedCount = draft?.lines.filter((line) => line.resolution === "confirmed").length ?? 0;
+  const pendingCount = draft?.lines.filter((line) => line.resolution === "pending").length ?? 0;
+  const confirmLabel = `Confirm ${confirmedCount} line${confirmedCount === 1 ? "" : "s"}${
+    pendingCount > 0 ? ` (${pendingCount} still to check)` : ""
+  }`;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
@@ -374,7 +379,7 @@ function InvoicePage() {
           onClick={() => handleConfirm()}
           disabled={busy || hasPending || draft.lines.length === 0}
         >
-          Confirm
+          {confirmLabel}
         </button>
       )}
 
