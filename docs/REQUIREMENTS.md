@@ -60,7 +60,7 @@ Build every **Must** item across Phases 1 to 4 — one end-to-end slice (count o
 ### 2.3 Orders (Phase 3)
 | ID | Requirement | Acceptance criteria | Priority | Phase | Status |
 |---|---|---|---|---|---|
-| FR-11 | Show days left for each item from stock and daily use | Days left = stock on hand / average daily use; shown as unknown when there is no use history | Must | 3 | todo |
+| FR-11 | Show days left for each item from stock and daily use | Days left = stock on hand / average daily use; shown as unknown when there is no use history | Must | 3 | done (T-030: `averageDailyUse` over a fixed 14-day trailing window of `sale` movements; `daysLeft` is `null`/"unknown" whenever there is no usage in the window, never `0` or `Infinity`; `/low-stock` shows it live, verified in a real browser) |
 | FR-12 | Store supplier delivery day, lead days and message template | Each supplier has these fields; each item has one supplier | Must | 3 | todo |
 | FR-13 | Build one order message for each supplier from low items | Items under their threshold are grouped by supplier, filled up to target, and the message includes the date and a copy button | Must | 3 | todo |
 | FR-21 | Items already on order are marked and not shown as running low | After "Mark ordered", the item shows "on order" until the delivery is added | Must | 3 | todo |
@@ -208,3 +208,4 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | 2026-12-06 | Added 1.7 (build order: minimum working prototype first — every Must item in Phases 1-4 before any Should/Could/Later item or Phase 6). Relabeled FR-32 to FR-40 (agentic capture pipeline) from Priority Must/Should/Could and Phase 1/1-2 to Priority Later and Phase 6, matching their actual status (proposed, not planned) and `docs/TASKS.md`'s own Phase 6 label — they were never a prototype blocker, the mislabeling just obscured it | Claude |
 | 2026-12-07 | FR-09 done (T-020: menu, recipes, cup sizes) | Claude |
 | 2026-12-07 | FR-10 done (T-021: log a sale). Phase 2 (Menu) now complete | Claude |
+| 2026-12-07 | FR-11 done (T-030: days left + low-stock list). Phase 3 (Orders) started | Claude |

@@ -21,6 +21,9 @@ function HomePage() {
         <Link to="/log-sale" className="text-blue-700 underline">
           Log a sale
         </Link>
+        <Link to="/low-stock" className="text-blue-700 underline">
+          Low stock
+        </Link>
       </nav>
     </main>
   );

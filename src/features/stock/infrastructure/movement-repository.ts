@@ -1,5 +1,8 @@
 import { sql, SQL } from "~/shared/infrastructure/db";
 import { DraftAlreadyConfirmedError, type Movement, type NewMovement, type OnHand } from "~/features/stock/domain/types";
+import { daysLeft } from "~/features/stock/domain/days-left";
+
+const DAYS_LEFT_WINDOW_DAYS = 14;
 
 interface MovementRow {
   id: string;
@@ -94,11 +97,34 @@ export async function addMovementsAndConfirm(rows: NewMovement[], draftId: strin
   }
 }
 
+export async function averageDailyUse(windowDays: number): Promise<Map<number, number>> {
+  const everRows: { item_id: string }[] = await sql`select distinct item_id from movements where kind = 'sale'`;
+  const everIds = new Set<number>(everRows.map((row) => Number(row.item_id)));
+  if (everIds.size === 0) return new Map();
+
+  const windowRows: { item_id: string; consumed: string }[] = await sql`
+    select item_id, sum(-change) as consumed
+    from movements
+    where kind = 'sale' and created_at >= now() - (${windowDays} || ' days')::interval
+    group by item_id
+  `;
+  const consumedById = new Map<number, number>(
+    windowRows.map((row): [number, number] => [Number(row.item_id), Number(row.consumed)]),
+  );
+
+  const result = new Map<number, number>();
+  for (const itemId of everIds) {
+    result.set(itemId, (consumedById.get(itemId) ?? 0) / windowDays);
+  }
+  return result;
+}
+
 export async function onHand(): Promise<OnHand[]> {
   const rows = await sql`select item_id, qty from stock_on_hand`;
-  return rows.map((row: { item_id: string; qty: string }) => ({
-    itemId: Number(row.item_id),
-    qty: Number(row.qty),
-    daysLeft: null,
-  }));
+  const averageUse = await averageDailyUse(DAYS_LEFT_WINDOW_DAYS);
+  return rows.map((row: { item_id: string; qty: string }) => {
+    const itemId = Number(row.item_id);
+    const qty = Number(row.qty);
+    return { itemId, qty, daysLeft: daysLeft(qty, averageUse.get(itemId)) };
+  });
 }
