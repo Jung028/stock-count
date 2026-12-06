@@ -15,6 +15,9 @@ function HomePage() {
         <Link to="/invoice" className="text-blue-700 underline">
           Add invoice
         </Link>
+        <Link to="/menu" className="text-blue-700 underline">
+          Menu
+        </Link>
       </nav>
     </main>
   );
