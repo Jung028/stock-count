@@ -8,7 +8,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 |---|---|---|---|
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
 | 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010 to T-015 done) |
-| 2 | Menu | Sales write usage, so stock falls as drinks are sold | todo |
+| 2 | Menu | Sales write usage, so stock falls as drinks are sold | doing (T-020 done) |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
 | 5 | Research (later) | Decisions on video counting, an own AI model and a POS link | todo |
@@ -28,7 +28,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | done |
 | T-016 | 1 | Retry-safe confirm | NFR-08 | feature/retry-safe-confirm | T-015 | done |
 | T-017 | 1 | Design system for count/invoice screens | NFR-05 | feature/design-system-screens | T-016 | done |
-| T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | todo |
+| T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | done |
 | T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | todo |
 | T-022 | 3 | Catering lid forecast | FR-29 to FR-31 | feature/catering-lids | T-010 | review |
 | T-030 | 3 | Days left | FR-11 | feature/days-left | T-021 | todo |
@@ -156,6 +156,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Tests:** Unit: recipe amounts per size. Integration: create a drink with sizes and read it back.
 - **Done when:** A drink has a recipe for each size.
 - **Status note:** **2026-12-06:** T-067 (agent reader for menu/invoice photos, proposed) would read a menu photo into this same data, as a relationship line rather than typed entry. Not a scope conflict — T-067 depends on T-020 existing first — but T-020's editor screen may need a second entry path once T-067 lands; see `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md`.
+  **Done (2026-12-07), branch `feature/menu`.** Spec and plan written first (`docs/superpowers/specs/2026-12-06-menu-design.md`, `docs/superpowers/plans/2026-12-06-menu-plan.md`), executed inline (native, no subagent dispatch — switched from the usual subagent-driven process to conserve budget), 2 tasks: (1) migration for `menu_items`/`menu_item_sizes`/`recipe_lines`, domain types, `MenuRepository` (`C-014`, new) with 5 integration tests (round-trip, replace-not-merge on `setRecipe`, `amount <= 0` rejected, a sizeless item still lists, a bad `menuItemId` rejected); (2) `/menu` screen — add a drink, add a size, pick stock items from a dropdown with an amount, accumulate lines client-side, save the whole recipe in one `setRecipe` call. No stock-ledger writes anywhere in this task. Dropped a planned application-layer wrapper (`manage-menu.ts`) mid-task: it was a pure pass-through with no orchestration logic, so the route calls `MenuRepository` directly instead, matching `count.tsx`'s own precedent (its `saveLinesServerFn`) rather than adding an unneeded layer. Full gate (`lint`, `typecheck`, `test`) clean at 124/124 (119 + 5 new) throughout. Browser-verified live: add item → add size → add two recipe-line fields → save → hard reload — item/size/recipe all persisted and rendered correctly against real local Postgres. FR-09 done.
 
 ### T-021 Log a sale
 - **Goal:** Selling a drink lowers stock.

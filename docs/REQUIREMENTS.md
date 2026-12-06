@@ -53,7 +53,7 @@ Build every **Must** item across Phases 1 to 4 — one end-to-end slice (count o
 ### 2.2 Menu and usage (Phase 2)
 | ID | Requirement | Acceptance criteria | Priority | Phase | Status |
 |---|---|---|---|---|---|
-| FR-09 | Manage the menu: items, recipes, cup sizes | A drink has a recipe (item and amount) for each size | Must | 2 | todo |
+| FR-09 | Manage the menu: items, recipes, cup sizes | A drink has a recipe (item and amount) for each size | Must | 2 | done |
 | FR-10 | Log a sale; it writes usage rows from the recipe | One sale writes one usage row per recipe item; usage is traceable to the sale | Must | 2 | todo |
 | FR-20 | Import a menu from a photo or file | A menu photo produces a draft menu to review before saving | Could | 2 | todo |
 
@@ -206,3 +206,4 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | 2026-12-06 | Q-08 answered by Adam: the chat-thread UI supplements the existing per-feature screens, it does not replace them. First design pass added to `design/ui-v2/` (Capture, CaptureVoice, Connectors boards) | Claude |
 | 2026-12-06 | Q-09 and Q-10 answered by Adam: Gmail/Calendar/Sheets connectivity is deferred to Phase 5 research, not built now (Q-09); the phone's "last chunk" signal to Reconcile is an explicit "Done filming" action, timeout only as a connection-loss fallback (Q-10). All three open questions from the 2026-12-06 review are now answered | Claude |
 | 2026-12-06 | Added 1.7 (build order: minimum working prototype first — every Must item in Phases 1-4 before any Should/Could/Later item or Phase 6). Relabeled FR-32 to FR-40 (agentic capture pipeline) from Priority Must/Should/Could and Phase 1/1-2 to Priority Later and Phase 6, matching their actual status (proposed, not planned) and `docs/TASKS.md`'s own Phase 6 label — they were never a prototype blocker, the mislabeling just obscured it | Claude |
+| 2026-12-07 | FR-09 done (T-020: menu, recipes, cup sizes) | Claude |
