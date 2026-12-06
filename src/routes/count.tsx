@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { recordCount } from "~/features/count/application/record-count";
@@ -115,14 +115,32 @@ function CountPage() {
   }
 
   const hasPending = draft?.lines.some((line) => line.resolution === "pending") ?? false;
+  const confirmedCount = draft?.lines.filter((line) => line.resolution === "confirmed").length ?? 0;
+  const pendingCount = draft?.lines.filter((line) => line.resolution === "pending").length ?? 0;
+  const confirmLabel = `Confirm ${confirmedCount} line${confirmedCount === 1 ? "" : "s"}${
+    pendingCount > 0 ? ` (${pendingCount} still to check)` : ""
+  }`;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold">Count stock</h1>
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-eyebrow font-bold uppercase tracking-wide text-link">COUNT STOCK</p>
+          <h1 className="text-title font-extrabold text-ink">Count stock</h1>
+          <p className="text-sub text-muted">Say or type what you counted. Nothing changes until you confirm.</p>
+        </div>
+        <Link
+          to="/"
+          aria-label="Close"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-edge text-ink"
+        >
+          ✕
+        </Link>
+      </header>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 rounded-2xl bg-soft p-3">
         <input
-          className="min-h-11 flex-1 rounded border border-gray-400 px-3"
+          className="h-12 flex-1 rounded-xl border border-edge bg-white px-3"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="two cartons of oat milk"
@@ -131,7 +149,7 @@ function CountPage() {
         {micSupported && (
           <button
             type="button"
-            className="min-h-11 min-w-11 rounded border border-gray-400"
+            className="h-11 w-11 shrink-0 rounded-full border border-edge bg-white"
             onClick={handleMic}
             aria-label="Speak the count"
           >
@@ -140,54 +158,63 @@ function CountPage() {
         )}
       </div>
 
-      <button
-        type="button"
-        className="min-h-11 rounded bg-blue-700 px-4 font-medium text-white disabled:opacity-50"
-        onClick={handleParse}
-        disabled={busy || text.trim() === ""}
-      >
-        Parse
-      </button>
+      {!draft && (
+        <button
+          type="button"
+          className="h-14 rounded-full bg-ink px-4 font-medium text-white disabled:opacity-50"
+          onClick={handleParse}
+          disabled={busy || text.trim() === ""}
+        >
+          Parse
+        </button>
+      )}
 
       {draft && (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-4">
           {draft.lines.map((line, index) => (
             <li
               key={`${line.name}-${index}`}
-              className="flex items-center gap-2 rounded border border-gray-300 p-2"
+              className="flex flex-col gap-3 rounded-2xl border border-line p-3"
             >
-              <div className="flex-1">
-                <p className="font-medium">{line.name}</p>
-                <p className="text-sm text-gray-600">
-                  {line.resolution === "confirmed"
-                    ? "Matched"
-                    : "Not found — remove it, or match it another way, before you can confirm."}
-                </p>
+              <div className="flex items-center gap-2">
+                <p className="flex-1 text-[17px] font-bold text-ink">{line.name}</p>
+                <span
+                  className={
+                    line.resolution === "confirmed"
+                      ? "rounded-full bg-ok-bg px-3 py-1 text-eyebrow font-bold uppercase text-ok-text"
+                      : "rounded-full bg-warn-bg px-3 py-1 text-eyebrow font-bold uppercase text-warn-text"
+                  }
+                >
+                  {line.resolution === "confirmed" ? "Sure" : "Not found"}
+                </span>
+                <button
+                  type="button"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-edge text-ink"
+                  onClick={() => handleRemove(index)}
+                  aria-label={`Remove ${line.name}`}
+                >
+                  ✕
+                </button>
               </div>
+              {line.resolution !== "confirmed" && (
+                <p className="text-hint text-muted">Not found — remove it.</p>
+              )}
               <input
                 type="number"
-                className="min-h-11 w-16 rounded border border-gray-400 px-2"
+                className="h-12 w-16 rounded-xl border border-edge px-2"
                 value={line.quantity}
                 onChange={(e) => handleQuantityChange(index, Number(e.target.value))}
                 aria-label={`Quantity for ${line.name}`}
               />
-              <button
-                type="button"
-                className="min-h-11 min-w-11 rounded border border-gray-400"
-                onClick={() => handleRemove(index)}
-                aria-label={`Remove ${line.name}`}
-              >
-                ✕
-              </button>
             </li>
           ))}
         </ul>
       )}
 
       {draft && result?.kind === "stale" && (
-        <div className="flex flex-col gap-2 rounded bg-amber-50 p-2">
-          <p className="text-sm text-amber-800">Stock changed since this count started:</p>
-          <ul className="flex flex-col gap-1 text-sm text-amber-800">
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-warn-text p-4">
+          <p className="text-sub font-bold text-warn-text">Stock changed since this count started:</p>
+          <ul className="flex flex-col gap-1 text-hint text-warn-text">
             {result.onHand.map((row) => {
               const line = draft.lines.find((l) => l.stockItemId === row.itemId);
               return (
@@ -199,7 +226,7 @@ function CountPage() {
           </ul>
           <button
             type="button"
-            className="mt-auto min-h-11 rounded border border-amber-600 px-4 font-medium text-amber-800 disabled:opacity-50"
+            className="mt-auto h-11 rounded-full border border-warn-text px-4 font-medium text-warn-text disabled:opacity-50"
             onClick={() => handleConfirm(true)}
             disabled={busy}
           >
@@ -211,19 +238,23 @@ function CountPage() {
       {draft && result?.kind !== "stale" && (
         <button
           type="button"
-          className="mt-auto min-h-11 rounded bg-green-700 px-4 font-medium text-white disabled:opacity-50"
+          className="mt-auto h-14 rounded-full bg-ink px-4 font-medium text-white disabled:opacity-50"
           onClick={() => handleConfirm()}
           disabled={busy || hasPending || draft.lines.length === 0}
         >
-          Confirm
+          {confirmLabel}
         </button>
       )}
 
       {result?.kind === "movements" && (
-        <p className="text-green-800">{result.movements.length} line(s) written to the ledger.</p>
+        <div className="rounded-2xl bg-ok-bg p-3">
+          <p className="text-sub font-bold text-ok-text">{result.movements.length} line(s) written to the ledger.</p>
+        </div>
       )}
       {result?.kind === "problems" && (
-        <p className="text-red-800">Can&apos;t confirm: {result.problems.join(", ")}</p>
+        <div className="rounded-2xl border-2 border-warn-text p-4">
+          <p className="text-sub text-warn-text">Can&apos;t confirm: {result.problems.join(", ")}</p>
+        </div>
       )}
     </main>
   );
