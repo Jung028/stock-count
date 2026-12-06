@@ -149,7 +149,7 @@
    "w": 1200,
    "size": "s",
    "fill": "purple",
-   "text": "Boards 10 to 12 are proposed (2026-12-06, not built): a chat-thread Capture flow and a live-call mode, reached from a new secondary button on Home, supplementing today's screens rather than replacing them (Q-08 answered). Connectors is a new More settings page. See docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md."
+   "text": "Boards 10 to 12 are proposed (2026-12-06, not built): a chat-thread Capture flow and a live-call mode, reached from a new secondary button on Home, supplementing today's screens rather than replacing them (Q-08 answered). Connectors (board 12) is deferred to later research, not built now (Q-09 answered) — design placeholder only. The phone's \"last chunk\" signal to Reconcile is an explicit Done-filming tap, not a timeout (Q-10 answered). See docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md."
   }
  },
  "designSystems": []
