@@ -43,7 +43,8 @@ A step is not done until the records match the code.
 - If a rule here blocks you, stop and ask. Do not work around it.
 - Commit messages: `type(scope): short summary`, for example `feat(count): parse spoken quantities`.
 - Run the dev server as `bun --bun node_modules/.bin/vite dev`, not `bun run dev`: `vite`'s bin has a `node` shebang, so a plain `bun run dev` executes it under Node, where `Bun.sql` (`import ... from "bun"`) cannot resolve. `bun run build`/`bun test` are unaffected (they already run under Bun).
-- Run tests as `bun run test` (or `bun test --max-concurrency=1`), not bare `bun test`: the default concurrency runs integration test files in parallel against the one shared local Postgres database, and their `afterAll`s drop tables another file is still using.
+- Run tests as `bun run test` (or `bun test --max-concurrency=1`), not bare `bun test`: the default concurrency runs integration test files in parallel against the one shared test database, and their `afterAll`s drop tables another file is still using.
+- Tests never touch the app's database. Under `bun test`, `src/shared/infrastructure/database-url.ts` points the client at `<DATABASE_URL's database>_test` (or `TEST_DATABASE_URL`), and `tests/setup/test-database.ts` creates it if missing. Never point tests at the dev database: their cleanup drops tables.
 
 ## Handoff
 When you stop, leave the log row complete and set any unfinished task to `doing` or `blocked` with a reason, so the next agent can start from the files alone.
