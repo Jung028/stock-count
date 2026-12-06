@@ -5,6 +5,7 @@ import type {
   MenuItemWithSizes,
   NewRecipeLine,
   RecipeLine,
+  RecipeLineWithItem,
 } from "~/features/menu/domain/types";
 
 interface MenuItemRow {
@@ -142,4 +143,22 @@ export async function listItems(): Promise<MenuItemWithSizes[]> {
   }
 
   return [...items.values()];
+}
+
+export async function getRecipeForSize(menuItemSizeId: number): Promise<RecipeLineWithItem[]> {
+  const rows = await sql`
+    select rl.id as line_id, rl.stock_item_id, rl.amount, si.name as stock_item_name, si.unit
+    from recipe_lines rl
+    join stock_items si on si.id = rl.stock_item_id
+    where rl.menu_item_size_id = ${menuItemSizeId}
+    order by rl.id
+  `;
+  return rows.map((row: { line_id: string; stock_item_id: string; amount: string; stock_item_name: string; unit: string }) => ({
+    id: Number(row.line_id),
+    menuItemSizeId,
+    stockItemId: Number(row.stock_item_id),
+    amount: Number(row.amount),
+    stockItemName: row.stock_item_name,
+    unit: row.unit,
+  }));
 }

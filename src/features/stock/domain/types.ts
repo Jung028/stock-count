@@ -44,6 +44,7 @@ export interface NewMovement {
   kind: MovementKind;
   draftId?: string;
   lineNumber?: number;
+  saleId?: string;
 }
 
 export interface Movement extends NewMovement {
