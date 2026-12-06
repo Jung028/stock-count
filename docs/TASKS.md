@@ -9,7 +9,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
 | 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010 to T-015 done) |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | done (T-020, T-021 done) |
-| 3 | Orders | The app says what is running low and writes one message per supplier | todo |
+| 3 | Orders | The app says what is running low and writes one message per supplier | doing (T-030 done) |
 | 4 | Reports and more | History, reports and settings | todo |
 | 5 | Research (later) | Decisions on video counting, an own AI model and a POS link | todo |
 | 6 | Agentic capture pipeline (proposed, 2026-12-06) | Video/photo/voice chunks reconciled by an agent into count, relationship and need lines, confirmed in one generalised transaction | todo (Q-08 to Q-10 all answered; not yet planned — each task needs its own spec and plan first) |
@@ -31,7 +31,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | done |
 | T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | done |
 | T-022 | 3 | Catering lid forecast | FR-29 to FR-31 | feature/catering-lids | T-010 | review |
-| T-030 | 3 | Days left | FR-11 | feature/days-left | T-021 | todo |
+| T-030 | 3 | Days left | FR-11 | feature/days-left | T-021 | done |
 | T-031 | 3 | Suppliers and order messages | FR-12, FR-13 | feature/orders | T-030 | todo |
 | T-040 | 4 | History | FR-14 | feature/history | T-014 | todo |
 | T-041 | 4 | Reports | FR-15 | feature/reports | T-040 | todo |
@@ -180,6 +180,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** `OnHand.daysLeft` (derived, never stored).
 - **Tests:** Unit: days left with steady, zero and missing history. Integration: usage rows change days left.
 - **Done when:** Items under their threshold appear in the low list.
+- **Status note:** Done on `feature/days-left`. Judgment call (no prior architecture decision pinned this): a fixed trailing 14-day window, `averageDailyUse` = `sale`-kind consumption in that window / 14. `MovementRepository.averageDailyUse(windowDays)` returns a `Map<number, number>` present only for items with a `sale` movement ever (missing = no history at all; present with `0` = history exists but none in the window — a real, distinct state from missing, both tested separately). Pure domain `src/features/stock/domain/days-left.ts`'s `daysLeft(qty, averageDailyUse)` returns `null` for `undefined` or `0` (never `0` or `Infinity` for "no usage"), a real number otherwise; wired into `MovementRepository.onHand()`, replacing the `null` stub from T-011. New `src/features/orders/` feature (first use of the name): `getLowStock(listStockItems, onHand)` (both injected, matching every prior use case) joins the two into rows for items where `qty < thresholdQty` strictly (an item exactly at threshold is excluded, tested). `src/routes/low-stock.tsx` lists them with a real days-left number or "Unknown", with an honest empty state; linked from `/`. 7 new automated tests (3 unit for `daysLeft`, 4 integration for `averageDailyUse`/`onHand` against real Postgres, including a correction-not-counted case and a near-window-boundary case) plus 1 unit test for `getLowStock`; full gate (lint, build, typecheck, test) clean, 139/139. Driven live in a real browser: seeded one item under threshold (showed "3 days left") and one above (correctly excluded), then topped the low item back up and confirmed the empty state ("Nothing is low right now.").
 
 ### T-031 Suppliers and order messages
 - **Goal:** One message per supplier, ready to send.
