@@ -114,7 +114,7 @@ Source: `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` (Adam's "
 | NFR-02 | Counting still works when the AI is down | With the AI blocked, a count still parses by regex and confirms | Must | doing (T-012: `parseText` falls back to regex on any AI rejection, tested with a fake; "and confirms" needs T-014) |
 | NFR-03 | Every stock number can be traced to ledger rows | Any number on screen can open the rows that make it | Must | doing (T-011: on-hand is a live sum over `movements`, nothing stored; no screen to open the rows from yet) |
 | NFR-04 | No secrets in the repo; keys only in environment variables | Secret scan on every PR; `.env.example` lists every variable | Must | doing (T-002: db keyed only by `DATABASE_URL`, no secret scan step yet) |
-| NFR-05 | UI follows the master design system | Colours, type and spacing come from the shared tokens; no one-off styles | Must | todo |
+| NFR-05 | UI follows the master design system | Colours, type and spacing come from the shared tokens; no one-off styles | Must | done |
 | NFR-06 | Lint, typecheck and all tests pass before merge | CI runs the same commands and blocks the merge | Must | done |
 | NFR-07 | Speed: a count of 20 lines parses and shows a draft in under 3 seconds on a normal mobile connection | Timed in an integration test with the AI fake | Should | todo |
 | NFR-08 | Data safety: add-only ledger; daily database backups; restore tested once | Update and delete on `movements` are refused by the database; a restore is recorded in the log | Must | doing (T-011: trigger refuses UPDATE/DELETE on `movements`, tested; no backup/restore schedule yet) |

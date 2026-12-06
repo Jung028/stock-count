@@ -27,7 +27,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-014 | 1 | Draft, review and confirm | FR-04, FR-05 | feature/draft-confirm | T-011, T-012, T-013 | done |
 | T-015 | 1 | Invoice lines | FR-07, FR-08 | feature/invoice-lines | T-014 | done |
 | T-016 | 1 | Retry-safe confirm | NFR-08 | feature/retry-safe-confirm | T-015 | done |
-| T-017 | 1 | Design system for count/invoice screens | NFR-05 | feature/design-system-screens | T-016 | todo |
+| T-017 | 1 | Design system for count/invoice screens | NFR-05 | feature/design-system-screens | T-016 | done |
 | T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | todo |
 | T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | todo |
 | T-022 | 3 | Catering lid forecast | FR-29 to FR-31 | feature/catering-lids | T-010 | review |
@@ -145,8 +145,9 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** none expected — UI-layer only.
 - **Tests:** existing unit/integration tests must keep passing unchanged (they don't touch markup); a manual/browser pass confirms every screen element against the Section 6 checklist in `UI-STRUCTURE.md`.
 - **Done when:** both screens pass that checklist and NFR-05 can move from `todo` to `done`.
-- **Status note:** Added 2026-12-03 at Adam's request, queued right after T-016 — both tasks touch the same two route files, so doing them in sequence avoids rebasing one on top of the other mid-flight. Not started: needs its own design doc and plan (AGENTS.md's loop) before any branch or code.
+- **Status note:** Added 2026-12-03 at Adam's request, queued right after T-016 — both tasks touch the same two route files, so doing them in sequence avoids rebasing one on top of the other mid-flight.
   **2026-12-06:** a chat-prototype UI reviewed alongside the new agentic pipeline (see T-068) proposed a single conversational thread in place of `count.tsx`/`invoice.tsx` as separate per-feature screens. **Q-08 answered 2026-12-06 by Adam: no** — the chat thread supplements these screens as a new "Capture" entry point, it does not replace them. T-017 proceeds on its own schedule, unaffected by T-068.
+  **Done (2026-12-06), branch `feature/design-system-screens`.** Spec and plan written first (`docs/superpowers/specs/2026-12-06-design-system-screens-design.md`, `docs/superpowers/plans/2026-12-06-design-system-screens-plan.md`), executed subagent-driven, 3 tasks: (1) added UI-STRUCTURE's colour/type/font tokens as Tailwind v4 `@theme` values in `src/styles.css`; (2) rebuilt `count.tsx`'s JSX onto those tokens and the line/Alert-panel patterns, no handler/signature changes; (3) rebuilt `invoice.tsx`'s JSX the same way, kept visually consistent with `count.tsx` (same pill/hint/Alert-panel classes), `isProblems`'s export unchanged (still used by `tests/unit/invoice-confirm-outcome.test.ts`). Styled only the two real match states the app actually has (confirmed/pending), not the richer Sure/Check/New-item tiers the reference canvas boards show — those need unbuilt matching logic (DR-08), out of scope here. Both screens' Confirm button now reads "Confirm N lines (M still to check)" from live counts, not a static label. Task reviews caught and fixed two real gaps: an `@import` ordering bug that silently dropped the Inter font, and invoice.tsx initially missing the same Confirm-label template count.tsx got. Full gate (`lint`, `build`, `typecheck`, `test`) clean at 119/119 throughout — same count as before the branch, confirming no business-logic regression. Browser-verified live (not just read): both screens driven end to end against real local Postgres, every control ≥44px, every status a word, visible focus rings, no dead "Add as new item"/candidate-chip markup anywhere. NFR-05 → `done`.
 
 ### T-020 Menu, recipes, cup sizes
 - **Goal:** Know what each drink uses.
