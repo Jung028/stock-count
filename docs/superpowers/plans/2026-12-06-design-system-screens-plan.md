@@ -40,8 +40,8 @@
 - [ ] **Step 1: Add the `@theme` token block and Inter import to `src/styles.css`**
 
 ```css
-@import "tailwindcss";
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap");
+@import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
