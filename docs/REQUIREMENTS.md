@@ -87,7 +87,7 @@ Replacing the accounting system, staff rosters, payments, and automatic ordering
 | FR-31 | Weekly catering forecast by food type, containers and lids | For a chosen week the app shows servings by food type (rice, noodles, other), containers and lids needed per type, and how many of each to order after stock and spare | Should | 3 | review |
 
 ### 2.7 Agentic capture pipeline (proposed, Phase 1, not yet planned)
-Source: `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` (Adam's "Voice Stock Count" architecture diagram). None of these are planned into branchable tasks yet — see T-060 to T-069 in `docs/TASKS.md`, blocked on Q-08 to Q-10 below.
+Source: `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` (Adam's "Voice Stock Count" architecture diagram). None of these are planned into branchable tasks yet — see T-060 to T-069 in `docs/TASKS.md`. Q-08 to Q-10 below are all now answered; each task still needs its own design spec and plan (AGENTS.md's loop) before branching.
 
 | ID | Requirement | Acceptance criteria | Priority | Phase | Status |
 |---|---|---|---|---|---|
@@ -173,9 +173,9 @@ Each decision: choice, why, and what it costs. Full list with dates is also in `
 | Q-05 | Which measures count as success, and what is the pass mark? | Owner and manager | FR-15, FR-23 |
 | Q-06 | Does Wat Tan Hor take a big lid? Which container (E7, E16, 650, 1050) takes which lid? | Manager | FR-29 |
 | Q-07 | Can the WhatsApp group be read, and do PDFs arrive as documents? | Manager and developer | FR-30 |
-| Q-08 | Does the conversational chat-thread UI (from the chat prototype) replace the per-feature draft/review/confirm screens, including T-017's planned rebuild, or sit alongside them as another way in? | Adam | T-017, T-066 |
-| Q-09 | Is Gmail/Calendar/Sheets connectivity (shown in the chat prototype's Connectors page) actually in scope, or is it prototype flourish beyond the architecture diagram? | Adam | T-069 |
-| Q-10 | What signals "last chunk" to the Reconcile step — an explicit end-of-recording marker from the phone, a timeout, or something else? | Adam | T-062 |
+| Q-08 | ~~Does the conversational chat-thread UI (from the chat prototype) replace the per-feature draft/review/confirm screens, including T-017's planned rebuild, or sit alongside them as another way in?~~ **Answered 2026-12-06 by Adam: sits alongside — the chat thread supplements the existing screens, it does not replace them.** | Adam | T-017, T-066 |
+| Q-09 | ~~Is Gmail/Calendar/Sheets connectivity (shown in the chat prototype's Connectors page) actually in scope, or is it prototype flourish beyond the architecture diagram?~~ **Answered 2026-12-06 by Adam: neither — deferred to Phase 5 as a research item, not committed to this build. The Connectors page design stays as a placeholder only.** | Adam | T-068, T-050 |
+| Q-10 | ~~What signals "last chunk" to the Reconcile step — an explicit end-of-recording marker from the phone, a timeout, or something else?~~ **Answered 2026-12-06 by Adam: an explicit end action — the phone shows a "Done filming" control and the person taps it when finished. A timeout stays only as a fallback for a phone that lost connection first.** | Adam | T-060, T-062 |
 
 ## 7. Traceability
 Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists its requirement IDs; a requirement is `done` only when every task that lists it is `done`.
@@ -188,7 +188,7 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | FR-29 to FR-31 | T-022 |
 | FR-14 to FR-16, FR-23, FR-24 | T-040 to T-042 |
 | FR-17, FR-25 to FR-28 | T-050 and later projects |
-| FR-32 to FR-40 | T-060 to T-069 (none planned yet, all blocked on Q-08 to Q-10) |
+| FR-32 to FR-40 | T-060 to T-069 (none planned yet; Q-08 to Q-10 all answered, each still needs a spec and plan) |
 | NFR-01 to NFR-15 | T-001, T-002 and checked in every feature |
 | NFR-16 to NFR-18 | T-069 |
 
@@ -200,3 +200,5 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | 2026-12-02 | Added FR-29, FR-30 (catering lid forecast), Q-06, Q-07 | Claude |
 | 2026-12-03 | Added FR-31 (weekly forecast by food type, containers and lids) after a real order PDF | Claude |
 | 2026-12-06 | Reviewed Adam's "Voice Stock Count" architecture diagram and chat-UI prototype; added FR-32 to FR-40 (agentic capture pipeline, proposed, not yet planned), NFR-16 to NFR-18 (budget guard, audit log, evaluation suite), AD-18 to AD-21, Q-08 to Q-10. See `docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md` | Claude |
+| 2026-12-06 | Q-08 answered by Adam: the chat-thread UI supplements the existing per-feature screens, it does not replace them. First design pass added to `design/ui-v2/` (Capture, CaptureVoice, Connectors boards) | Claude |
+| 2026-12-06 | Q-09 and Q-10 answered by Adam: Gmail/Calendar/Sheets connectivity is deferred to Phase 5 research, not built now (Q-09); the phone's "last chunk" signal to Reconcile is an explicit "Done filming" action, timeout only as a connection-loss fallback (Q-10). All three open questions from the 2026-12-06 review are now answered | Claude |

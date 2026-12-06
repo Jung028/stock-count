@@ -1,6 +1,6 @@
 # UI structure: the standard every screen follows
 
-> **2026-12-06:** a proposed agentic capture pipeline raised a chat-style, single-thread phone UI as an alternative to the per-feature screen map in section 5. Recorded as proposed, not yet planned, in `docs/ARCHITECTURE.md`; whether it replaces or supplements this standard is open question Q-08 in `docs/REQUIREMENTS.md`. This file is unchanged until that is answered.
+> **2026-12-06:** a proposed agentic capture pipeline raised a chat-style, single-thread phone UI. **Q-08 is answered:** it supplements this standard's screen map (section 5), reached as a new "Capture" area, rather than replacing it. First design pass: `design/ui-v2/Capture.dc.html`, `CaptureVoice.dc.html`, `Connectors.dc.html`. It reuses this file's parts (chip, card-as-line, alert panel) rather than inventing new ones, but has not yet been checked line-by-line against the section 6 checklist.
 
 One page layout, one set of parts, one set of patterns. A new screen is built by picking parts from this file. If a screen needs something that is not here, add it here first, then use it.
 
@@ -158,7 +158,8 @@ Every screen below uses sections 1 to 4 and no other parts.
 | Stock | Stock grouped, Item |
 | Menu | Menu, Add menu item, Log a sale |
 | Orders | Messages, New order |
-| More | History, Reports, Suppliers, Add an invoice |
+| More | History, Reports, Suppliers, Add an invoice, Connectors (proposed) |
+| Capture (proposed, 2026-12-06, supplements the above) | Thread (video/photo/voice, inline draft cards, quick-reply chips), Live call |
 
 ## 6. Checklist before a screen is done
 1. Has eyebrow, title, subtitle, and ✕ or ← if it is a flow.

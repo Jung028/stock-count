@@ -74,6 +74,27 @@
    "w": 1180,
    "h": 1240,
    "title": "9 Standard structure"
+  },
+  "Capture.dc.html": {
+   "x": 0,
+   "y": 2880,
+   "w": 390,
+   "h": 1480,
+   "title": "10 Capture (proposed, supplements screens)"
+  },
+  "CaptureVoice.dc.html": {
+   "x": 470,
+   "y": 2880,
+   "w": 390,
+   "h": 844,
+   "title": "11 Live call (proposed)"
+  },
+  "Connectors.dc.html": {
+   "x": 940,
+   "y": 2880,
+   "w": 390,
+   "h": 1100,
+   "title": "12 Connectors (proposed)"
   }
  },
  "order": [
@@ -85,7 +106,10 @@
   "Order.dc.html",
   "Orders.dc.html",
   "Standard.dc.html",
-  "App.dc.html"
+  "App.dc.html",
+  "Capture.dc.html",
+  "CaptureVoice.dc.html",
+  "Connectors.dc.html"
  ],
  "notes": {
   "t1": {
@@ -118,6 +142,14 @@
    "size": "s",
    "fill": "green",
    "text": "Board 9 is the standard every screen follows: page anatomy, tokens and parts. Written up in docs/UI-STRUCTURE.md (rules US-01 to US-30)."
+  },
+  "n4": {
+   "x": 0,
+   "y": 2740,
+   "w": 1200,
+   "size": "s",
+   "fill": "purple",
+   "text": "Boards 10 to 12 are proposed (2026-12-06, not built): a chat-thread Capture flow and a live-call mode, reached from a new secondary button on Home, supplementing today's screens rather than replacing them (Q-08 answered). Connectors (board 12) is deferred to later research, not built now (Q-09 answered) — design placeholder only. The phone's \"last chunk\" signal to Reconcile is an explicit Done-filming tap, not a timeout (Q-10 answered). See docs/superpowers/specs/2026-12-06-agentic-pipeline-design.md."
   }
  },
  "designSystems": []
