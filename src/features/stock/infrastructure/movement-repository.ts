@@ -60,6 +60,13 @@ export async function latestCountDates(): Promise<Map<number, Date>> {
   );
 }
 
+export async function latestDeliveryDates(): Promise<Map<number, Date>> {
+  const rows: { item_id: string; created_at: Date }[] = await sql`
+    select item_id, max(created_at) as created_at from movements where kind = 'delivery' group by item_id
+  `;
+  return new Map<number, Date>(rows.map((row): [number, Date] => [Number(row.item_id), row.created_at]));
+}
+
 export async function latestMovementDates(itemIds: number[]): Promise<Map<number, Date>> {
   if (itemIds.length === 0) return new Map();
   const rows = await sql`
