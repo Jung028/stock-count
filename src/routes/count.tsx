@@ -196,6 +196,9 @@ function CountPage() {
                   ✕
                 </button>
               </div>
+              {line.resolution !== "confirmed" && (
+                <p className="text-hint text-muted">Not found — remove it, or try again.</p>
+              )}
               <input
                 type="number"
                 className="h-12 w-16 rounded-xl border border-edge px-2"
