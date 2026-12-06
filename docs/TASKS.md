@@ -9,7 +9,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
 | 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010 to T-015 done) |
 | 2 | Menu | Sales write usage, so stock falls as drinks are sold | done (T-020, T-021 done) |
-| 3 | Orders | The app says what is running low and writes one message per supplier | doing (T-030 done) |
+| 3 | Orders | The app says what is running low and writes one message per supplier | done (T-030, T-031 done) |
 | 4 | Reports and more | History, reports and settings | todo |
 | 5 | Research (later) | Decisions on video counting, an own AI model and a POS link | todo |
 | 6 | Agentic capture pipeline (proposed, 2026-12-06) | Video/photo/voice chunks reconciled by an agent into count, relationship and need lines, confirmed in one generalised transaction | todo (Q-08 to Q-10 all answered; not yet planned — each task needs its own spec and plan first) |
@@ -32,7 +32,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | done |
 | T-022 | 3 | Catering lid forecast | FR-29 to FR-31 | feature/catering-lids | T-010 | review |
 | T-030 | 3 | Days left | FR-11 | feature/days-left | T-021 | done |
-| T-031 | 3 | Suppliers and order messages | FR-12, FR-13 | feature/orders | T-030 | todo |
+| T-031 | 3 | Suppliers and order messages | FR-12, FR-13, FR-21 | feature/orders | T-030 | done |
 | T-040 | 4 | History | FR-14 | feature/history | T-014 | todo |
 | T-041 | 4 | Reports | FR-15 | feature/reports | T-040 | todo |
 | T-042 | 4 | Settings | FR-16 | feature/settings | T-031 | todo |
@@ -188,6 +188,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** C-006, U-004.
 - **Tests:** Unit: quantities up to target, grouping by supplier. Integration: low items produce one message per supplier.
 - **Done when:** Items already on order are not listed again.
+- **Status note:** Done on `feature/orders`. Requirements column corrected to add FR-21 (its "Done when" line needs on-order tracking, which FR-12/FR-13 alone don't cover). `suppliers` gains `delivery_day`/`lead_days`/`message_template`; new add-only `order_marks` table, same ledger-style philosophy as `movements` (no update/delete function ever written for it). `MovementRepository.latestDeliveryDates()` (same shape as `latestCountDates`, filtered to `kind = 'delivery'`); `SupplierRepository` (C-006, `list`/`get`); `OrderMarkRepository` (`markOrdered`, `latestOrderMarks`). `getLowStock` (T-030) extended with two more injected lookups, computing `onOrder: true` iff a mark exists with no later delivery — a sale after marking never clears it, only a real delivery does (this reading was deliberate: FR-21's acceptance text says an on-order item "shows 'on order'", i.e. still visible with a badge, while this task's own done-when says "not listed again" for order-building — reconciled as two different lists, documented in the spec). `buildOrders` (U-004) groups not-onOrder, has-a-supplier low rows by supplier, quantity `max(0, targetQty - qty)`, one `OrderMessage` with a formatted `text` per supplier. `/orders` shows each with Copy and Mark ordered buttons; `/low-stock` (T-030) now shows an "On order" badge. 9 new automated tests (2 integration for `latestDeliveryDates`/`markOrdered`, 2 unit for `getLowStock`'s `onOrder`, 2 unit for `buildOrders` including a negative-fill-to-target guard) plus the existing suite; full gate clean, 145/145. Driven live in a real browser: two suppliers' cards with correct filled-to-target quantities and templated text; Mark ordered on one card correctly removed it from a rebuilt `/orders` and showed "On order" on `/low-stock`; a real delivery movement afterward cleared the on-order state. The Copy button's `navigator.clipboard.writeText` call could not be confirmed through the automated browser tool — a direct clipboard call in that same session hung indefinitely, which looks like a CDP-automation permission-prompt quirk rather than an app bug (standard API, real click handler, localhost origin) — flagged as unverified-by-browser rather than claimed working.
 
 ### T-040 History
 - **Goal:** See what happened and when.

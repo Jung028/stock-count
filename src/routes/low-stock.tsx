@@ -1,11 +1,14 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { list } from "~/features/stock/infrastructure/stock-item-repository";
-import { onHand } from "~/features/stock/infrastructure/movement-repository";
+import { onHand, latestDeliveryDates } from "~/features/stock/infrastructure/movement-repository";
+import { latestOrderMarks } from "~/features/orders/infrastructure/order-mark-repository";
 import { getLowStock } from "~/features/orders/application/get-low-stock";
 import type { LowStockRow } from "~/features/orders/domain/types";
 
-const getLowStockServerFn = createServerFn({ method: "GET" }).handler(() => getLowStock(list, onHand));
+const getLowStockServerFn = createServerFn({ method: "GET" }).handler(() =>
+  getLowStock(list, onHand, latestOrderMarks, latestDeliveryDates),
+);
 
 export const Route = createFileRoute("/low-stock")({
   component: LowStockPage,
@@ -35,9 +38,12 @@ function LowStockPage() {
                   {row.qty} {row.unit}
                 </p>
               </div>
-              <p className="text-sub font-medium text-warn-text">
-                {row.daysLeft === null ? "Unknown" : `${Math.floor(row.daysLeft)} days left`}
-              </p>
+              <div className="flex flex-col items-end gap-1">
+                <p className="text-sub font-medium text-warn-text">
+                  {row.daysLeft === null ? "Unknown" : `${Math.floor(row.daysLeft)} days left`}
+                </p>
+                {row.onOrder && <p className="text-hint font-bold text-link">On order</p>}
+              </div>
             </li>
           ))}
         </ul>
