@@ -61,9 +61,9 @@ Build every **Must** item across Phases 1 to 4 — one end-to-end slice (count o
 | ID | Requirement | Acceptance criteria | Priority | Phase | Status |
 |---|---|---|---|---|---|
 | FR-11 | Show days left for each item from stock and daily use | Days left = stock on hand / average daily use; shown as unknown when there is no use history | Must | 3 | done (T-030: `averageDailyUse` over a fixed 14-day trailing window of `sale` movements; `daysLeft` is `null`/"unknown" whenever there is no usage in the window, never `0` or `Infinity`; `/low-stock` shows it live, verified in a real browser) |
-| FR-12 | Store supplier delivery day, lead days and message template | Each supplier has these fields; each item has one supplier | Must | 3 | todo |
-| FR-13 | Build one order message for each supplier from low items | Items under their threshold are grouped by supplier, filled up to target, and the message includes the date and a copy button | Must | 3 | todo |
-| FR-21 | Items already on order are marked and not shown as running low | After "Mark ordered", the item shows "on order" until the delivery is added | Must | 3 | todo |
+| FR-12 | Store supplier delivery day, lead days and message template | Each supplier has these fields; each item has one supplier | Must | 3 | done (T-031: `suppliers.delivery_day`/`lead_days`/`message_template`, all nullable so an existing supplier without them still works) |
+| FR-13 | Build one order message for each supplier from low items | Items under their threshold are grouped by supplier, filled up to target, and the message includes the date and a copy button | Must | 3 | done (T-031: `buildOrders` groups by supplier, quantity `max(0, targetQty - qty)`, `/orders` shows the date and a Copy button; the clipboard write itself is unverified-by-browser, see T-031's status note) |
+| FR-21 | Items already on order are marked and not shown as running low | After "Mark ordered", the item shows "on order" until the delivery is added | Must | 3 | done (T-031: a marked item keeps appearing on `/low-stock` with an "On order" badge rather than as plain running-low, and is excluded from a rebuilt `/orders` message, until a real `delivery` movement lands after the mark) |
 | FR-22 | Add expected catering to the forecast | A catering entry (date, extra covers) raises expected use for that date; the order suggestion shows the reason | Should | 3 | todo |
 
 ### 2.4 Reports, history and settings (Phase 4)
@@ -209,3 +209,4 @@ Each requirement is built by one or more tasks in `docs/TASKS.md`. A task lists 
 | 2026-12-07 | FR-09 done (T-020: menu, recipes, cup sizes) | Claude |
 | 2026-12-07 | FR-10 done (T-021: log a sale). Phase 2 (Menu) now complete | Claude |
 | 2026-12-07 | FR-11 done (T-030: days left + low-stock list). Phase 3 (Orders) started | Claude |
+| 2026-12-07 | FR-12, FR-13, FR-21 done (T-031: suppliers, order messages, on-order tracking). Phase 3 (Orders) complete — every Must-have Phase 1-4 item needed for the core prototype loop up to Orders is now done | Claude |
