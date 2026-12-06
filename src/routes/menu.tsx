@@ -1,4 +1,5 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { NavShell } from "~/components/nav-shell";
 import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { addItem, addSize, listItems, setRecipe } from "~/features/menu/infrastructure/menu-repository";
@@ -86,9 +87,10 @@ function MenuPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
+    <NavShell active="menu">
+      <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
       <header className="flex flex-col gap-1">
-        <p className="text-eyebrow font-bold uppercase tracking-wide text-link">MENU</p>
+        <p className="text-eyebrow font-bold uppercase tracking-wide text-link">RECIPES</p>
         <h1 className="text-title font-extrabold text-ink">Menu</h1>
         <p className="text-sub text-muted">Drinks, sizes and recipes.</p>
       </header>
@@ -199,10 +201,7 @@ function MenuPage() {
           Add item
         </button>
       </div>
-
-      <Link to="/" className="text-link underline">
-        Back
-      </Link>
-    </main>
+      </main>
+    </NavShell>
   );
 }
