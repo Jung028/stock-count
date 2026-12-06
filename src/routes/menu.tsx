@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { NavShell } from "~/components/nav-shell";
+import { card, mainActionSmall, outlinedAction } from "~/components/ui-classes";
 import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { addItem, addSize, listItems, setRecipe } from "~/features/menu/infrastructure/menu-repository";
@@ -95,9 +96,16 @@ function MenuPage() {
         <p className="text-sub text-muted">Drinks, sizes and recipes.</p>
       </header>
 
+      {menuItems.length === 0 && (
+        <div className="flex flex-col gap-1 rounded-2xl bg-soft p-4">
+          <p className="text-[17px] font-bold text-ink">No menu items yet</p>
+          <p className="text-sub text-muted">Add a drink below, then give it sizes and a recipe.</p>
+        </div>
+      )}
+
       <ul className="flex flex-col gap-4">
         {menuItems.map((item) => (
-          <li key={item.id} className="flex flex-col gap-3 rounded-2xl border border-line p-3">
+          <li key={item.id} className={`${card} flex animate-rise-in flex-col gap-3 p-3`}>
             <p className="text-[17px] font-bold text-ink">{item.name}</p>
 
             {item.sizes.map((size) => (
@@ -138,7 +146,7 @@ function MenuPage() {
                   />
                   <button
                     type="button"
-                    className="h-11 rounded-full border border-edge px-3 font-medium text-ink"
+                    className={outlinedAction}
                     onClick={() => handleAddLine(size.id)}
                   >
                     Add line
@@ -152,11 +160,11 @@ function MenuPage() {
                     </p>
                     <button
                       type="button"
-                      className="h-11 rounded-full bg-ink px-3 font-medium text-white disabled:opacity-50"
+                      className={mainActionSmall}
                       onClick={() => handleSaveRecipe(size.id)}
                       disabled={busy}
                     >
-                      Save recipe
+                      {busy ? "Saving…" : "Save recipe"}
                     </button>
                   </>
                 )}
@@ -173,7 +181,7 @@ function MenuPage() {
               />
               <button
                 type="button"
-                className="h-11 rounded-full border border-edge px-3 font-medium text-ink disabled:opacity-50"
+                className={outlinedAction}
                 onClick={() => handleAddSize(item.id, item.sizes.length)}
                 disabled={busy}
               >
@@ -194,7 +202,7 @@ function MenuPage() {
         />
         <button
           type="button"
-          className="h-12 rounded-full bg-ink px-4 font-medium text-white disabled:opacity-50"
+          className={mainActionSmall}
           onClick={handleAddItem}
           disabled={busy || newItemName.trim() === ""}
         >

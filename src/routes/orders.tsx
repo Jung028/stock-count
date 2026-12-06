@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { NavShell } from "~/components/nav-shell";
+import { card, mainActionSmall, outlinedAction } from "~/components/ui-classes";
 import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { list } from "~/features/stock/infrastructure/stock-item-repository";
@@ -30,6 +31,7 @@ function OrdersPage() {
   const router = useRouter();
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [markedId, setMarkedId] = useState<number | null>(null);
+  const [markingId, setMarkingId] = useState<number | null>(null);
 
   async function handleCopy(message: OrderMessage) {
     await navigator.clipboard.writeText(message.text);
@@ -38,13 +40,18 @@ function OrdersPage() {
   }
 
   async function handleMarkOrdered(message: OrderMessage) {
-    await markOrderedServerFn({ data: { itemIds: message.lines.map((line) => line.itemId) } });
-    setMarkedId(message.supplierId);
-    router.invalidate();
+    setMarkingId(message.supplierId);
+    try {
+      await markOrderedServerFn({ data: { itemIds: message.lines.map((line) => line.itemId) } });
+      setMarkedId(message.supplierId);
+      await router.invalidate();
+    } finally {
+      setMarkingId(null);
+    }
   }
 
   return (
-    <NavShell active="orders" badges={{ orders: messages.length }}>
+    <NavShell active="orders">
       <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
         <header className="flex flex-col gap-1">
           <p className="text-eyebrow font-bold uppercase tracking-wide text-link">FORECAST</p>
@@ -52,33 +59,50 @@ function OrdersPage() {
           <p className="text-sub text-muted">One message per supplier, ready to send.</p>
         </header>
 
+        {markedId !== null && (
+          <p role="status" className="animate-rise-in rounded-2xl bg-ok-bg p-3 text-hint font-bold text-ok-text">
+            Marked ordered. Stock shows these items as "On order" until the delivery is added.
+          </p>
+        )}
+
         {messages.length === 0 ? (
-          <p className="text-sub text-muted">Nothing to order right now.</p>
+          <div className="flex flex-col gap-1 rounded-2xl bg-soft p-4">
+            <p className="text-[17px] font-bold text-ink">Nothing to order right now</p>
+            <p className="text-sub text-muted">When stock runs low, a message for each supplier appears here.</p>
+          </div>
         ) : (
           <div className="flex flex-col gap-4">
-            {messages.map((message) => (
-              <div key={message.supplierId} className="flex flex-col gap-3 rounded-2xl border border-line p-3">
-                <p className="text-sub font-bold text-ink">{message.supplierName}</p>
-                <pre className="whitespace-pre-wrap rounded-xl bg-soft p-3 text-hint text-ink">{message.text}</pre>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="h-11 flex-1 rounded-full border border-edge px-4 font-medium text-ink"
-                    onClick={() => handleCopy(message)}
-                  >
-                    {copiedId === message.supplierId ? "Copied" : "Copy"}
-                  </button>
-                  <button
-                    type="button"
-                    className="h-11 flex-1 rounded-full bg-ink px-4 font-medium text-white"
-                    onClick={() => handleMarkOrdered(message)}
-                  >
-                    Mark ordered
-                  </button>
+            {messages.map((message, index) => {
+              const marking = markingId === message.supplierId;
+              return (
+                <div
+                  key={message.supplierId}
+                  className={`${card} flex animate-rise-in flex-col gap-3 p-3`}
+                  style={{ animationDelay: `${index * 60}ms` }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sub font-bold text-ink">{message.supplierName}</p>
+                    <p className="text-hint text-muted">
+                      {message.lines.length} item{message.lines.length === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                  <pre className="whitespace-pre-wrap rounded-xl bg-soft p-3 font-sans text-hint text-ink">{message.text}</pre>
+                  <div className="flex gap-2">
+                    <button type="button" className={`${outlinedAction} flex-1`} onClick={() => handleCopy(message)}>
+                      {copiedId === message.supplierId ? "Copied ✓" : "Copy"}
+                    </button>
+                    <button
+                      type="button"
+                      className={`${mainActionSmall} flex-1`}
+                      onClick={() => handleMarkOrdered(message)}
+                      disabled={markingId !== null}
+                    >
+                      {marking ? "Marking…" : "Mark ordered"}
+                    </button>
+                  </div>
                 </div>
-                {markedId === message.supplierId && <p className="text-hint font-bold text-ok-text">Marked ordered.</p>}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </main>
