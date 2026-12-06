@@ -19,6 +19,7 @@ One line per finished step, newest first, under its phase. Format: `date: what c
 - 2026-12-01: Rewrote REQUIREMENTS.md (priorities, acceptance criteria, NFR-07..15, architectural decisions AD-01..17, open questions) and TASKS.md (task details, dependencies).
 
 ## Phase 2: Menu
+- 2026-12-07: T-021 done on `feature/log-sale`: `sales` table, `movements.sale_id`, `MenuRepository.getRecipeForSize`, and a `logSale` use case (injected-function DI, same pattern as `recordCount`) writing one negative movement per recipe line, scaled by quantity. `/log-sale` screen picks a drink/size/quantity, disables with an honest reason when the size has no recipe. 131/131 tests clean; browser-verified live (oat milk 1000 -> 800 -> 600 across two sales, confirming additive logging). FR-10 done, U-003 implemented. Phase 2 complete (T-020, T-021 both done).
 - 2026-12-07: T-020 done on `feature/menu`: `menu_items`/`menu_item_sizes`/`recipe_lines` schema, `MenuRepository` (C-014), and a `/menu` screen to add drinks, sizes and recipes (stock items + amounts). No stock-ledger writes. Executed inline (not subagent-driven, to conserve session budget). 124/124 tests clean, browser-verified against real Postgres including a hard-reload round-trip. FR-09 done.
 
 ## Phase 1: Stock

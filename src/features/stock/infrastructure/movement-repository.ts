@@ -8,6 +8,7 @@ interface MovementRow {
   kind: Movement["kind"];
   draft_id: string | null;
   line_number: number | null;
+  sale_id: string | null;
   created_at: Date;
 }
 
@@ -19,6 +20,7 @@ function toMovement(row: MovementRow): Movement {
     kind: row.kind,
     draftId: row.draft_id ?? undefined,
     lineNumber: row.line_number ?? undefined,
+    saleId: row.sale_id ?? undefined,
     createdAt: row.created_at,
   };
 }
@@ -33,6 +35,7 @@ export async function add(rows: NewMovement[]): Promise<Movement[]> {
         kind: row.kind,
         draft_id: row.draftId,
         line_number: row.lineNumber,
+        sale_id: row.saleId,
       })),
     )}
     returning *

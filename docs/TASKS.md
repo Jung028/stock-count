@@ -8,7 +8,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 |---|---|---|---|
 | 0 | Project setup | A green, empty app with CI, layer rules and a database | done |
 | 1 | Stock | A person counts stock by voice or invoice, reviews it, and sees stock on hand | doing (T-010 to T-015 done) |
-| 2 | Menu | Sales write usage, so stock falls as drinks are sold | doing (T-020 done) |
+| 2 | Menu | Sales write usage, so stock falls as drinks are sold | done (T-020, T-021 done) |
 | 3 | Orders | The app says what is running low and writes one message per supplier | todo |
 | 4 | Reports and more | History, reports and settings | todo |
 | 5 | Research (later) | Decisions on video counting, an own AI model and a POS link | todo |
@@ -29,7 +29,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-016 | 1 | Retry-safe confirm | NFR-08 | feature/retry-safe-confirm | T-015 | done |
 | T-017 | 1 | Design system for count/invoice screens | NFR-05 | feature/design-system-screens | T-016 | done |
 | T-020 | 2 | Menu, recipes, cup sizes | FR-09 | feature/menu | T-011 | done |
-| T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | todo |
+| T-021 | 2 | Log a sale | FR-10 | feature/log-sale | T-020 | done |
 | T-022 | 3 | Catering lid forecast | FR-29 to FR-31 | feature/catering-lids | T-010 | review |
 | T-030 | 3 | Days left | FR-11 | feature/days-left | T-021 | todo |
 | T-031 | 3 | Suppliers and order messages | FR-12, FR-13 | feature/orders | T-030 | todo |
@@ -164,6 +164,7 @@ Every feature task also needs: spec written, plan written, unit tests, integrati
 - **Contracts:** U-003.
 - **Tests:** Unit: a large flat white writes the right rows. Integration: logging a sale lowers stock on hand.
 - **Done when:** Usage is traceable to the sale.
+- **Status note:** **Done (2026-12-07), branch `feature/log-sale`.** Spec and plan written first (`docs/superpowers/specs/2026-12-07-log-sale-design.md`, `docs/superpowers/plans/2026-12-07-log-sale-plan.md`), executed inline, 2 tasks: (1) a `sales` table (traceability anchor, parallel to `drafts`) and `movements.sale_id`; `MenuRepository.getRecipeForSize` (narrower than `listItems`); the `sales` feature folder (domain/infra/application) with `logSale` taking every repository call as an injected function, same DI pattern as `recordCount` — application code may not import infrastructure directly (the lint layer rule caught this attempted during T-020 too); 7 tests (3 unit on the recipe×quantity math including a decimal quantity, 4 integration including a double-log-is-additive check and a quantity-0 rejection). (2) `/log-sale` screen: pick a drink, a size, a quantity, one button; disabled with an honest reason ("This size has no recipe yet.") when the picked size has no recipe. Full gate clean at 131/131 (124 + 7 new) throughout. Browser-verified live against real local Postgres: oat milk 1000 → 800 → 600 after two sales of a 200ml-recipe flat white (confirms additive, not merged), movement rows correctly tagged with the sale's id, and the no-recipe disabled state shown correctly. FR-10 done, U-003 → implemented.
 
 ### T-022 Catering lid forecast
 - **Goal:** Know how many small and big lids catering orders will use, and how many to order.
