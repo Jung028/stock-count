@@ -21,7 +21,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await sql`drop table if exists menu_item_extras, menu_ingredients, menu_categories, movements, sales, recipe_lines, menu_item_sizes, menu_items, stock_item_aliases, stock_items, suppliers cascade`;
+  await sql`drop table if exists menu_item_aliases, menu_item_extras, menu_ingredients, menu_categories, movements, sales, recipe_lines, menu_item_sizes, menu_items, stock_item_aliases, stock_items, suppliers cascade`;
 });
 
 const base = { category: null, yieldMl: null, sizes: [], ingredients: [] };

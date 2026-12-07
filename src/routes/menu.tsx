@@ -12,6 +12,7 @@ import { addCategoryServerFn, deleteMenuItemServerFn, menuDataServerFn } from "~
 import { formatMl } from "~/features/menu/domain/units";
 import type { CatalogItem } from "~/features/menu/domain/catalog";
 import { ExtrasEditor } from "~/components/menu/extras-editor";
+import { CateringNamesEditor } from "~/components/menu/catering-names-editor";
 
 export const Route = createFileRoute("/menu")({
   component: MenuPage,
@@ -254,6 +255,7 @@ function MenuPage() {
             </div>
           </div>
           <ExtrasEditor key={openItem.id} item={openItem} stock={data.stock} />
+          <CateringNamesEditor key={`names-${openItem.id}`} item={openItem} />
         </Dialog>
       )}
     </NavShell>

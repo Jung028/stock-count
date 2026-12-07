@@ -23,6 +23,7 @@ export const cateringDataServerFn = createServerFn({ method: "GET" }).handler(as
     menu: catalog.map((item) => ({
       id: item.id,
       name: item.name,
+      aliases: item.aliases,
       portion: portionOf(item.sizes[0]?.ml ?? null, item.yieldMl),
       ingredients: item.ingredients.map(({ stockItemId, name, amount, measure }) => ({ stockItemId, name, amount, measure })),
       extras: item.extras,

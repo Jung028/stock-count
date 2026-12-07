@@ -26,7 +26,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await sql`drop table if exists catering_orders, menu_item_extras, settings, orders, cup_sizes, menu_categories, menu_ingredients, order_marks, sales, recipe_lines, menu_item_sizes, menu_items, movements, draft_lines, drafts, stock_item_aliases, stock_items, suppliers cascade`;
+  await sql`drop table if exists menu_item_aliases, catering_orders, menu_item_extras, settings, orders, cup_sizes, menu_categories, menu_ingredients, order_marks, sales, recipe_lines, menu_item_sizes, menu_items, movements, draft_lines, drafts, stock_item_aliases, stock_items, suppliers cascade`;
   await sql`drop view if exists stock_on_hand`;
 });
 

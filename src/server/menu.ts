@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
-  addCategory, deleteCupSize, deleteMenuItem, listCatalog, listCategories, listCupSizes, saveCupSize, setMenuItemExtras,
+  addCategory, deleteCupSize, deleteMenuItem, listCatalog, listCategories, listCupSizes, saveCupSize, setMenuItemExtras, linkCateringName, unlinkCateringName,
 } from "~/features/menu/infrastructure/menu-catalog-repository";
 import { loadStockRows } from "./internal/stock-rows";
 import { saveDraftMenu, type DraftMenuItem } from "./internal/save-draft-menu";
@@ -56,3 +56,18 @@ export const saveMenuExtrasServerFn = createServerFn({ method: "POST" })
     return { menuItemId: data.menuItemId, extras };
   })
   .handler(({ data }) => setMenuItemExtras(data.menuItemId, data.extras));
+
+const cateringName = (data: { menuItemId: number; name: string }) => {
+  if (!data.name.trim()) throw new Error("Type the catering name.");
+  if (!(data.menuItemId > 0)) throw new Error("Pick a menu item.");
+  return data;
+};
+
+/** Links a catering platform's name for a dish to a menu item. A name linked elsewhere moves here. */
+export const linkCateringNameServerFn = createServerFn({ method: "POST" })
+  .validator(cateringName)
+  .handler(({ data }) => linkCateringName(data.menuItemId, data.name));
+
+export const unlinkCateringNameServerFn = createServerFn({ method: "POST" })
+  .validator(cateringName)
+  .handler(({ data }) => unlinkCateringName(data.menuItemId, data.name));

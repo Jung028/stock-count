@@ -22,7 +22,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await sql`drop table if exists order_marks, sales, recipe_lines, menu_item_sizes, menu_items, movements, draft_lines, drafts, stock_item_aliases, stock_items, suppliers cascade`;
+  await sql`drop table if exists menu_item_aliases, menu_item_extras, order_marks, sales, recipe_lines, menu_item_sizes, menu_items, movements, draft_lines, drafts, stock_item_aliases, stock_items, suppliers cascade`;
   await sql`drop view if exists stock_on_hand`;
 });
 
