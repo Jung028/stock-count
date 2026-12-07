@@ -5,6 +5,7 @@ import { matchesSearch } from "~/features/stock/ui/stock-status";
 import { NavShell, PageBody } from "~/components/nav-shell";
 import { Field, IconTile, PageHeader, Pill, SearchField, inputClass } from "~/components/ui/controls";
 import { Dialog } from "~/components/ui/dialog";
+import { UnitSelect } from "~/components/ui/unit-select";
 import { Icon } from "~/components/ui/icons";
 import { useToast } from "~/components/ui/toast";
 import { mainActionSmall, outlinedAction, outlinedActionSmall, pressable } from "~/components/ui-classes";
@@ -134,6 +135,7 @@ function StockPage() {
       {editingRow && (
         <EditItemDialog
           row={editingRow}
+          unitsInUse={rows.map((row) => row.unit)}
           showNames={showNames}
           onShowNames={(value) => {
             setShowNames(value);
@@ -150,7 +152,16 @@ function sameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
-function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRow; showNames: boolean; onShowNames: (value: boolean) => void; onClose: () => void }) {
+function EditItemDialog({
+  row,
+  unitsInUse,
+  showNames,
+  onShowNames,
+  onClose,
+}: {
+  row: StockRow;
+  unitsInUse: string[];
+  showNames: boolean; onShowNames: (value: boolean) => void; onClose: () => void }) {
   const router = useRouter();
   const toast = useToast();
   const savePhoto = usePhotoSaver();
@@ -160,7 +171,8 @@ function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRo
   const [qty, setQty] = useState(String(row.qty));
   const [unit, setUnit] = useState(row.unit);
   const [contentsSize, setContentsSize] = useState(row.contentsMeasure === "each" ? "" : String(row.contentsSize || ""));
-  const [contentsMeasure, setContentsMeasure] = useState<ContentsMeasure>(row.contentsMeasure);
+  // "each" means nothing inside is tracked; the field then starts empty with g picked.
+  const [contentsMeasure, setContentsMeasure] = useState<ContentsMeasure>(row.contentsMeasure === "each" ? "g" : row.contentsMeasure);
   const [packSize, setPackSize] = useState(row.packSize ? String(row.packSize) : "");
   const [threshold, setThreshold] = useState(row.thresholdQty ? String(row.thresholdQty) : "");
   const [target, setTarget] = useState(row.targetQty ? String(row.targetQty) : "");
@@ -197,8 +209,9 @@ function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRo
           patch: {
             name: finalName,
             unit,
-            contentsMeasure,
-            contentsSize: contentsMeasure === "each" ? 1 : Number(contentsSize) || 0,
+            // Left empty: the unit itself is what gets tracked.
+            contentsMeasure: Number(contentsSize) > 0 ? contentsMeasure : "each",
+            contentsSize: Number(contentsSize) > 0 ? Number(contentsSize) : 1,
             packSize: Number(packSize) > 1 ? Number(packSize) : null,
             thresholdQty: below,
             targetQty: Number(target) || below,
@@ -244,7 +257,7 @@ function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRo
           <input className={inputClass} type="number" min={0} step="any" value={qty} onChange={(event) => setQty(event.target.value)} />
         </Field>
         <Field label="Counted in">
-          <input className={inputClass} value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="e.g. carton" />
+          <UnitSelect label="Counted in" value={unit} onChange={setUnit} inUse={unitsInUse} />
         </Field>
       </div>
       <Field label={`One ${unit || "item"} holds (optional)`}>
@@ -255,14 +268,12 @@ function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRo
             min={0}
             inputMode="decimal"
             value={contentsSize}
-            disabled={contentsMeasure === "each"}
             onChange={(event) => setContentsSize(event.target.value)}
             placeholder="e.g. 395"
           />
           <select className={`${inputClass} w-auto`} value={contentsMeasure} onChange={(event) => setContentsMeasure(event.target.value as ContentsMeasure)} aria-label="g or ml">
             <option value="g">g</option>
             <option value="ml">ml</option>
-            <option value="each">each</option>
           </select>
         </div>
       </Field>

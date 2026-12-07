@@ -51,9 +51,12 @@
   }
 }
 
-:where(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid var(--color-link);
-  outline-offset: 2px;
+/* In the base layer so a component can switch it off (e.g. the search box, whose frame shows the ring). */
+@layer base {
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
-  addCategory, deleteCupSize, deleteMenuItem, listCatalog, listCategories, listCupSizes, saveCupSize,
+  addCategory, deleteCupSize, deleteMenuItem, listCatalog, listCategories, listCupSizes, saveCupSize, setMenuItemExtras,
 } from "~/features/menu/infrastructure/menu-catalog-repository";
 import { loadStockRows } from "./internal/stock-rows";
 import { saveDraftMenu, type DraftMenuItem } from "./internal/save-draft-menu";
@@ -47,3 +47,12 @@ export const deleteCupServerFn = createServerFn({ method: "POST" })
   .handler(({ data }) => deleteCupSize(data));
 
 export const categoriesServerFn = createServerFn({ method: "GET" }).handler(() => listCategories());
+
+export const saveMenuExtrasServerFn = createServerFn({ method: "POST" })
+  .validator((data: { menuItemId: number; extras: { stockItemId: number; qty: number }[] }) => {
+    const extras = data.extras.filter((extra) => extra.stockItemId > 0);
+    if (extras.some((extra) => !(extra.qty > 0))) throw new Error("Per serving must be more than 0.");
+    if (new Set(extras.map((extra) => extra.stockItemId)).size !== extras.length) throw new Error("Each extra can be listed once.");
+    return { menuItemId: data.menuItemId, extras };
+  })
+  .handler(({ data }) => setMenuItemExtras(data.menuItemId, data.extras));

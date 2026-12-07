@@ -11,6 +11,10 @@ export async function listCatalog(): Promise<CatalogItem[]> {
     select mi.menu_item_id, mi.stock_item_id, mi.amount, mi.measure, si.name, si.unit
     from menu_ingredients mi join stock_items si on si.id = mi.stock_item_id
     order by mi.sort_order, mi.id`;
+  const extras = await sql`
+    select mx.menu_item_id, mx.stock_item_id, mx.qty, si.name, si.unit
+    from menu_item_extras mx join stock_items si on si.id = mx.stock_item_id
+    order by mx.sort_order, mx.id`;
   const sold = await sql`
     select sz.menu_item_id, sum(s.quantity) as quantity
     from sales s join menu_item_sizes sz on sz.id = s.menu_item_size_id
@@ -35,6 +39,14 @@ export async function listCatalog(): Promise<CatalogItem[]> {
           unit: line.unit,
           amount: Number(line.amount),
           measure: line.measure,
+        })),
+      extras: extras
+        .filter((line: { menu_item_id: string }) => Number(line.menu_item_id) === id)
+        .map((line: { stock_item_id: string; qty: string; name: string; unit: string }) => ({
+          stockItemId: Number(line.stock_item_id),
+          name: line.name,
+          unit: line.unit,
+          qty: Number(line.qty),
         })),
       soldLastWeek: soldById.get(id) ?? 0,
     };
@@ -77,6 +89,16 @@ export async function saveMenuItem(input: MenuItemInput): Promise<number> {
       await tx`
         insert into menu_ingredients (menu_item_id, stock_item_id, amount, measure, sort_order)
         values (${id}, ${line.stockItemId}, ${line.amount}, ${line.measure}, ${index})`;
+    }
+
+    if (input.extras !== undefined) {
+      await tx`delete from menu_item_extras where menu_item_id = ${id}`;
+      for (const [index, extra] of input.extras.entries()) {
+        await tx`
+          insert into menu_item_extras (menu_item_id, stock_item_id, qty, sort_order)
+          values (${id}, ${extra.stockItemId}, ${extra.qty}, ${index})
+          on conflict (menu_item_id, stock_item_id) do update set qty = excluded.qty`;
+      }
     }
     return id;
   });
@@ -169,4 +191,37 @@ export async function ingredientsForBatch(menuItemId: number, madeMl: number): P
   const [item] = await sql`select yield_ml from menu_items where id = ${menuItemId}`;
   if (!item || item.yield_ml === null) return [];
   return scaled(await ingredientsOf(menuItemId), madeMl / Number(item.yield_ml), 0);
+}
+
+/** The extras one serving of this size uses, in stock units (pieces turned into packs). Per serving: never scaled by ml. */
+export async function extrasForSize(menuItemSizeId: number): Promise<RecipeLineWithItem[]> {
+  const rows = await sql`
+    select mx.stock_item_id, mx.qty, si.name, si.unit, si.contents_measure, si.contents_size
+    from menu_item_sizes sz
+    join menu_item_extras mx on mx.menu_item_id = sz.menu_item_id
+    join stock_items si on si.id = mx.stock_item_id
+    where sz.id = ${menuItemSizeId}
+    order by mx.sort_order, mx.id`;
+  return rows.map((row: { stock_item_id: string; qty: string; name: string; unit: string; contents_measure: ContentsMeasure; contents_size: string }, index: number) => ({
+    id: -(index + 1),
+    menuItemSizeId,
+    stockItemId: Number(row.stock_item_id),
+    // qty is pieces; an item counted in packs of N pieces loses qty / N packs.
+    amount: toStockUnits(Number(row.qty), "each", { contentsMeasure: row.contents_measure, contentsSize: Number(row.contents_size) }) ?? Number(row.qty),
+    stockItemName: row.name,
+    unit: row.unit,
+  }));
+}
+
+/** Replaces a menu item's extras (what one serving uses besides its recipe). */
+export async function setMenuItemExtras(menuItemId: number, extras: { stockItemId: number; qty: number }[]): Promise<void> {
+  await sql.begin(async (tx) => {
+    await tx`delete from menu_item_extras where menu_item_id = ${menuItemId}`;
+    for (const [index, extra] of extras.entries()) {
+      await tx`
+        insert into menu_item_extras (menu_item_id, stock_item_id, qty, sort_order)
+        values (${menuItemId}, ${extra.stockItemId}, ${extra.qty}, ${index})
+        on conflict (menu_item_id, stock_item_id) do update set qty = excluded.qty`;
+    }
+  });
 }

@@ -177,13 +177,27 @@ run("parity with the Voice Stock Prototype", () => {
     await page.getByText("Kopi & Co · Sydney").first().waitFor();
   });
 
-  test("P-15 More › Catering lids: a sample order gives what to order", async () => {
+  test("P-15 More › Catering: an order added by hand is listed, and tapping it shows what it needs", async () => {
+    const [dish] = await db`insert into menu_items (name, category) values ('Nasi Lemak (Individual Box)', 'Catering') returning id`;
+    await db`insert into menu_item_sizes (menu_item_id, label, sort_order) values (${dish.id}, 'Regular', 0)`;
+    await db`insert into menu_ingredients (menu_item_id, stock_item_id, amount, measure) select ${dish.id}, id, 1, 'unit' from stock_items where name = 'Condensed milk'`;
     await visit(page, "/more?sub=catering");
-    await button("Platter order").click();
-    await button(/Confirm 11 lines/).click();
-    await toast("Order added");
-    await page.locator('[data-pack-item="TRAY"]').waitFor();
-    await expect(page.locator('[data-pack-item="TRAY"]').innerText()).resolves.toMatch(/order \d+/i);
+    await page.getByRole("heading", { name: "Catering" }).waitFor();
+    await expect(button("Connect WhatsApp").isDisabled()).resolves.toBe(true);
+    await button("Upload order PDF").waitFor();
+    await button("Add manually").click();
+    await page.locator('input[type="date"]').fill("2099-12-08");
+    await page.getByRole("textbox", { name: "Order number" }).fill("P15");
+    await page.getByRole("textbox", { name: "Dish" }).first().fill("Nasi Lemak (Individual Box)");
+    await page.getByRole("spinbutton", { name: "Qty" }).first().fill("5");
+    await button("Save order").click();
+    await toast("Order saved");
+    await expect(page.locator('[data-catering-order="P15"]').innerText()).resolves.toMatch(/5 items/);
+    await page.getByRole("region", { name: "Needs setting up" }).getByText("No extras set").waitFor();
+    await page.locator('[data-catering-order="P15"]').click();
+    await dialog().getByText("Nasi Lemak (Individual Box) × 5").waitFor();
+    await expect(dialog().locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 5 tin/);
+    await dialog().getByRole("button", { name: "Close" }).first().click();
   });
 
   test("P-16 Home › Scan as you go: demo reads, flags are fixed, count is saved", async () => {
