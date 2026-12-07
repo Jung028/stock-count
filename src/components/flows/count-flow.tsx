@@ -6,7 +6,8 @@ import { Chip, Pill, type PillTone } from "~/components/ui/controls";
 import { useToast } from "~/components/ui/toast";
 import { BASE_UNITS } from "~/components/ui/unit-select";
 import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
-import { createSpeechInput, type SpeechInput } from "~/features/count/infrastructure/speech-input";
+import { startListening, type Listener } from "~/features/count/infrastructure/listen";
+import { heardText } from "./hear";
 import { confirmCountServerFn, draftFromRowsServerFn, parseCountServerFn, type ReviewedLine } from "~/server/count";
 import { setPhotoServerFn, stockRowsServerFn, type StockRow } from "~/server/stock";
 import { Alert, ChoiceCard, MicButton, PhotoButton, ProgressBar, RoundButton, TextButton } from "./parts";
@@ -67,7 +68,8 @@ export default function CountFlow({ request, onClose, onDone }: FlowProps) {
   const [listening, setListening] = useState(false);
   const [reading, setReading] = useState(false);
   const [words, setWords] = useState("");
-  const speech = useRef<SpeechInput | null>(null);
+  const speech = useRef<Listener | null>(null);
+  const starting = useRef(false);
   const [heard, setHeard] = useState<Heard[]>([]);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>(() => (manualStart ? [blankRow()] : []));
@@ -108,31 +110,38 @@ export default function CountFlow({ request, onClose, onDone }: FlowProps) {
 
   /** Mic button: the first tap starts listening; the next tap stops and reads what was said. */
   async function listen() {
-    if (reading) return;
+    if (reading || starting.current) return;
     if (listening) {
-      const said = await speech.current?.stop();
+      const listener = speech.current;
       speech.current = null;
       setListening(false);
-      if (said?.trim()) await readWords(said);
-      else toast("Didn't hear anything. Tap the mic and try again, or type it in.");
+      if (!listener) return;
+      setReading(true);
+      const said = await heardText(await listener.stop());
+      if (said.trim()) await readWords(said);
+      else {
+        setReading(false);
+        toast("Didn't hear anything. Tap the mic and try again, or type it in.");
+      }
       return;
     }
-    let input: SpeechInput;
-    try {
-      input = createSpeechInput();
-    } catch {
+    starting.current = true;
+    setWords("");
+    const listener = await startListening({
+      onWords: setWords,
+      onError: (message) => {
+        speech.current = null;
+        setListening(false);
+        toast(message);
+      },
+    });
+    starting.current = false;
+    if (!listener) {
       toast("Speech is not available in this browser. Use Type it in.");
       return;
     }
-    input.onError((message) => {
-      speech.current = null;
-      setListening(false);
-      toast(message);
-    });
-    speech.current = input;
-    setWords("");
+    speech.current = listener;
     setListening(true);
-    input.start(setWords);
   }
 
   async function readWords(said: string) {

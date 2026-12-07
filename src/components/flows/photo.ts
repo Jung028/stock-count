@@ -20,7 +20,7 @@ export function shrinkImage(file: File, max = 480): Promise<string> {
   });
 }
 
-export function readAsDataUrl(file: File): Promise<string> {
+export function readAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("Could not read that file."));

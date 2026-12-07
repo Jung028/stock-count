@@ -67,7 +67,7 @@ export interface App {
 
 export async function startApp(): Promise<App> {
   const proc = Bun.spawn(["bun", "--bun", "node_modules/.bin/vite", "dev", "--port", String(PORT), "--strictPort"], {
-    env: { ...process.env, NODE_ENV: "development", DATABASE_URL: e2eUrl(), ANTHROPIC_API_KEY: "", CLAUDE_API_KEY_30_DAYS: "", VITE_CACHE_DIR: "node_modules/.vite-e2e" },
+    env: { ...process.env, NODE_ENV: "development", DATABASE_URL: e2eUrl(), ANTHROPIC_API_KEY: "", CLAUDE_API_KEY_30_DAYS: "", WHISPER_URL: "", VITE_CACHE_DIR: "node_modules/.vite-e2e" },
     stdout: "ignore",
     stderr: "ignore",
   });

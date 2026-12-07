@@ -29,6 +29,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "bun test --max-concurrency=1",
+    "whisper": "sh scripts/whisper.sh",
     "seed:catering": "bun src/shared/infrastructure/seed-catering-menu.ts"
   }
 }

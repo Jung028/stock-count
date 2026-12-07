@@ -5,7 +5,8 @@ import { Icon } from "~/components/ui/icons";
 import { Pill, Segmented, type PillTone } from "~/components/ui/controls";
 import { useToast } from "~/components/ui/toast";
 import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
-import { createSpeechInput, type SpeechInput } from "~/features/count/infrastructure/speech-input";
+import { startListening, type Listener } from "~/features/count/infrastructure/listen";
+import { heardText } from "./hear";
 import type { ParsedMenuItem } from "~/features/menu/domain/parse-menu-text";
 import type { RecipeMeasure } from "~/features/menu/domain/units";
 import { menuDataServerFn, readMenuTextServerFn, saveMenuServerFn, type DraftMenuItem } from "~/server/menu";
@@ -116,7 +117,8 @@ export default function ImportFlow({ request, onClose, onDone }: FlowProps) {
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const [words, setWords] = useState("");
-  const speech = useRef<SpeechInput | null>(null);
+  const speech = useRef<Listener | null>(null);
+  const starting = useRef(false);
   // Stop listening if the dialog closes mid-sentence.
   useEffect(() => () => void speech.current?.stop(), []);
   const [items, setItems] = useState<Item[]>(() => (request.key === "menu-add" ? [blankItem()] : []));
@@ -186,30 +188,39 @@ export default function ImportFlow({ request, onClose, onDone }: FlowProps) {
 
   /** Mic button: the first tap starts listening; the next tap stops and reads what was said. */
   async function listen() {
+    if (starting.current) return;
     if (listening) {
-      const said = await speech.current?.stop();
+      const listener = speech.current;
       speech.current = null;
       setListening(false);
-      if (said?.trim()) await readWords("Voice recording", said);
-      else toast("Didn't hear anything. Tap the mic and try again, or use Paste text.");
+      if (!listener) return;
+      setSource("Voice recording");
+      setStep("reading");
+      const said = await heardText(await listener.stop());
+      if (said.trim()) await readWords("Voice recording", said);
+      else {
+        setStep("pick");
+        toast("Didn't hear anything. Tap the mic and try again, or use Paste text.");
+      }
       return;
     }
-    let input: SpeechInput;
-    try {
-      input = createSpeechInput();
-    } catch {
+    starting.current = true;
+    setWords("");
+    const listener = await startListening({
+      onWords: setWords,
+      onError: (message) => {
+        speech.current = null;
+        setListening(false);
+        toast(message);
+      },
+    });
+    starting.current = false;
+    if (!listener) {
       toast("Speech is not available in this browser. Use Paste text.");
       return;
     }
-    input.onError((message) => {
-      speech.current = null;
-      setListening(false);
-      toast(message);
-    });
-    speech.current = input;
-    setWords("");
+    speech.current = listener;
     setListening(true);
-    input.start(setWords);
   }
 
   function updateItem(index: number, patch: Partial<Item>) {
