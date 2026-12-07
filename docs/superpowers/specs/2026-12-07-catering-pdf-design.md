@@ -113,3 +113,15 @@ Approved by the user after the first build.
 5. If an order line's `menuItemId` no longer exists, the line is matched again by dish name (`matchDish`). This way, deleting and re-adding a dish doesn't break saved orders.
 
 Approach: a pure domain function builds the report on the server for each order; the page only displays it. The alternatives were computing it in the browser, which needs the whole catalog and stock sent to it, or saving reports, which go stale as soon as recipes change. Both were rejected.
+
+## Addendum 2 (2026-12-07): per-dish breakdown, To buy list, one-tap Add to menu
+
+Approved by the user, after their screenshots of the review screen and the order popup.
+
+1. **Review after an upload:** each row is dish, qty and ▾. The menu-link dropdown is removed; dishes match the menu by name automatically (`matchDish`). Tapping ▾ lists what the dish uses (extras and recipe ingredients) × qty, and the list updates as qty changes. An unmatched dish shows "Not on your menu" with **Add to menu**.
+2. **Order popup:** the same expandable dish list, followed by one **Total for this order** list.
+3. **To buy** (top of the page) replaces "Buy before". It covers every stock item, packaging and ingredients together, across all orders dated today or later: `need · have · buy`, with the earliest date each item is needed by. (This reverses the earlier call to keep it packaging only.)
+4. **Add to menu** creates a menu item named exactly as the dish, in category "Catering", in one tap. On the page it then opens that item's Menu popup so extras can be added. On the review screen it stays put, so the review isn't lost.
+5. **Storage fix:** JSON lines in `catering_orders` and `orders` were saved as a JSON string (`"[...]"`) instead of an array. Writes now bind the array properly, and an idempotent migration converts existing rows.
+
+Approach: the server sends the orders, a report-ready menu (recipe, extras, portion) and stock levels. The page works out matching, per-dish rows, order totals and To buy with the pure functions in `catering/domain/report.ts`, because the review must update as quantities change, before anything is saved.
