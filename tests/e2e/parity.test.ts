@@ -50,6 +50,8 @@ run("parity with the Voice Stock Prototype", () => {
     await dialog().getByRole("button", { name: /Audio/ }).click();
     await page.evaluate(() => ((window as unknown as { __speech: string }).__speech = "kopi powder, sixteen packs"));
     await button("Record").click();
+    await expect(dialog().locator("[data-live-words]").innerText()).resolves.toBe("“kopi powder, sixteen packs”");
+    await button("Stop").click();
     await dialog().getByText("Sure").waitFor();
     await button(/Review 1 lines/).click();
     await dialog().getByRole("heading", { name: "Review count" }).waitFor();
@@ -110,6 +112,20 @@ run("parity with the Voice Stock Prototype", () => {
     await button(/Add 1 item to menu/).click();
     await page.waitForURL(/\/menu$/);
     await page.locator('[data-menu-row="Kopi"]').waitFor();
+  });
+
+  test("P-07b Menu › Import menu › Say it: listens until Stop, then reads the words into a draft", async () => {
+    await visit(page, "/menu");
+    await button("Import menu").click();
+    await dialog().getByRole("group").getByRole("button", { name: "Say it" }).click();
+    await page.evaluate(() => ((window as unknown as { __speech: string }).__speech = "Teh tarik: black tea eight grams, condensed milk thirty grams"));
+    await button("Record").click();
+    await expect(dialog().locator("[data-live-words]").innerText()).resolves.toContain("Teh tarik: black tea eight grams");
+    await button("Stop").click();
+    await dialog().getByRole("heading", { name: "Draft menu" }).waitFor({ timeout: 10_000 });
+    await dialog().getByText("Teh tarik", { exact: true }).waitFor();
+    await dialog().getByText(/2 ingredients/).waitFor();
+    await dialog().getByRole("button", { name: "Close" }).first().click();
   });
 
   test("P-08 Menu › item: sold, sizes, ingredients and Edit recipe", async () => {

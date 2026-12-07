@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { readMenuText } from "~/features/menu/infrastructure/ai-menu-reader";
+import { parseMenuText, type ParsedMenuItem } from "~/features/menu/domain/parse-menu-text";
 import {
   addCategory, deleteCupSize, deleteMenuItem, listCatalog, listCategories, listCupSizes, saveCupSize, setMenuItemExtras, linkCateringName, unlinkCateringName,
 } from "~/features/menu/infrastructure/menu-catalog-repository";
@@ -71,3 +73,19 @@ export const linkCateringNameServerFn = createServerFn({ method: "POST" })
 export const unlinkCateringNameServerFn = createServerFn({ method: "POST" })
   .validator(cateringName)
   .handler(({ data }) => unlinkCateringName(data.menuItemId, data.name));
+
+/** Reads spoken or pasted menu words with Claude, against the stock and menu names; the word rules take over when Claude can't. */
+export const readMenuTextServerFn = createServerFn({ method: "POST" })
+  .validator((text: string) => {
+    if (!text.trim()) throw new Error("Say or paste your menu first.");
+    return text;
+  })
+  .handler(async ({ data: text }): Promise<{ items: ParsedMenuItem[]; byAi: boolean }> => {
+    const [catalog, stock] = await Promise.all([listCatalog(), loadStockRows()]);
+    try {
+      const items = await readMenuText(text, stock.map((row) => row.name), catalog.map((item) => item.name));
+      return { items, byAi: true };
+    } catch {
+      return { items: parseMenuText(text), byAi: false };
+    }
+  });
