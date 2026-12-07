@@ -1,3 +1,4 @@
+import { anthropicApiKey } from "~/shared/infrastructure/anthropic-key";
 import type { ParsedLine, TextParser } from "~/features/count/domain/types";
 import type { StockItem } from "~/features/stock/domain/types";
 
@@ -19,8 +20,7 @@ function extractJsonArray(text: string): unknown {
 }
 
 export const aiTextParser: TextParser = async (text, items) => {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is not set");
+  const apiKey = anthropicApiKey();
 
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",

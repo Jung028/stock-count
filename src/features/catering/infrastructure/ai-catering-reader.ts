@@ -1,3 +1,6 @@
+import { anthropicApiKey } from "~/shared/infrastructure/anthropic-key";
+import { readingKey, withSavedReading } from "~/shared/infrastructure/ai-reading-cache";
+
 const ANTHROPIC_MODEL = "claude-haiku-4-5";
 
 const PROMPT = `This is a catering order (a PDF). Read only the order header and the order summary list, never customer names, phone numbers or per-person labels. Reply with only a JSON object of the exact shape: {"orderRef": string, "date": "YYYY-MM-DD", "lines": [{"dish": string, "qty": number}]}. "date" is the delivery date. "lines" is one entry per dish in the summary with its total quantity. Reply with only the JSON object.`;
@@ -15,9 +18,13 @@ export function parseCateringReading(text: string): CateringReading {
   return { orderRef: typeof parsed.orderRef === "string" ? parsed.orderRef : "", date: parsed.date, lines };
 }
 
+/** Reads a catering order PDF. The same file is only ever sent to the AI once; later reads use the saved reply. */
 export async function readCateringPdf(pdf: Uint8Array): Promise<CateringReading> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is not set");
+  return withSavedReading(readingKey("catering", ANTHROPIC_MODEL, PROMPT, pdf), "catering", () => askForReading(pdf), parseCateringReading);
+}
+
+async function askForReading(pdf: Uint8Array): Promise<string> {
+  const apiKey = anthropicApiKey();
 
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -38,5 +45,5 @@ export async function readCateringPdf(pdf: Uint8Array): Promise<CateringReading>
   });
   if (!response.ok) throw new Error(`Anthropic API error: ${response.status}`);
   const body = (await response.json()) as { content: { text: string }[] };
-  return parseCateringReading(body.content[0]?.text ?? "");
+  return body.content[0]?.text ?? "";
 }
