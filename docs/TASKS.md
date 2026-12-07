@@ -318,4 +318,4 @@ Spec and plan written, branch merged by PR, unit and integration tests pass, lin
 - **Tests:** unit `catering-needs`, `ai-catering-reader`; integration `menu-extras` (incl. a sale using extras), `reference-ui-writes` (catering orders); parity P-15 rewritten for the new page.
 - **Done when:** lint, typecheck, build and `bun run test` are green and the page is checked in the browser at desktop and phone sizes.
 - **Order report:** tapping an upcoming order opens its dishes, total recipe ingredients and extras (× qty, summed per stock item, with have/short); lines whose menu item was deleted are matched again by name (`catering/domain/report.ts`).
-- **Status note:** Done on `feature/reference-ui` (2026-12-07). Reading the PDF needs the AI key, which the dev app does not have: the read was checked only up to its "needs the AI key" message; adding an order by hand was checked end to end.
+- **Status note:** Done on `feature/reference-ui` (2026-12-07). PDF reading verified live with the EatFirst sample (14 dishes, 62 items, date 2026-12-08). Each file is read by the AI once and the reply saved (`ai_readings`).

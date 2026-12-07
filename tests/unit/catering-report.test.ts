@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { orderReport, relinkOrders, type ReportMenuItem, type ReportStock } from "~/features/catering/domain/report";
+import { orderReport, relinkOrders, toBuy, type ReportMenuItem, type ReportStock } from "~/features/catering/domain/report";
 import type { CateringOrder } from "~/features/catering/domain/needs";
 
 const RICE = 1;
@@ -32,7 +32,7 @@ function order(lines: CateringOrder["lines"]): CateringOrder {
 describe("orderReport", () => {
   test("5 x Nasi Lemak with 150 g rice and 1 egg gives rice 750 g, egg 5", () => {
     const report = orderReport(order([{ dish: "Nasi Lemak", qty: 5, menuItemId: 10 }]), [nasiLemak], stock);
-    expect(report.dishes).toEqual([{ dish: "Nasi Lemak", qty: 5, status: "ok" }]);
+    expect(report.dishes.map(({ dish, qty, status }) => ({ dish, qty, status }))).toEqual([{ dish: "Nasi Lemak", qty: 5, status: "ok" }]);
     expect(report.ingredients).toEqual([
       { stockItemId: RICE, name: "Coconut rice", measure: "g", unit: "bag", need: 750, have: 10000, short: 0 },
       { stockItemId: EGG, name: "Egg", measure: "each", unit: "tray", need: 5, have: 30, short: 0 },
@@ -91,5 +91,47 @@ describe("relinkOrders", () => {
       [{ id: 7, name: "nasi lemak" }],
     );
     expect(relinked!.lines.map((line) => line.menuItemId)).toEqual([7, null]);
+  });
+});
+
+describe("dish rows", () => {
+  test("each dish lists what it uses times its qty", () => {
+    const report = orderReport(order([{ dish: "Nasi Lemak", qty: 30, menuItemId: 10 }]), [nasiLemak], stock);
+    expect(report.dishes[0]!.rows.map((row) => [row.name, row.need])).toEqual([
+      ["Coconut rice", 4500],
+      ["Egg", 30],
+      ["650 container", 30],
+    ]);
+  });
+
+  test("a dish not on the menu has no rows", () => {
+    const report = orderReport(order([{ dish: "Bundaberg", qty: 1, menuItemId: null }]), [nasiLemak], stock);
+    expect(report.dishes[0]!.rows).toEqual([]);
+  });
+});
+
+describe("toBuy", () => {
+  function dated(id: string, deliveryDate: string, lines: CateringOrder["lines"]): CateringOrder {
+    return { id, orderRef: id, deliveryDate, lines, createdAt: "2026-12-07T00:00:00Z" };
+  }
+
+  test("sums every stock item across upcoming orders with the earliest date", () => {
+    const rows = toBuy(
+      [
+        dated("b", "2026-12-10", [{ dish: "Nasi Lemak", qty: 3, menuItemId: 10 }]),
+        dated("a", "2026-12-08", [{ dish: "Nasi Lemak", qty: 5, menuItemId: 10 }]),
+      ],
+      [nasiLemak],
+      stock,
+      "2026-12-07",
+    );
+    const container = rows.find((row) => row.stockItemId === CONTAINER)!;
+    expect(container).toMatchObject({ need: 8, have: 3, short: 5, by: "2026-12-08" });
+    expect(rows.find((row) => row.stockItemId === RICE)).toMatchObject({ need: 1200, by: "2026-12-08" });
+  });
+
+  test("leaves out orders before today", () => {
+    const rows = toBuy([dated("old", "2026-12-06", [{ dish: "Nasi Lemak", qty: 5, menuItemId: 10 }])], [nasiLemak], stock, "2026-12-07");
+    expect(rows).toEqual([]);
   });
 });

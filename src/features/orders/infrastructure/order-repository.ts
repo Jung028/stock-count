@@ -39,7 +39,7 @@ function toOrder(row: OrderRow): SavedOrder {
 export async function createOrder(order: { supplierName: string; deliveryDate: string | null; lines: SavedOrderLine[] }): Promise<SavedOrder> {
   const [row] = await sql`
     insert into orders (id, supplier_name, delivery_date, lines)
-    values (${crypto.randomUUID()}, ${order.supplierName}, ${order.deliveryDate}, ${JSON.stringify(order.lines)}::jsonb)
+    values (${crypto.randomUUID()}, ${order.supplierName}, ${order.deliveryDate}, (${JSON.stringify(order.lines)}::text)::jsonb)
     returning *
   `;
   return toOrder(row);

@@ -1,3 +1,5 @@
+import { anthropicApiKey } from "~/shared/infrastructure/anthropic-key";
+import { readingKey, withSavedReading } from "~/shared/infrastructure/ai-reading-cache";
 import type { ParsedLine } from "~/features/count/domain/types";
 
 const ANTHROPIC_MODEL = "claude-haiku-4-5";
@@ -17,12 +19,16 @@ export function parseInvoiceReading(responseText: string): { date: string; lines
   return { date: parsed.date, lines: parsed.lines as ParsedLine[] };
 }
 
+/** Reads an invoice photo or PDF. The same file is only ever sent to the AI once; later reads use the saved reply. */
 export async function readInvoicePhoto(
   image: Uint8Array,
   mimeType: string,
 ): Promise<{ date: string; lines: ParsedLine[] }> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is not set");
+  return withSavedReading(readingKey("invoice", ANTHROPIC_MODEL, `${mimeType}\n${PROMPT}`, image), "invoice", () => askForReading(image, mimeType), parseInvoiceReading);
+}
+
+async function askForReading(image: Uint8Array, mimeType: string): Promise<string> {
+  const apiKey = anthropicApiKey();
 
   const data = Buffer.from(image).toString("base64");
 
@@ -52,5 +58,5 @@ export async function readInvoicePhoto(
   if (!response.ok) throw new Error(`Anthropic API error: ${response.status}`);
 
   const body = (await response.json()) as { content: { text: string }[] };
-  return parseInvoiceReading(body.content[0]?.text ?? "");
+  return body.content[0]?.text ?? "";
 }
