@@ -33,7 +33,7 @@ export function NavShell({ active, children }: { active?: NavKey; children: Reac
   const badges = useNavBadges();
   return (
     <div className="flex min-h-screen bg-white">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-1.5 border-r border-line px-4 py-7 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-1.5 border-r border-line px-4 pb-7 pt-9 md:flex">
         <div className="px-3.5 pb-5">
           <p className="text-eyebrow font-bold uppercase tracking-[0.12em] text-link">Stock Count</p>
           <p className="text-[22px] font-extrabold leading-[1.1] text-ink">Voice Stock Count</p>
