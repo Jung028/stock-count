@@ -23,7 +23,7 @@ export async function addCateringOrder(order: Omit<CateringOrder, "id" | "create
   const id = crypto.randomUUID();
   await sql`
     insert into catering_orders (id, order_ref, delivery_date, lines)
-    values (${id}, ${order.orderRef}, ${order.deliveryDate}, ${JSON.stringify(order.lines)}::jsonb)`;
+    values (${id}, ${order.orderRef}, ${order.deliveryDate}, (${JSON.stringify(order.lines)}::text)::jsonb)`;
   return id;
 }
 
