@@ -61,18 +61,10 @@ alter table drafts add column if not exists deleted_at timestamptz;
 alter table draft_lines add column if not exists price numeric;
 alter table draft_lines add column if not exists unit text;
 
--- Catering lids: saved orders and lid/container stock.
+-- Catering: uploaded orders (reshaped by 20261209000000_catering_extras.sql).
 create table if not exists catering_orders (
   id uuid primary key,
-  source text not null check (source in ('platters', 'boxes', 'buffet')),
   delivery_date date not null,
-  attendees integer,
-  reference text not null default '',
   lines jsonb not null,
   created_at timestamptz not null default now()
-);
-
-create table if not exists catering_stock (
-  item text primary key,
-  qty integer not null default 0 check (qty >= 0)
 );

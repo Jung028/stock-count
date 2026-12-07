@@ -9,6 +9,14 @@ export interface CatalogIngredient {
   measure: RecipeMeasure;
 }
 
+export interface CatalogExtra {
+  stockItemId: number;
+  name: string;
+  unit: string;
+  /** How many one serving uses. */
+  qty: number;
+}
+
 export interface CatalogSize {
   id: number;
   label: string;
@@ -23,6 +31,8 @@ export interface CatalogItem {
   yieldMl: number | null;
   sizes: CatalogSize[];
   ingredients: CatalogIngredient[];
+  /** Packaging and other non-food stock one serving uses, never scaled. */
+  extras: CatalogExtra[];
   soldLastWeek: number;
 }
 
@@ -33,6 +43,8 @@ export interface MenuItemInput {
   yieldMl: number | null;
   sizes: { label: string; ml: number | null }[];
   ingredients: { stockItemId: number; amount: number; measure: RecipeMeasure }[];
+  /** Left out: the item's extras stay as they are. */
+  extras?: { stockItemId: number; qty: number }[];
 }
 
 export interface CupSize {
