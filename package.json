@@ -28,6 +28,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "bun test --max-concurrency=1"
+    "test": "bun test --max-concurrency=1",
+    "seed:catering": "bun src/shared/infrastructure/seed-catering-menu.ts"
   }
 }
