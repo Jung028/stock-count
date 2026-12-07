@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cateringNeeds, matchDish, type CateringOrder } from "~/features/catering/domain/needs";
+import { cateringNeeds, matchDish, piecesOnHand, type CateringOrder } from "~/features/catering/domain/needs";
 
 const container = { stockItemId: 1, name: "650 container", unit: "each", qty: 1 };
 const lid = { stockItemId: 2, name: "650 lid", unit: "each", qty: 1 };
@@ -73,5 +73,16 @@ describe("matchDish", () => {
   test("matchDish ignores case and extra spaces", () => {
     expect(matchDish("  nasi  lemak (individual box) ", [{ id: 1, name: "Nasi Lemak (Individual Box)" }])).toBe(1);
     expect(matchDish("Fanta (375ML)", [{ id: 1, name: "Nasi Lemak (Individual Box)" }])).toBeNull();
+  });
+});
+
+describe("piecesOnHand", () => {
+  test("turns packs of pieces into pieces, leaves other items as counted", () => {
+    const onHand = piecesOnHand([
+      { id: 1, qty: 2, contentsMeasure: "each", contentsSize: 50 },
+      { id: 2, qty: 3, contentsMeasure: "ml", contentsSize: 1000 },
+      { id: 3, qty: 7, contentsMeasure: "each", contentsSize: 1 },
+    ]);
+    expect([...onHand]).toEqual([[1, 100], [2, 3], [3, 7]]);
   });
 });

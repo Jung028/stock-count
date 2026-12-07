@@ -62,3 +62,8 @@ export function cateringNeeds(
     noExtras: [...noExtras].map(([menuItemId, name]) => ({ menuItemId, name })),
   };
 }
+
+/** Stock on hand counted in pieces: an item counted in packs of N pieces gives qty × N. Extras are per piece. */
+export function piecesOnHand(rows: { id: number; qty: number; contentsMeasure: string; contentsSize: number }[]): Map<number, number> {
+  return new Map(rows.map((row) => [row.id, row.contentsMeasure === "each" ? row.qty * (row.contentsSize || 1) : row.qty]));
+}

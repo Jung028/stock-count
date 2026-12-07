@@ -193,20 +193,21 @@ export async function ingredientsForBatch(menuItemId: number, madeMl: number): P
   return scaled(await ingredientsOf(menuItemId), madeMl / Number(item.yield_ml), 0);
 }
 
-/** The extras one serving of this size uses, in stock units. Per serving: never scaled by ml. */
+/** The extras one serving of this size uses, in stock units (pieces turned into packs). Per serving: never scaled by ml. */
 export async function extrasForSize(menuItemSizeId: number): Promise<RecipeLineWithItem[]> {
   const rows = await sql`
-    select mx.stock_item_id, mx.qty, si.name, si.unit
+    select mx.stock_item_id, mx.qty, si.name, si.unit, si.contents_measure, si.contents_size
     from menu_item_sizes sz
     join menu_item_extras mx on mx.menu_item_id = sz.menu_item_id
     join stock_items si on si.id = mx.stock_item_id
     where sz.id = ${menuItemSizeId}
     order by mx.sort_order, mx.id`;
-  return rows.map((row: { stock_item_id: string; qty: string; name: string; unit: string }, index: number) => ({
+  return rows.map((row: { stock_item_id: string; qty: string; name: string; unit: string; contents_measure: ContentsMeasure; contents_size: string }, index: number) => ({
     id: -(index + 1),
     menuItemSizeId,
     stockItemId: Number(row.stock_item_id),
-    amount: Number(row.qty),
+    // qty is pieces; an item counted in packs of N pieces loses qty / N packs.
+    amount: toStockUnits(Number(row.qty), "each", { contentsMeasure: row.contents_measure, contentsSize: Number(row.contents_size) }) ?? Number(row.qty),
     stockItemName: row.name,
     unit: row.unit,
   }));

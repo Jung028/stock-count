@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { addCateringOrder, deleteCateringOrder, listCateringOrders } from "~/features/catering/infrastructure/catering-repository";
 import { readCateringPdf } from "~/features/catering/infrastructure/ai-catering-reader";
-import { cateringNeeds, matchDish, type CateringLine, type CateringOrder, type NeedsResult } from "~/features/catering/domain/needs";
+import { cateringNeeds, matchDish, piecesOnHand, type CateringLine, type CateringOrder, type NeedsResult } from "~/features/catering/domain/needs";
 import { listCatalog } from "~/features/menu/infrastructure/menu-catalog-repository";
 import { loadStockRows } from "./internal/stock-rows";
 import { localToday } from "./internal/local-today";
@@ -10,10 +10,9 @@ export type CateringData = { orders: CateringOrder[]; result: NeedsResult; menu:
 
 export const cateringDataServerFn = createServerFn({ method: "GET" }).handler(async (): Promise<CateringData> => {
   const [orders, catalog, stock] = await Promise.all([listCateringOrders(), listCatalog(), loadStockRows()]);
-  const onHand = new Map(stock.map((row) => [row.id, row.qty]));
   return {
     orders,
-    result: cateringNeeds(orders, catalog, onHand, localToday()),
+    result: cateringNeeds(orders, catalog, piecesOnHand(stock), localToday()),
     menu: catalog.map((item) => ({ id: item.id, name: item.name })),
   };
 });

@@ -61,3 +61,12 @@ test("a sale takes extras off stock", async () => {
   await logSale(Number(size.id), 3, recipeWithExtras, recordSale, add);
   expect((await onHand()).find((row) => row.itemId === container)?.qty).toBe(7);
 });
+
+test("extras of an item counted in packs come off as pieces", async () => {
+  const [row] = await sql`insert into stock_items (name, unit, contents_measure, contents_size) values ('Lid sleeve', 'sleeve', 'each', 50) returning id`;
+  const sleeve = Number(row.id);
+  const id = await saveMenuItem({ ...base, id: null, name: "Satay", extras: [{ stockItemId: sleeve, qty: 1 }] });
+  const [size] = await sql`select id from menu_item_sizes where menu_item_id = ${id}`;
+  const lines = await extrasForSize(Number(size.id));
+  expect(lines.map((line) => line.amount)).toEqual([0.02]);
+});
