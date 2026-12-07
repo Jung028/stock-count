@@ -48,6 +48,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-068 | 6 | Conversational phone UI | FR-37, FR-39 | feature/chat-ui | T-065 | blocked |
 | T-069 | 6 | Platform: cost tracker, budget guard, eval suite, PII redaction, audit log | NFR-16, NFR-17, NFR-18 | chore/agentic-platform | T-062, T-064 | blocked |
 | T-070 | 3 | Match the Voice Stock Prototype (design and interaction) | NFR-05 | feature/reference-ui | T-031 | done |
+| T-071 | 3 | Catering from an order PDF (per-dish extras) | FR-29 to FR-31 | feature/reference-ui | T-070 | done |
 
 Every feature task also needs: spec written, plan written, unit tests, integration test (see Definition of done). Track those in the task's own spec and plan files, not in this table.
 
@@ -310,3 +311,10 @@ Spec and plan written, branch merged by PR, unit and integration tests pass, lin
 - **Tests:** `docs/PARITY.md` lists 18 interactions; `tests/e2e/parity.test.ts` has one step each (P-01 to P-18), driving the real app in Chrome against `<db>_e2e`. Unit tests for the new rules; integration tests for the new writes.
 - **Done when:** every parity step passes and lint, typecheck, build and `bun run test` are green.
 - **Status note:** Done on `feature/reference-ui` (2026-12-07). Known gaps, as the prototype also has them: reading photos/PDFs needs the AI key or a PDF reader; Scan as you go is the prototype's fake-data demo.
+
+### T-071 Catering from an order PDF (per-dish extras)
+- **Goal:** Replace "Catering lids" with one Catering page: upload an order PDF and see the packaging and extras (containers, lids, cutlery…) to buy before the delivery date.
+- **Build:** Spec `docs/superpowers/specs/2026-12-07-catering-pdf-design.md`, plan `docs/superpowers/plans/2026-12-07-catering-pdf-plan.md`. New `menu_item_extras` table (per-serving stock a menu item uses); Menu item dialog gains a Packaging & extras editor; `catering/domain/needs.ts` multiplies order qty by extras and compares with stock; `ai-catering-reader.ts` reads the order summary and date (no customer data); logging a sale also takes the item's extras off stock. The old packing rules, `catering_stock` and the `cateringRules` setting are removed.
+- **Tests:** unit `catering-needs`, `ai-catering-reader`; integration `menu-extras` (incl. a sale using extras), `reference-ui-writes` (catering orders); parity P-15 rewritten for the new page.
+- **Done when:** lint, typecheck, build and `bun run test` are green and the page is checked in the browser at desktop and phone sizes.
+- **Status note:** Done on `feature/reference-ui` (2026-12-07). Reading the PDF needs the AI key, which the dev app does not have: the read was checked only up to its "needs the AI key" message; adding an order by hand was checked end to end.

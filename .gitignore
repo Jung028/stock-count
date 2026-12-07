@@ -13,3 +13,6 @@ src/routeTree.gen.ts
 .playwright-mcp
 .superpowers/
 .claude/worktrees/
+
+# Real customer order PDFs used for local testing: never commit.
+docs/Test Data/

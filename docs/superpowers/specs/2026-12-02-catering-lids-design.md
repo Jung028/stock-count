@@ -1,3 +1,5 @@
+> **Superseded** by `2026-12-07-catering-pdf-design.md` (T-071): the lid forecast and packing rules were removed.
+
 # Design: Catering lid forecast (T-022)
 
 ## Goal
