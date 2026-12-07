@@ -194,9 +194,11 @@ run("parity with the Voice Stock Prototype", () => {
     await toast("Order saved");
     await expect(page.locator('[data-catering-order="P15"]').innerText()).resolves.toMatch(/5 items/);
     await page.getByRole("region", { name: "Needs setting up" }).getByText("No extras set").waitFor();
+    await expect(page.getByRole("region", { name: "To buy" }).locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 5 tin/);
     await page.locator('[data-catering-order="P15"]').click();
-    await dialog().getByText("Nasi Lemak (Individual Box) × 5").waitFor();
-    await expect(dialog().locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 5 tin/);
+    await dialog().getByRole("button", { name: /Nasi Lemak \(Individual Box\) × 5/ }).click();
+    await dialog().getByRole("list", { name: "Nasi Lemak (Individual Box) uses" }).getByText("Condensed milk × 5 tin").waitFor();
+    await expect(dialog().getByLabel("Total for this order").locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 5 tin/);
     await dialog().getByRole("button", { name: "Close" }).first().click();
   });
 

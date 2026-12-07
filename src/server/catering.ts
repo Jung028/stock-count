@@ -1,27 +1,48 @@
 import { createServerFn } from "@tanstack/react-start";
 import { addCateringOrder, deleteCateringOrder, listCateringOrders } from "~/features/catering/infrastructure/catering-repository";
 import { readCateringPdf } from "~/features/catering/infrastructure/ai-catering-reader";
-import { cateringNeeds, matchDish, piecesOnHand, type CateringLine, type CateringOrder, type NeedsResult } from "~/features/catering/domain/needs";
-import { relinkOrders, orderReport, type OrderReport, type ReportStock } from "~/features/catering/domain/report";
+import { matchDish, type CateringLine, type CateringOrder } from "~/features/catering/domain/needs";
+import { relinkOrders, type ReportMenuItem, type ReportStock } from "~/features/catering/domain/report";
 import { portionOf } from "~/features/menu/domain/units";
-import { listCatalog } from "~/features/menu/infrastructure/menu-catalog-repository";
+import { listCatalog, saveMenuItem } from "~/features/menu/infrastructure/menu-catalog-repository";
 import { loadStockRows } from "./internal/stock-rows";
 import { localToday } from "./internal/local-today";
 
-export type CateringData = { orders: CateringOrder[]; result: NeedsResult; menu: { id: number; name: string }[]; reports: Record<string, OrderReport> };
+/** What the Catering page works from: it matches dishes and adds up totals itself, so the review updates as you type. */
+export type CateringData = {
+  orders: CateringOrder[];
+  menu: ReportMenuItem[];
+  stock: [number, ReportStock extends Map<number, infer V> ? V : never][];
+  today: string;
+};
 
 export const cateringDataServerFn = createServerFn({ method: "GET" }).handler(async (): Promise<CateringData> => {
   const [saved, catalog, stock] = await Promise.all([listCateringOrders(), listCatalog(), loadStockRows()]);
-  const orders = relinkOrders(saved, catalog);
-  const reportMenu = catalog.map((item) => ({ ...item, portion: portionOf(item.sizes[0]?.ml ?? null, item.yieldMl) }));
-  const reportStock: ReportStock = new Map(stock.map((row) => [row.id, { qty: row.qty, unit: row.unit, contentsMeasure: row.contentsMeasure, contentsSize: row.contentsSize }]));
   return {
-    orders,
-    result: cateringNeeds(orders, catalog, piecesOnHand(stock), localToday()),
-    menu: catalog.map((item) => ({ id: item.id, name: item.name })),
-    reports: Object.fromEntries(orders.map((order) => [order.id, orderReport(order, reportMenu, reportStock)])),
+    orders: relinkOrders(saved, catalog),
+    menu: catalog.map((item) => ({
+      id: item.id,
+      name: item.name,
+      portion: portionOf(item.sizes[0]?.ml ?? null, item.yieldMl),
+      ingredients: item.ingredients.map(({ stockItemId, name, amount, measure }) => ({ stockItemId, name, amount, measure })),
+      extras: item.extras,
+    })),
+    stock: stock.map((row) => [row.id, { qty: row.qty, unit: row.unit, contentsMeasure: row.contentsMeasure, contentsSize: row.contentsSize }]),
+    today: localToday(),
   };
 });
+
+/** Catering › Add to menu: a menu item named exactly as the dish (category "Catering"). Returns the existing one when the name is taken. */
+export const addCateringDishServerFn = createServerFn({ method: "POST" })
+  .validator((name: string) => {
+    if (!name.trim()) throw new Error("The dish needs a name");
+    return name.trim();
+  })
+  .handler(async ({ data }) => {
+    const existing = matchDish(data, await listCatalog());
+    if (existing !== null) return existing;
+    return saveMenuItem({ id: null, name: data, category: "Catering", yieldMl: null, sizes: [], ingredients: [], extras: [] });
+  });
 
 export type CateringReadOutcome =
   | { kind: "read"; orderRef: string; date: string; lines: CateringLine[] }
@@ -33,8 +54,7 @@ export const readCateringPdfServerFn = createServerFn({ method: "POST" })
     try {
       const base64 = data.file.slice(data.file.indexOf(",") + 1);
       const reading = await readCateringPdf(Buffer.from(base64, "base64"));
-      const menu = await listCatalog();
-      return { kind: "read", orderRef: reading.orderRef, date: reading.date, lines: reading.lines.map((line) => ({ ...line, menuItemId: matchDish(line.dish, menu) })) };
+      return { kind: "read", orderRef: reading.orderRef, date: reading.date, lines: reading.lines.map((line) => ({ ...line, menuItemId: null })) };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       return { kind: "error", message: message.includes("ANTHROPIC_API_KEY") ? "Reading files needs the AI key, which this app does not have yet." : message };
