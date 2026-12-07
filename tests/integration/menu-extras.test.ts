@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { sql, runMigrations } from "~/shared/infrastructure/db";
 import { extrasForSize, listCatalog, saveMenuItem } from "~/features/menu/infrastructure/menu-catalog-repository";
+import { recipeWithExtras } from "~/server/internal/recipe-with-extras";
+import { recordSale } from "~/features/sales/infrastructure/sale-repository";
+import { logSale } from "~/features/sales/application/log-sale";
+import { add, onHand } from "~/features/stock/infrastructure/movement-repository";
 
 let container: number;
 let lid: number;
@@ -48,4 +52,12 @@ test("extrasForSize returns per-serving qty regardless of size ml", async () => 
   const [size] = await sql`select id from menu_item_sizes where menu_item_id = ${id}`;
   const lines = await extrasForSize(Number(size.id));
   expect(lines.map((line) => [line.stockItemId, line.amount])).toEqual([[lid, 1]]);
+});
+
+test("a sale takes extras off stock", async () => {
+  const id = await saveMenuItem({ ...base, id: null, name: "Mee Goreng", extras: [{ stockItemId: container, qty: 1 }] });
+  const [size] = await sql`select id from menu_item_sizes where menu_item_id = ${id}`;
+  await add([{ itemId: container, change: 10, kind: "delivery" }]);
+  await logSale(Number(size.id), 3, recipeWithExtras, recordSale, add);
+  expect((await onHand()).find((row) => row.itemId === container)?.qty).toBe(7);
 });
