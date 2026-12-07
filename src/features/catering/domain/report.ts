@@ -20,7 +20,7 @@ export type ReportRow = { stockItemId: number; name: string; measure: ReportMeas
 
 export type DishStatus = "ok" | "not-on-menu" | "no-recipe";
 
-export type OrderReport = { dishes: { dish: string; qty: number; status: DishStatus }[]; ingredients: ReportRow[]; extras: ReportRow[] };
+export type OrderReport = { dishes: { dish: string; qty: number; status: DishStatus; rows: ReportRow[] }[]; ingredients: ReportRow[]; extras: ReportRow[] };
 
 /** Lines whose menu item is gone (or never matched) are matched again by dish name. */
 export function relinkOrders(orders: CateringOrder[], menu: { id: number; name: string }[]): CateringOrder[] {
@@ -43,37 +43,72 @@ function onHandIn(measure: ReportMeasure, item: ReportStock extends Map<number, 
   return item.contentsMeasure === measure ? item.qty * item.contentsSize : null;
 }
 
-/** Everything one catering order takes: recipe ingredients and extras, times each dish's qty, summed per stock item. */
+type Totals = Map<string, ReportRow>;
+
+function addTo(rows: Totals, stock: ReportStock, stockItemId: number, name: string, measure: ReportMeasure, amount: number): string {
+  const key = `${stockItemId}:${measure}`;
+  const row = rows.get(key) ?? { stockItemId, name, measure, unit: stock.get(stockItemId)?.unit ?? "", need: 0, have: null, short: null };
+  row.need += amount;
+  rows.set(key, row);
+  return key;
+}
+
+/** Adds what `qty` of a menu item uses: recipe ingredients into `ingredients`, extras into `extras`. Returns the keys it touched. */
+function addDish(item: ReportMenuItem, qty: number, stock: ReportStock, ingredients: Totals, extras: Totals): string[] {
+  const keys: string[] = [];
+  for (const ingredient of item.ingredients) {
+    const { measure, factor } = family(ingredient.measure);
+    keys.push(addTo(ingredients, stock, ingredient.stockItemId, ingredient.name, measure, ingredient.amount * factor * item.portion * qty));
+  }
+  for (const extra of item.extras) keys.push(addTo(extras, stock, extra.stockItemId, extra.name, "each", extra.qty * qty));
+  return keys;
+}
+
+function finish(rows: Totals, stock: ReportStock): ReportRow[] {
+  return [...rows.values()].map((row) => {
+    const item = stock.get(row.stockItemId);
+    const have = item ? onHandIn(row.measure, item) : null;
+    return { ...row, have, short: have === null ? null : Math.max(0, row.need - have) };
+  });
+}
+
+/** Everything one catering order takes: per dish, and in total (recipe ingredients and extras × qty, summed per stock item). */
 export function orderReport(order: CateringOrder, menu: ReportMenuItem[], stock: ReportStock): OrderReport {
   const byId = new Map(menu.map((item) => [item.id, item]));
-  const ingredients = new Map<string, ReportRow>();
-  const extras = new Map<string, ReportRow>();
-
-  function add(rows: Map<string, ReportRow>, stockItemId: number, name: string, measure: ReportMeasure, amount: number) {
-    const key = `${stockItemId}:${measure}`;
-    const row = rows.get(key) ?? { stockItemId, name, measure, unit: stock.get(stockItemId)?.unit ?? "", need: 0, have: null, short: null };
-    row.need += amount;
-    rows.set(key, row);
-  }
+  const ingredients: Totals = new Map();
+  const extras: Totals = new Map();
 
   const dishes = order.lines.map((line) => {
     const item = line.menuItemId === null ? undefined : byId.get(line.menuItemId);
-    if (!item) return { dish: line.dish, qty: line.qty, status: "not-on-menu" as const };
-    for (const ingredient of item.ingredients) {
-      const { measure, factor } = family(ingredient.measure);
-      add(ingredients, ingredient.stockItemId, ingredient.name, measure, ingredient.amount * factor * item.portion * line.qty);
-    }
-    for (const extra of item.extras) add(extras, extra.stockItemId, extra.name, "each", extra.qty * line.qty);
+    if (!item) return { dish: line.dish, qty: line.qty, status: "not-on-menu" as const, rows: [] };
+    addDish(item, line.qty, stock, ingredients, extras);
+    const own: Totals = new Map();
+    const ownExtras: Totals = new Map();
+    addDish(item, line.qty, stock, own, ownExtras);
     const status: DishStatus = item.ingredients.length === 0 && item.extras.length === 0 ? "no-recipe" : "ok";
-    return { dish: line.dish, qty: line.qty, status };
+    return { dish: line.dish, qty: line.qty, status, rows: [...finish(own, stock), ...finish(ownExtras, stock)] };
   });
 
-  const finish = (rows: Map<string, ReportRow>) =>
-    [...rows.values()].map((row) => {
-      const item = stock.get(row.stockItemId);
-      const have = item ? onHandIn(row.measure, item) : null;
-      return { ...row, have, short: have === null ? null : Math.max(0, row.need - have) };
-    });
+  return { dishes, ingredients: finish(ingredients, stock), extras: finish(extras, stock) };
+}
 
-  return { dishes, ingredients: finish(ingredients), extras: finish(extras) };
+/** What to buy for every order dated today or later: one row per stock item, with the earliest date it is needed by. */
+export function toBuy(orders: CateringOrder[], menu: ReportMenuItem[], stock: ReportStock, today: string): (ReportRow & { by: string })[] {
+  const byId = new Map(menu.map((item) => [item.id, item]));
+  const totals: Totals = new Map();
+  const by = new Map<string, string>();
+  for (const order of orders) {
+    if (order.deliveryDate < today) continue;
+    for (const line of order.lines) {
+      const item = line.menuItemId === null ? undefined : byId.get(line.menuItemId);
+      if (!item) continue;
+      for (const key of addDish(item, line.qty, stock, totals, totals)) {
+        const earliest = by.get(key);
+        if (earliest === undefined || order.deliveryDate < earliest) by.set(key, order.deliveryDate);
+      }
+    }
+  }
+  return finish(totals, stock)
+    .map((row) => ({ ...row, by: by.get(`${row.stockItemId}:${row.measure}`)! }))
+    .sort((a, b) => a.by.localeCompare(b.by) || a.name.localeCompare(b.name));
 }
