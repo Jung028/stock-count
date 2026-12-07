@@ -50,7 +50,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className={`flex max-h-[90vh] w-full animate-rise-in flex-col gap-[18px] overflow-auto rounded-[20px] bg-white p-5 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:p-7 ${
+        className={`flex max-h-[90vh] w-full animate-rise-in flex-col gap-[18px] overflow-auto [&>*]:shrink-0 rounded-[20px] bg-white p-5 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:p-7 ${
           wide ? "max-w-[860px]" : "max-w-[560px]"
         }`}
       >
