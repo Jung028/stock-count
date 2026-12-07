@@ -47,3 +47,21 @@ The Claude API takes text and images, not audio. The Claude app does voice by tu
 - **Autonomous Correction:** when a test fails, the AI sees the output straight away and fixes its own mistake, so the user always comes back to a passing state.
 
 This project has no such hook configured yet, so the requirement is still outstanding. Until it is set up, every task runs the gate by hand: typecheck, lint, test, build.
+
+## Addendum (2026-12-08): hearing with Whisper on the Mac
+
+Approved by the user ("continue") after a phone test: the browser recognizer heard "Hainanese chicken rice" as "I need chicken rice". A local test on the Mac with whisper.cpp `large-v3-turbo` (q5_0) gave "Haiannese Chicken Rice", with "Kopi Powder" and "Teh Peng" correct when the names were given as hints. It took about 5 s for 8 s of speech.
+
+1. **Recording.**
+   - While listening, the phone also records the audio (`MediaRecorder`).
+   - The browser recognizer still runs alongside, only to show live words.
+   - If the two can't share the microphone, the preview is dropped but the recording carries on.
+   - If recording isn't possible, listening works as before, with the recognizer only.
+2. **Hearing.**
+   - On Stop, the recording goes to the server (as a data URL, the same way PDFs go).
+   - The server sends it to `whisper-server` at `WHISPER_URL` (default `http://127.0.0.1:8178`; an empty value turns Whisper off), with a hint: the stock names, their other names, the menu names and the catering names, up to 800 characters.
+   - Silence markers such as `[BLANK_AUDIO]` are removed.
+3. **Fallback.** If Whisper isn't running, fails or hears nothing, the recognizer's words are used.
+4. **Swappable.** The hearing step is a `Transcriber` function, so a paid service can replace it by changing one setting.
+5. **Running it.** `bun run whisper` starts `whisper-server` with the model from `WHISPER_MODEL` (default `~/models/whisper/ggml-large-v3-turbo-q5_0.bin`) and `--convert`, which uses ffmpeg for phone audio formats.
+6. **Tests.** The e2e server sets `WHISPER_URL=""`, so tests never depend on Whisper.
