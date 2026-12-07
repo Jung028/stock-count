@@ -5,6 +5,8 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  // The parity test runs a second dev server next to yours; a separate cache stops the two fighting.
+  cacheDir: process.env.VITE_CACHE_DIR ?? "node_modules/.vite",
   plugins: [tanstackStart(), viteReact(), tailwindcss()],
   resolve: {
     // Mirrors tsconfig.json's "~/*" -> "src/*" path. The production build's

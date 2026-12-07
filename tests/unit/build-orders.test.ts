@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, setSystemTime, test } from "bun:test";
 import { buildOrders } from "~/features/orders/application/build-orders";
 import type { LowStockRow, Supplier } from "~/features/orders/domain/types";
 
@@ -53,4 +53,14 @@ test("a negative fill-to-target (misconfigured threshold above target) never goe
   expect(messages).toHaveLength(1);
   expect(messages[0]!.lines).toHaveLength(1);
   expect(messages[0]!.lines[0]!.quantity).toBe(0);
+});
+
+test("the message date is the shop's day in Sydney, not UTC's", async () => {
+  setSystemTime(new Date("2026-12-06T22:00:00Z")); // 9am on 7 Dec in Sydney
+  try {
+    const [message] = await buildOrders(async () => rows, async () => suppliers);
+    expect(message?.date).toBe("2026-12-07");
+  } finally {
+    setSystemTime();
+  }
 });

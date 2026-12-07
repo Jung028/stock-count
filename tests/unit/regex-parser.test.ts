@@ -31,4 +31,12 @@ describe("parseTextRegex", () => {
   test("an empty string returns no lines", () => {
     expect(parseTextRegex("")).toEqual([]);
   });
+
+  test("the prototype's way: name first, then how many and the unit", () => {
+    expect(parseTextRegex("kopi powder, sixteen packs")).toEqual([{ name: "kopi powder", quantity: 16, unit: "pack" }]);
+    expect(parseTextRegex("condensed milk 5 tins. fresh milk twenty four cartons")).toEqual([
+      { name: "condensed milk", quantity: 5, unit: "tin" },
+      { name: "fresh milk", quantity: 24, unit: "carton" },
+    ]);
+  });
 });

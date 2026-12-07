@@ -1,208 +1,248 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { addItem, addSize, listItems, setRecipe } from "~/features/menu/infrastructure/menu-repository";
-import { list as listStockItems } from "~/features/stock/infrastructure/stock-item-repository";
-import type { MenuItemWithSizes, NewRecipeLine } from "~/features/menu/domain/types";
-import type { StockItem } from "~/features/stock/domain/types";
-
-const listItemsServerFn = createServerFn({ method: "GET" }).handler(async () => {
-  const [menuItems, stockItems] = await Promise.all([listItems(), listStockItems()]);
-  return { menuItems, stockItems };
-});
-
-const addItemServerFn = createServerFn({ method: "POST" })
-  .validator((name: string) => name)
-  .handler(async ({ data: name }) => addItem(name));
-
-const addSizeServerFn = createServerFn({ method: "POST" })
-  .validator((data: { menuItemId: number; label: string; sortOrder: number }) => data)
-  .handler(async ({ data }) => addSize(data.menuItemId, data.label, data.sortOrder));
-
-const saveRecipeServerFn = createServerFn({ method: "POST" })
-  .validator((data: { menuItemSizeId: number; lines: NewRecipeLine[] }) => data)
-  .handler(async ({ data }) => setRecipe(data.menuItemSizeId, data.lines));
+import { NavShell, PageBody } from "~/components/nav-shell";
+import { IconTile, PageHeader, Pill, SearchField, Segmented, StatCard } from "~/components/ui/controls";
+import { Dialog } from "~/components/ui/dialog";
+import { Icon } from "~/components/ui/icons";
+import { useToast } from "~/components/ui/toast";
+import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
+import { useOpenFlow } from "~/components/flows/flow-host";
+import { TextButton } from "~/components/flows/parts";
+import { addCategoryServerFn, deleteMenuItemServerFn, menuDataServerFn } from "~/server/menu";
+import { formatMl } from "~/features/menu/domain/units";
+import type { CatalogItem } from "~/features/menu/domain/catalog";
 
 export const Route = createFileRoute("/menu")({
   component: MenuPage,
-  loader: () => listItemsServerFn(),
+  loader: () => menuDataServerFn(),
 });
 
+type MenuData = Awaited<ReturnType<typeof menuDataServerFn>>;
+
+function ingredientText(line: CatalogItem["ingredients"][number]): string {
+  return `${line.name} ${+line.amount.toFixed(2)} ${line.measure === "unit" ? line.unit : line.measure}`;
+}
+
 function MenuPage() {
-  const { menuItems, stockItems } = Route.useLoaderData() as {
-    menuItems: MenuItemWithSizes[];
-    stockItems: StockItem[];
-  };
+  const data = Route.useLoaderData() as MenuData;
   const router = useRouter();
-  const [newItemName, setNewItemName] = useState("");
-  const [newSizeLabel, setNewSizeLabel] = useState<Record<number, string>>({});
-  const [draftLines, setDraftLines] = useState<Record<number, NewRecipeLine[]>>({});
-  const [pickStockItemId, setPickStockItemId] = useState<Record<number, number>>({});
-  const [pickAmount, setPickAmount] = useState<Record<number, string>>({});
-  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  const openFlow = useOpenFlow();
+  const categories = data.categories;
+  const [tab, setTab] = useState<string>(categories[0] ?? "All");
+  const [query, setQuery] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
+  const [selected, setSelected] = useState<number[] | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
 
-  async function refresh() {
+  const activeTab = tab === "All" || categories.includes(tab) ? tab : "All";
+  const shown = data.catalog.filter((item) => (activeTab === "All" || item.category === activeTab) && item.name.toLowerCase().includes(query.toLowerCase()));
+  const sold = data.catalog.reduce((sum, item) => sum + item.soldLastWeek, 0);
+  const total = data.catalog.length;
+  const openItem = data.catalog.find((item) => item.id === open) ?? null;
+
+  async function saveCategory() {
+    const name = newCategory.trim();
+    if (name) {
+      await addCategoryServerFn({ data: name });
+      await router.invalidate();
+      setTab(categories.find((category) => category.toLowerCase() === name.toLowerCase()) ?? name);
+    }
+    setAddingCategory(false);
+    setNewCategory("");
+  }
+
+  function toggle(id: number) {
+    setSelected((before) => (before === null ? null : before.includes(id) ? before.filter((entry) => entry !== id) : [...before, id]));
+  }
+
+  async function remove(item: CatalogItem) {
+    const deleted = await deleteMenuItemServerFn({ data: item.id });
+    if (!deleted) {
+      toast(`${item.name} has sales, so it is kept.`);
+      return;
+    }
+    setOpen(null);
     await router.invalidate();
-  }
-
-  async function handleAddItem() {
-    if (newItemName.trim() === "") return;
-    setBusy(true);
-    await addItemServerFn({ data: newItemName.trim() });
-    setNewItemName("");
-    setBusy(false);
-    await refresh();
-  }
-
-  async function handleAddSize(menuItemId: number, sortOrder: number) {
-    const label = (newSizeLabel[menuItemId] ?? "").trim();
-    if (label === "") return;
-    setBusy(true);
-    await addSizeServerFn({ data: { menuItemId, label, sortOrder } });
-    setNewSizeLabel((prev) => ({ ...prev, [menuItemId]: "" }));
-    setBusy(false);
-    await refresh();
-  }
-
-  function handleAddLine(sizeId: number) {
-    const stockItemId = pickStockItemId[sizeId];
-    const amount = Number(pickAmount[sizeId]);
-    if (!stockItemId || !(amount > 0)) return;
-    setDraftLines((prev) => ({
-      ...prev,
-      [sizeId]: [...(prev[sizeId] ?? []), { stockItemId, amount }],
-    }));
-    setPickAmount((prev) => ({ ...prev, [sizeId]: "" }));
-  }
-
-  async function handleSaveRecipe(sizeId: number) {
-    const lines = draftLines[sizeId] ?? [];
-    if (lines.length === 0) return;
-    setBusy(true);
-    await saveRecipeServerFn({ data: { menuItemSizeId: sizeId, lines } });
-    setDraftLines((prev) => ({ ...prev, [sizeId]: [] }));
-    setBusy(false);
-    await refresh();
+    toast(`${item.name} deleted`);
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col gap-4 p-6">
-      <header className="flex flex-col gap-1">
-        <p className="text-eyebrow font-bold uppercase tracking-wide text-link">MENU</p>
-        <h1 className="text-title font-extrabold text-ink">Menu</h1>
-        <p className="text-sub text-muted">Drinks, sizes and recipes.</p>
-      </header>
+    <NavShell active="menu">
+      <PageBody>
+        <PageHeader
+          eyebrow="Recipes"
+          title="Menu"
+          subtitle="Every drink and what goes in it."
+          actions={
+            <>
+              <button type="button" className={outlinedAction} onClick={() => openFlow("import")}>
+                <Icon name="up" size={18} />
+                Import menu
+              </button>
+              <button type="button" className={outlinedAction} onClick={() => openFlow("menu-add")}>
+                <Icon name="plus" size={18} />
+                Add item
+              </button>
+              <button type="button" className={mainActionSmall} onClick={() => openFlow("sale")}>
+                <Icon name="plus" size={18} />
+                Log sale
+              </button>
+            </>
+          }
+        />
 
-      <ul className="flex flex-col gap-4">
-        {menuItems.map((item) => (
-          <li key={item.id} className="flex flex-col gap-3 rounded-2xl border border-line p-3">
-            <p className="text-[17px] font-bold text-ink">{item.name}</p>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+          <StatCard label="Recipes ready" value={`${total} / ${total}`} note={total ? "All can be tracked" : "No recipes yet"} tone="ok" />
+          <StatCard label="Sold last week" value={sold} note={total ? "last week" : "No sales yet"} />
+        </div>
 
-            {item.sizes.map((size) => (
-              <div key={size.id} className="flex flex-col gap-2 rounded-xl bg-soft p-3">
-                <p className="text-sub font-bold text-ink">
-                  {size.label} — {size.recipe.length} ingredient{size.recipe.length === 1 ? "" : "s"}
-                </p>
-                {size.recipe.map((line) => (
-                  <p key={line.id} className="text-hint text-muted">
-                    {line.amount} {line.unit} {line.stockItemName}
-                  </p>
-                ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Segmented label="Category" value={activeTab} onChange={setTab} options={[...categories, "All"].map((category) => ({ value: category, label: category }))} />
+            {addingCategory ? (
+              <>
+                <input
+                  className="h-11 w-40 rounded-xl border border-edge px-3"
+                  placeholder="New category"
+                  aria-label="New category"
+                  autoFocus
+                  value={newCategory}
+                  onChange={(event) => setNewCategory(event.target.value)}
+                  onKeyDown={(event) => event.key === "Enter" && saveCategory()}
+                />
+                <button type="button" className={mainActionSmall} onClick={saveCategory}>Add</button>
+                <button type="button" className={outlinedActionSmall} onClick={() => setAddingCategory(false)}>Cancel</button>
+              </>
+            ) : (
+              <button type="button" className={outlinedActionSmall} aria-label="Add category" onClick={() => setAddingCategory(true)}>
+                <Icon name="plus" size={14} />
+                Category
+              </button>
+            )}
+            <button type="button" className={outlinedActionSmall} onClick={() => setSelected(selected ? null : [])}>
+              {selected ? "Done selecting" : "Select"}
+            </button>
+          </div>
+          <SearchField value={query} onChange={setQuery} placeholder="Search drinks" />
+        </div>
 
-                <div className="flex gap-2">
-                  <select
-                    className="h-11 flex-1 rounded-xl border border-edge bg-white px-2"
-                    value={pickStockItemId[size.id] ?? ""}
-                    onChange={(e) =>
-                      setPickStockItemId((prev) => ({ ...prev, [size.id]: Number(e.target.value) }))
-                    }
-                    aria-label={`Stock item for ${size.label}`}
-                  >
-                    <option value="" disabled>
-                      {stockItems.length === 0 ? "No stock items yet" : "Choose an item"}
-                    </option>
-                    {stockItems.map((stockItem) => (
-                      <option key={stockItem.id} value={stockItem.id}>
-                        {stockItem.name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    className="h-11 w-16 rounded-xl border border-edge px-2"
-                    value={pickAmount[size.id] ?? ""}
-                    onChange={(e) => setPickAmount((prev) => ({ ...prev, [size.id]: e.target.value }))}
-                    aria-label={`Amount for ${size.label}`}
-                  />
-                  <button
-                    type="button"
-                    className="h-11 rounded-full border border-edge px-3 font-medium text-ink"
-                    onClick={() => handleAddLine(size.id)}
-                  >
-                    Add line
-                  </button>
-                </div>
-
-                {(draftLines[size.id]?.length ?? 0) > 0 && (
-                  <>
-                    <p className="text-hint text-muted">
-                      {draftLines[size.id]?.length} line(s) not yet saved.
-                    </p>
-                    <button
-                      type="button"
-                      className="h-11 rounded-full bg-ink px-3 font-medium text-white disabled:opacity-50"
-                      onClick={() => handleSaveRecipe(size.id)}
-                      disabled={busy}
-                    >
-                      Save recipe
-                    </button>
-                  </>
-                )}
-              </div>
-            ))}
-
-            <div className="flex gap-2">
-              <input
-                className="h-11 flex-1 rounded-xl border border-edge px-2"
-                placeholder="Size name"
-                value={newSizeLabel[item.id] ?? ""}
-                onChange={(e) => setNewSizeLabel((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                aria-label={`New size for ${item.name}`}
-              />
+        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="hidden h-11 grid-cols-[2.4fr_1.2fr_1fr_1.3fr_24px] items-center gap-4 border-b border-line px-5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted md:grid">
+            <span>Drink</span>
+            <span>Category</span>
+            <span>Sales</span>
+            <span>Status</span>
+            <span />
+          </div>
+          {shown.length === 0 && <p className="p-5 text-muted">{total ? "No drinks match." : "No menu yet. Tap Import menu or Add item."}</p>}
+          {shown.map((item) => {
+            const isSelected = selected?.includes(item.id) ?? false;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-menu-row={item.name}
+                aria-pressed={selected ? isSelected : undefined}
+                onClick={() => (selected ? toggle(item.id) : setOpen(item.id))}
+                className="grid h-[60px] w-full grid-cols-[1fr_auto_20px] items-center gap-4 border-b border-line px-5 text-left text-[16px] last:border-b-0 hover:bg-soft md:grid-cols-[2.4fr_1.2fr_1fr_1.3fr_24px]"
+              >
+                <span className="flex min-w-0 items-center gap-3 font-semibold">
+                  {selected && (
+                    <span aria-hidden className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[7px] border-2 border-ink ${isSelected ? "bg-ink text-white" : "bg-white"}`}>
+                      {isSelected && <Icon name="check" size={14} />}
+                    </span>
+                  )}
+                  <IconTile name="menu" size={36} />
+                  <span className="truncate">{item.name}</span>
+                </span>
+                <span className="hidden text-muted md:block">{item.category ?? ""}</span>
+                <span className="hidden md:block">
+                  {item.soldLastWeek} <span className="text-muted">last wk</span>
+                </span>
+                <Pill tone="ok">Recipe ready</Pill>
+                <span className="text-muted">{!selected && <Icon name="chev" size={18} />}</span>
+              </button>
+            );
+          })}
+        </div>
+        {selected && (
+          <div className="sticky bottom-[78px] mt-3 flex items-center justify-between gap-3 rounded-[18px] border border-line bg-white px-3 py-2.5 shadow-[0_8px_24px_rgba(10,10,10,0.12)] md:bottom-4">
+            <button type="button" className={outlinedActionSmall} onClick={() => setSelected(selected.length === shown.length && shown.length ? [] : shown.map((item) => item.id))}>
+              {selected.length === shown.length && shown.length ? "Clear all" : "Select all"}
+            </button>
+            <span className="text-muted">{selected.length} selected</span>
+            <button
+              type="button"
+              className={mainActionSmall}
+              disabled={selected.length === 0}
+              onClick={() => {
+                openFlow({ key: "import", editIds: selected });
+                setSelected(null);
+              }}
+            >
+              <Icon name="edit" size={16} />
+              Edit {selected.length > 1 ? `${selected.length} recipes` : "recipe"}
+            </button>
+          </div>
+        )}
+      </PageBody>
+      {openItem && (
+        <Dialog
+          title={openItem.name}
+          subtitle={<Pill tone="ok">Recipe ready</Pill>}
+          onClose={() => setOpen(null)}
+          footer={
+            <>
+              <TextButton danger onClick={() => remove(openItem)}>Delete</TextButton>
+              <button type="button" className={outlinedAction} onClick={() => toast("History opens here")}>History</button>
               <button
                 type="button"
-                className="h-11 rounded-full border border-edge px-3 font-medium text-ink disabled:opacity-50"
-                onClick={() => handleAddSize(item.id, item.sizes.length)}
-                disabled={busy}
+                className={mainActionSmall}
+                onClick={() => {
+                  setOpen(null);
+                  openFlow({ key: "import", editIds: [openItem.id] });
+                }}
               >
-                Add size
+                <Icon name="edit" size={16} />
+                Edit recipe
               </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex gap-2 rounded-2xl bg-soft p-3">
-        <input
-          className="h-12 flex-1 rounded-xl border border-edge bg-white px-3"
-          value={newItemName}
-          onChange={(e) => setNewItemName(e.target.value)}
-          placeholder="Flat white"
-          aria-label="New menu item name"
-        />
-        <button
-          type="button"
-          className="h-12 rounded-full bg-ink px-4 font-medium text-white disabled:opacity-50"
-          onClick={handleAddItem}
-          disabled={busy || newItemName.trim() === ""}
+            </>
+          }
         >
-          Add item
-        </button>
-      </div>
-
-      <Link to="/" className="text-link underline">
-        Back
-      </Link>
-    </main>
+          <StatCard label="Sold last week" value={openItem.soldLastWeek} />
+          {openItem.yieldMl !== null && (
+            <div>
+              <div className="mb-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-muted">Sizes</div>
+              <div className="rounded-2xl border border-line p-5">
+                Recipe makes {formatMl(openItem.yieldMl)}
+                {openItem.sizes.filter((size) => size.ml !== null).map((size) => (
+                  <span key={size.id}>
+                    <br />
+                    {size.label} · {size.ml} ml
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <div>
+            <div className="mb-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-muted">Ingredients{openItem.yieldMl !== null ? ` (for ${formatMl(openItem.yieldMl)})` : ""}</div>
+            <div className="rounded-2xl border border-line p-5">
+              {openItem.ingredients.length === 0 ? (
+                <span className="text-muted">No ingredients yet.</span>
+              ) : (
+                openItem.ingredients.map((line, index) => (
+                  <span key={index}>
+                    {index > 0 && <br />}
+                    {ingredientText(line)}
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </NavShell>
   );
 }

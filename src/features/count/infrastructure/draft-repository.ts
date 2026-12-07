@@ -9,6 +9,8 @@ interface DraftLineRow {
   pack_size: string;
   resolution: Resolution;
   skipped: boolean;
+  price: string | null;
+  unit: string | null;
 }
 
 function toDraftLine(row: DraftLineRow): DraftLine {
@@ -20,6 +22,8 @@ function toDraftLine(row: DraftLineRow): DraftLine {
     packSize: Number(row.pack_size),
     resolution: row.resolution,
     skipped: row.skipped,
+    ...(row.price !== null && { price: Number(row.price) }),
+    ...(row.unit !== null && { unit: row.unit }),
   };
 }
 
@@ -42,6 +46,8 @@ export async function save(draft: NewDraft): Promise<void> {
         pack_size: line.packSize,
         resolution: line.resolution,
         skipped: line.skipped,
+        price: line.price ?? null,
+        unit: line.unit ?? null,
       })),
     )}
   `;
@@ -59,4 +65,28 @@ export async function get(id: string): Promise<Draft | null> {
     status: draftRow.status,
     createdAt: draftRow.created_at,
   };
+}
+
+export interface ConfirmedDraftSummary {
+  id: string;
+  date: string | null;
+  confirmedAt: Date;
+  lineCount: number;
+}
+
+export async function listConfirmed(source: "count" | "invoice", limit = 50): Promise<ConfirmedDraftSummary[]> {
+  const rows = await sql`
+    select d.id, d.date, coalesce(d.confirmed_at, d.created_at) as confirmed_at, count(l.id)::int as line_count
+    from drafts d left join draft_lines l on l.draft_id = d.id and not l.skipped
+    where d.status = 'confirmed' and d.source = ${source} and d.deleted_at is null
+    group by d.id
+    order by confirmed_at desc
+    limit ${limit}
+  `;
+  return rows.map((row: { id: string; date: Date | null; confirmed_at: Date; line_count: number }) => ({
+    id: row.id,
+    date: row.date === null ? null : row.date.toISOString().slice(0, 10),
+    confirmedAt: row.confirmed_at,
+    lineCount: row.line_count,
+  }));
 }

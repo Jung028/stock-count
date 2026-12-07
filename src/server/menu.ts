@@ -1,0 +1,49 @@
+import { createServerFn } from "@tanstack/react-start";
+import {
+  addCategory, deleteCupSize, deleteMenuItem, listCatalog, listCategories, listCupSizes, saveCupSize,
+} from "~/features/menu/infrastructure/menu-catalog-repository";
+import { loadStockRows } from "./internal/stock-rows";
+import { saveDraftMenu, type DraftMenuItem } from "./internal/save-draft-menu";
+
+export type { DraftIngredient, DraftMenuItem } from "./internal/save-draft-menu";
+
+export const menuDataServerFn = createServerFn({ method: "GET" }).handler(async () => {
+  const [catalog, categories, cups, stock] = await Promise.all([listCatalog(), listCategories(), listCupSizes(), loadStockRows()]);
+  return { catalog, categories, cups, stock: stock.map((row) => ({ id: row.id, name: row.name, unit: row.unit, qty: row.qty, otherNames: row.otherNames })) };
+});
+
+export const saveMenuServerFn = createServerFn({ method: "POST" })
+  .validator((items: DraftMenuItem[]) => {
+    for (const item of items) {
+      if (item.ingredients.some((line) => line.name.trim() && !(line.amount >= 0))) throw new Error("Amounts can't be negative.");
+    }
+    return items;
+  })
+  .handler(({ data }) => saveDraftMenu(data));
+
+export const deleteMenuItemServerFn = createServerFn({ method: "POST" })
+  .validator((id: number) => id)
+  .handler(({ data }) => deleteMenuItem(data));
+
+export const addCategoryServerFn = createServerFn({ method: "POST" })
+  .validator((name: string) => {
+    if (!name.trim()) throw new Error("Add a category name");
+    return name.trim();
+  })
+  .handler(({ data }) => addCategory(data));
+
+export const saveCupServerFn = createServerFn({ method: "POST" })
+  .validator((cup: { id: number | null; name: string; ml: number }) => {
+    if (!cup.name.trim() || !(cup.ml > 0)) throw new Error("Add a name and the size");
+    return { ...cup, name: cup.name.trim() };
+  })
+  .handler(async ({ data }) => {
+    if ((await listCupSizes()).some((cup) => cup.id !== data.id && cup.name.toLowerCase() === data.name.toLowerCase())) throw new Error("That size already exists");
+    await saveCupSize(data);
+  });
+
+export const deleteCupServerFn = createServerFn({ method: "POST" })
+  .validator((id: number) => id)
+  .handler(({ data }) => deleteCupSize(data));
+
+export const categoriesServerFn = createServerFn({ method: "GET" }).handler(() => listCategories());

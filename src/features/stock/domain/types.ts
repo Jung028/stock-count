@@ -22,6 +22,10 @@ export interface DraftLine {
   packSize: number;
   resolution: Resolution;
   skipped: boolean;
+  /** Invoice lines only: price of one, as on the invoice. */
+  price?: number | null;
+  /** Invoice lines only: what the supplier sells it as (carton, box). */
+  unit?: string | null;
 }
 
 export interface NewDraft {
