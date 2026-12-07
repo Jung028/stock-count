@@ -9,7 +9,7 @@ Done means: every interaction listed in `docs/PARITY.md` has a passing step in `
 - **Menu model** follows the prototype: a menu item has a category, an optional "recipe makes" amount (ml), sizes with ml, and one ingredient list. Each ingredient has its own measure (g, kg, ml, L, each, or the stock unit) and is converted to stock units when stock comes off. Existing per-size recipes keep working; `getRecipeForSize` scales the batch recipe when a size has no recipe of its own, so `logSale` does not change.
 - **Dialogs**: count, invoice, sale, order, import and scan open over the current screen through a `?flow=` search value, so the phone's Back button closes them. `/count`, `/invoice` and `/log-sale` redirect to Home with that flow open.
 - **Scan as you go** copies the prototype exactly, including its "Draft design, fake data" label, because the prototype itself has no real backend for it.
-- **Catering lids** uses the existing catering domain (`forecastLids`, `suggestOrder`, default rules); orders and lid stock are saved.
+- **Catering lids** follows the prototype's own packing model (packing items; unit, per-headcount, band and option rules per order type), ported as `src/features/catering/domain/packing.ts`, because the older `forecastLids` model has no lids-as-items, headcount or option rules. Orders, stock and edited rules are saved. *(Changed during build.)*
 
 ## Steps (test first in each)
 1. **Harness**: `tests/e2e/harness.ts` (server, Chrome, seed) + first parity step (tabs and badges). Run: `bun run test`.

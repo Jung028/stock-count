@@ -47,6 +47,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-067 | 6 | Read invoice/menu via agent readers, dedupe by content | FR-40 | feature/agent-readers | T-015, T-020 | blocked |
 | T-068 | 6 | Conversational phone UI | FR-37, FR-39 | feature/chat-ui | T-065 | blocked |
 | T-069 | 6 | Platform: cost tracker, budget guard, eval suite, PII redaction, audit log | NFR-16, NFR-17, NFR-18 | chore/agentic-platform | T-062, T-064 | blocked |
+| T-070 | 3 | Match the Voice Stock Prototype (design and interaction) | NFR-05 | feature/reference-ui | T-031 | done |
 
 Every feature task also needs: spec written, plan written, unit tests, integration test (see Definition of done). Track those in the task's own spec and plan files, not in this table.
 
@@ -302,3 +303,10 @@ All ten tasks below come from reviewing Adam's "Voice Stock Count" architecture 
 
 ## Definition of done
 Spec and plan written, branch merged by PR, unit and integration tests pass, lint and typecheck pass, contracts updated, requirement and task rows updated, progress and log lines added.
+
+### T-070 Match the Voice Stock Prototype (design and interaction)
+- **Goal:** The app looks and behaves like the "Voice Stock Prototype" artifact, screen by screen and interaction by interaction.
+- **Build:** Spec `docs/superpowers/specs/2026-12-07-reference-ui-design.md`, plan `docs/superpowers/plans/2026-12-07-reference-ui-plan.md`. Count, invoice, sale, order, menu import and scan open as dialogs over the current screen; Stock, Menu, Orders and every More sub-page follow the prototype; catering lids uses the prototype's packing model (`src/features/catering/domain/packing.ts`).
+- **Tests:** `docs/PARITY.md` lists 18 interactions; `tests/e2e/parity.test.ts` has one step each (P-01 to P-18), driving the real app in Chrome against `<db>_e2e`. Unit tests for the new rules; integration tests for the new writes.
+- **Done when:** every parity step passes and lint, typecheck, build and `bun run test` are green.
+- **Status note:** Done on `feature/reference-ui` (2026-12-07). Known gaps, as the prototype also has them: reading photos/PDFs needs the AI key or a PDF reader; Scan as you go is the prototype's fake-data demo.
