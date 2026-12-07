@@ -5,6 +5,7 @@ import { matchesSearch } from "~/features/stock/ui/stock-status";
 import { NavShell, PageBody } from "~/components/nav-shell";
 import { Field, IconTile, PageHeader, Pill, SearchField, inputClass } from "~/components/ui/controls";
 import { Dialog } from "~/components/ui/dialog";
+import { UnitSelect } from "~/components/ui/unit-select";
 import { Icon } from "~/components/ui/icons";
 import { useToast } from "~/components/ui/toast";
 import { mainActionSmall, outlinedAction, outlinedActionSmall, pressable } from "~/components/ui-classes";
@@ -134,6 +135,7 @@ function StockPage() {
       {editingRow && (
         <EditItemDialog
           row={editingRow}
+          unitsInUse={rows.map((row) => row.unit)}
           showNames={showNames}
           onShowNames={(value) => {
             setShowNames(value);
@@ -150,7 +152,16 @@ function sameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
-function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRow; showNames: boolean; onShowNames: (value: boolean) => void; onClose: () => void }) {
+function EditItemDialog({
+  row,
+  unitsInUse,
+  showNames,
+  onShowNames,
+  onClose,
+}: {
+  row: StockRow;
+  unitsInUse: string[];
+  showNames: boolean; onShowNames: (value: boolean) => void; onClose: () => void }) {
   const router = useRouter();
   const toast = useToast();
   const savePhoto = usePhotoSaver();
@@ -244,7 +255,7 @@ function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRo
           <input className={inputClass} type="number" min={0} step="any" value={qty} onChange={(event) => setQty(event.target.value)} />
         </Field>
         <Field label="Counted in">
-          <input className={inputClass} value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="e.g. carton" />
+          <UnitSelect label="Counted in" value={unit} onChange={setUnit} inUse={unitsInUse} />
         </Field>
       </div>
       <Field label={`One ${unit || "item"} holds (optional)`}>

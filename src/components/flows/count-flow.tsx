@@ -4,6 +4,7 @@ import { Dialog } from "~/components/ui/dialog";
 import { Icon } from "~/components/ui/icons";
 import { Chip, Pill, type PillTone } from "~/components/ui/controls";
 import { useToast } from "~/components/ui/toast";
+import { BASE_UNITS } from "~/components/ui/unit-select";
 import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
 import { createSpeechInput } from "~/features/count/infrastructure/speech-input";
 import { confirmCountServerFn, draftFromRowsServerFn, parseCountServerFn, type ReviewedLine } from "~/server/count";
@@ -13,7 +14,6 @@ import { LinkPicker } from "./link-picker";
 import { grabFrame, shrinkImage } from "./photo";
 import type { FlowProps } from "./flow-host";
 
-const BASE_UNITS = ["pack", "sleeve", "bottle", "can", "tin", "box", "bag", "carton", "each"];
 
 interface Heard {
   name: string;
