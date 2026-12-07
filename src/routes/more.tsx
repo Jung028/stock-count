@@ -31,7 +31,7 @@ const SUBS = {
   invoices: { title: "Invoices", icon: "file" },
   history: { title: "Count history", icon: "clock" },
   suppliers: { title: "Suppliers", icon: "truck" },
-  catering: { title: "Catering lids", icon: "truck" },
+  catering: { title: "Catering", icon: "truck" },
   cups: { title: "Cup sizes", icon: "menu" },
   people: { title: "People and roles", icon: "more" },
   audit: { title: "Audit trail", icon: "check" },
@@ -226,14 +226,7 @@ function SubPage({ sub, data }: { sub: SubKey; data: MoreData }) {
 
   if (sub === "suppliers") return <SuppliersPage header={header} suppliers={data.suppliers} />;
 
-  if (sub === "catering") {
-    return (
-      <>
-        {header()}
-        <CateringPage />
-      </>
-    );
-  }
+  if (sub === "catering") return <CateringPage header={header} />;
 
   if (sub === "cups") return <CupsPage header={header} cups={data.cups} />;
 

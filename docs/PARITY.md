@@ -21,7 +21,7 @@ drives the real app in Chrome against its own database and checks the app answer
 | P-12 | More › Suppliers | Set days for a supplier | Delivery days dialog; toast "Delivery days saved"; days shown |
 | P-13 | More › Cup sizes | Add size Large 400 ml | toast "Size saved. Future sales use it."; Large listed |
 | P-14 | More › Settings | Changes the business name, saves | toast "Saved"; Home shows the name |
-| P-15 | More › Catering lids | Adds the platter sample, confirms | toast "Order added"; What to order lists Share tray |
+| P-15 | More › Catering | Adds an order by hand (Nasi Lemak × 5), saves | toast "Order saved"; listed under Upcoming orders with 5 items; a dish not on the menu is under Needs setting up. Replaces the prototype Catering lids screen (see specs/2026-12-07-catering-pdf-design.md) |
 | P-16 | Home | Scan as you go: record, stop, fix flags, confirm | Questions and counts appear; "Saved in one step." |
 | P-17 | Phone | Opens the app on a phone-sized screen | Bottom tab bar instead of the sidebar |
 | P-18 | More › Settings | Clear all data | toast "All data cleared"; Stock is empty |
