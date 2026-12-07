@@ -15,6 +15,7 @@ export async function listCatalog(): Promise<CatalogItem[]> {
     select mx.menu_item_id, mx.stock_item_id, mx.qty, si.name, si.unit
     from menu_item_extras mx join stock_items si on si.id = mx.stock_item_id
     order by mx.sort_order, mx.id`;
+  const aliases = await sql`select menu_item_id, alias from menu_item_aliases order by id`;
   const sold = await sql`
     select sz.menu_item_id, sum(s.quantity) as quantity
     from sales s join menu_item_sizes sz on sz.id = s.menu_item_size_id
@@ -48,6 +49,7 @@ export async function listCatalog(): Promise<CatalogItem[]> {
           unit: line.unit,
           qty: Number(line.qty),
         })),
+      aliases: aliases.filter((row: { menu_item_id: string }) => Number(row.menu_item_id) === id).map((row: { alias: string }) => row.alias),
       soldLastWeek: soldById.get(id) ?? 0,
     };
   });
@@ -224,4 +226,19 @@ export async function setMenuItemExtras(menuItemId: number, extras: { stockItemI
         on conflict (menu_item_id, stock_item_id) do update set qty = excluded.qty`;
     }
   });
+}
+
+function tidyName(name: string): string {
+  return name.trim().replace(/\s+/g, " ");
+}
+
+/** Links a catering name to a menu item. A name already linked to another item moves here. */
+export async function linkCateringName(menuItemId: number, name: string): Promise<void> {
+  await sql`
+    insert into menu_item_aliases (menu_item_id, alias) values (${menuItemId}, ${tidyName(name)})
+    on conflict (lower(alias)) do update set menu_item_id = excluded.menu_item_id, alias = excluded.alias`;
+}
+
+export async function unlinkCateringName(menuItemId: number, name: string): Promise<void> {
+  await sql`delete from menu_item_aliases where menu_item_id = ${menuItemId} and lower(alias) = lower(${tidyName(name)})`;
 }

@@ -33,6 +33,8 @@ export interface CatalogItem {
   ingredients: CatalogIngredient[];
   /** Packaging and other non-food stock one serving uses, never scaled. */
   extras: CatalogExtra[];
+  /** Other names for this item, as catering platforms write it. */
+  aliases: string[];
   soldLastWeek: number;
 }
 
