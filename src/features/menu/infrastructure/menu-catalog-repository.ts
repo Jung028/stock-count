@@ -211,3 +211,16 @@ export async function extrasForSize(menuItemSizeId: number): Promise<RecipeLineW
     unit: row.unit,
   }));
 }
+
+/** Replaces a menu item's extras (what one serving uses besides its recipe). */
+export async function setMenuItemExtras(menuItemId: number, extras: { stockItemId: number; qty: number }[]): Promise<void> {
+  await sql.begin(async (tx) => {
+    await tx`delete from menu_item_extras where menu_item_id = ${menuItemId}`;
+    for (const [index, extra] of extras.entries()) {
+      await tx`
+        insert into menu_item_extras (menu_item_id, stock_item_id, qty, sort_order)
+        values (${menuItemId}, ${extra.stockItemId}, ${extra.qty}, ${index})
+        on conflict (menu_item_id, stock_item_id) do update set qty = excluded.qty`;
+    }
+  });
+}

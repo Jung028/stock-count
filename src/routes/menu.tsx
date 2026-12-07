@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavShell, PageBody } from "~/components/nav-shell";
 import { IconTile, PageHeader, Pill, SearchField, Segmented, StatCard } from "~/components/ui/controls";
 import { Dialog } from "~/components/ui/dialog";
@@ -11,9 +11,11 @@ import { TextButton } from "~/components/flows/parts";
 import { addCategoryServerFn, deleteMenuItemServerFn, menuDataServerFn } from "~/server/menu";
 import { formatMl } from "~/features/menu/domain/units";
 import type { CatalogItem } from "~/features/menu/domain/catalog";
+import { ExtrasEditor } from "~/components/menu/extras-editor";
 
 export const Route = createFileRoute("/menu")({
   component: MenuPage,
+  validateSearch: (search: Record<string, unknown>): { item?: number } => (Number(search.item) > 0 ? { item: Number(search.item) } : {}),
   loader: () => menuDataServerFn(),
 });
 
@@ -34,7 +36,17 @@ function MenuPage() {
   const [addingCategory, setAddingCategory] = useState(false);
   const [newCategory, setNewCategory] = useState("");
   const [selected, setSelected] = useState<number[] | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [open, setOpenState] = useState<number | null>(null);
+  // Opened after the first render: the dialog needs the browser, so it can't be part of the server render.
+  useEffect(() => {
+    if (search.item !== undefined) setOpenState(search.item);
+  }, [search.item]);
+  function setOpen(id: number | null) {
+    setOpenState(id);
+    if (id === null && search.item !== undefined) void navigate({ search: {}, replace: true });
+  }
 
   const activeTab = tab === "All" || categories.includes(tab) ? tab : "All";
   const shown = data.catalog.filter((item) => (activeTab === "All" || item.category === activeTab) && item.name.toLowerCase().includes(query.toLowerCase()));
@@ -241,6 +253,7 @@ function MenuPage() {
               )}
             </div>
           </div>
+          <ExtrasEditor key={openItem.id} item={openItem} stock={data.stock} />
         </Dialog>
       )}
     </NavShell>
