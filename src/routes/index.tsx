@@ -16,6 +16,8 @@ import { getSettings } from "~/shared/infrastructure/settings-repository";
 import { shortDay } from "~/features/orders/domain/delivery-schedule";
 import { useOpenFlow, type FlowKey } from "~/components/flows/flow-host";
 import { setupFacts } from "~/features/home/infrastructure/setup-repository";
+import { cateringStillToBuy } from "~/server/internal/catering-data";
+import { formatAmount, type ReportRow } from "~/features/catering/domain/report";
 import {
   setupSteps,
   type SetupFacts,
@@ -42,13 +44,15 @@ const homeDataServerFn = createServerFn({ method: "GET" }).handler(async () => {
     latestOrderMarks,
     latestDeliveryDates,
   );
-  const [orders, facts, settings] = await Promise.all([
+  const [orders, facts, settings, cateringBuy] = await Promise.all([
     listOrders(),
     setupFacts(),
     getSettings(),
+    cateringStillToBuy(),
   ]);
   return {
     low,
+    cateringBuy,
     orders: orders.filter((order) => order.orderedAt === null),
     facts,
     businessName: settings.businessName,
@@ -137,9 +141,63 @@ function SetupChecklist({ facts }: { facts: SetupFacts }) {
   );
 }
 
+/** Home's view of the Catering page's To buy list: the first few, with a link to the rest. */
+function CateringToBuy({ rows }: { rows: (ReportRow & { by: string })[] }) {
+  return (
+    <section
+      aria-label="To buy for catering"
+      className={`${card} flex animate-rise-in flex-col gap-2 p-[18px] [animation-delay:150ms]`}
+    >
+      <div className="flex items-center justify-between">
+        <p className="text-[17px] font-bold text-ink">To buy for catering</p>
+        <p className="text-hint text-muted">
+          {rows.length} item{rows.length === 1 ? "" : "s"}
+        </p>
+      </div>
+      {rows.length === 0 && (
+        <p className="text-sub text-muted">
+          Nothing to buy for catering.{" "}
+          <Link to="/more" search={{ sub: "catering" }} className="font-bold text-link">
+            Upload an order
+          </Link>
+        </p>
+      )}
+      {rows.slice(0, 4).map((row) => (
+        <Link
+          key={`${row.stockItemId}:${row.measure}`}
+          to="/more"
+          search={{ sub: "catering" }}
+          data-home-buy={row.name}
+          className="-mx-2 flex min-h-11 items-center justify-between gap-2 rounded-xl px-2 py-1.5 transition-colors hover:bg-soft"
+        >
+          <span className="flex-1 font-semibold text-ink">{row.name}</span>
+          <span className="text-sub tabular-nums">
+            {row.short === null ? (
+              <span className="text-muted">check</span>
+            ) : (
+              <b className="text-bad-text">buy {formatAmount(row.short, row)}</b>
+            )}
+            <span className="text-muted"> · {shortDay(row.by)}</span>
+          </span>
+        </Link>
+      ))}
+      {rows.length > 4 && (
+        <Link
+          to="/more"
+          search={{ sub: "catering" }}
+          className="self-start rounded-full px-2 py-2 text-sub font-bold text-link hover:bg-soft"
+        >
+          See all {rows.length} →
+        </Link>
+      )}
+    </section>
+  );
+}
+
 function HomePage() {
-  const { low, orders, facts, businessName } = Route.useLoaderData() as {
+  const { low, cateringBuy, orders, facts, businessName } = Route.useLoaderData() as {
     low: LowStockRow[];
+    cateringBuy: (ReportRow & { by: string })[];
     orders: SavedOrder[];
     facts: SetupFacts;
     businessName: string;
@@ -221,6 +279,8 @@ function HomePage() {
                 </Link>
               )}
             </section>
+
+            <CateringToBuy rows={cateringBuy} />
 
             <section className="flex animate-rise-in flex-col gap-1 rounded-2xl bg-soft p-[18px] [animation-delay:180ms]">
               <p className="text-label font-bold uppercase tracking-wide text-muted">

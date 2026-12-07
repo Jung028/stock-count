@@ -51,6 +51,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-071 | 3 | Catering from an order PDF (per-dish extras) | FR-29 to FR-31 | feature/reference-ui | T-070 | done |
 | T-072 | 3 | Voice reading: listen until Stop, show words live, Claude reads them against your own names (count and menu) | FR-01 to FR-03, FR-09 | feature/reference-ui | T-071 | done |
 | T-073 | 3 | Hearing with Whisper on the Mac: record while listening, Whisper hears it with your names as hints, browser words as fallback (`bun run whisper`) | FR-01 to FR-03, FR-09 | feature/reference-ui | T-072 | done |
+| T-074 | 3 | Home: "To buy for catering" card (first 4 still to buy, soonest first, "See all N" to the Catering page) | FR-09 | feature/reference-ui | T-071 | done |
 
 Every feature task also needs: spec written, plan written, unit tests, integration test (see Definition of done). Track those in the task's own spec and plan files, not in this table.
 

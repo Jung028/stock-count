@@ -1,37 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
-import { addCateringOrder, deleteCateringOrder, listCateringOrders } from "~/features/catering/infrastructure/catering-repository";
+import { addCateringOrder, deleteCateringOrder } from "~/features/catering/infrastructure/catering-repository";
 import { readCateringPdf } from "~/features/catering/infrastructure/ai-catering-reader";
 import { matchDish, type CateringLine, type CateringOrder } from "~/features/catering/domain/needs";
-import { relinkOrders, type ReportMenuItem, type ReportStock } from "~/features/catering/domain/report";
-import { portionOf } from "~/features/menu/domain/units";
 import { listCatalog, saveMenuItem } from "~/features/menu/infrastructure/menu-catalog-repository";
-import { loadStockRows } from "./internal/stock-rows";
-import { localToday } from "./internal/local-today";
+import { loadCateringData, type CateringData } from "./internal/catering-data";
 
-/** What the Catering page works from: it matches dishes and adds up totals itself, so the review updates as you type. */
-export type CateringData = {
-  orders: CateringOrder[];
-  menu: ReportMenuItem[];
-  stock: [number, ReportStock extends Map<number, infer V> ? V : never][];
-  today: string;
-};
+export type { CateringData } from "./internal/catering-data";
 
-export const cateringDataServerFn = createServerFn({ method: "GET" }).handler(async (): Promise<CateringData> => {
-  const [saved, catalog, stock] = await Promise.all([listCateringOrders(), listCatalog(), loadStockRows()]);
-  return {
-    orders: relinkOrders(saved, catalog),
-    menu: catalog.map((item) => ({
-      id: item.id,
-      name: item.name,
-      aliases: item.aliases,
-      portion: portionOf(item.sizes[0]?.ml ?? null, item.yieldMl),
-      ingredients: item.ingredients.map(({ stockItemId, name, amount, measure }) => ({ stockItemId, name, amount, measure })),
-      extras: item.extras,
-    })),
-    stock: stock.map((row) => [row.id, { qty: row.qty, unit: row.unit, contentsMeasure: row.contentsMeasure, contentsSize: row.contentsSize }]),
-    today: localToday(),
-  };
-});
+export const cateringDataServerFn = createServerFn({ method: "GET" }).handler((): Promise<CateringData> => loadCateringData());
 
 /** Catering › Add to menu: a menu item named exactly as the dish (category "Catering"). Returns the existing one when the name is taken. */
 export const addCateringDishServerFn = createServerFn({ method: "POST" })

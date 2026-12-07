@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { orderReport, relinkOrders, toBuy, type ReportMenuItem, type ReportStock } from "~/features/catering/domain/report";
+import { formatAmount, orderReport, relinkOrders, stillToBuy, toBuy, type ReportMenuItem, type ReportRow, type ReportStock } from "~/features/catering/domain/report";
 import type { CateringOrder } from "~/features/catering/domain/needs";
 
 const RICE = 1;
@@ -133,6 +133,20 @@ describe("toBuy", () => {
   test("leaves out orders before today", () => {
     const rows = toBuy([dated("old", "2026-12-06", [{ dish: "Nasi Lemak", qty: 5, menuItemId: 10 }])], [nasiLemak], stock, "2026-12-07");
     expect(rows).toEqual([]);
+  });
+});
+
+describe("stillToBuy (Home's card)", () => {
+  const row = (name: string, short: number | null, by: string): ReportRow & { by: string } => ({ stockItemId: name.length, name, measure: "g", unit: "kg", need: 100, have: 0, short, by });
+
+  test("keeps what still has to be bought, or can't be checked, in date order; drops what there is enough of", () => {
+    const rows = stillToBuy([row("Rice", 0, "2026-12-08"), row("Eggs", null, "2026-12-09"), row("Chicken", 300, "2026-12-08")]);
+    expect(rows.map((r) => r.name)).toEqual(["Chicken", "Eggs"]);
+  });
+
+  test("amounts read the same as on the Catering page", () => {
+    expect(formatAmount(3260, row("Chicken", 3260, "2026-12-08"))).toBe("3.26 kg");
+    expect(formatAmount(400, row("Sprouts", 400, "2026-12-08"))).toBe("400 g");
   });
 });
 

@@ -8,8 +8,7 @@ import { useToast } from "~/components/ui/toast";
 import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
 import { shortDay } from "~/features/orders/domain/delivery-schedule";
 import { cateringNeeds, matchDish, type CateringLine, type CateringOrder } from "~/features/catering/domain/needs";
-import { orderReport, toBuy, type OrderReport, type ReportMenuItem, type ReportRow, type ReportStock } from "~/features/catering/domain/report";
-import { formatMl } from "~/features/menu/domain/units";
+import { formatAmount, orderReport, toBuy, type OrderReport, type ReportMenuItem, type ReportRow, type ReportStock } from "~/features/catering/domain/report";
 import {
   addCateringDishServerFn, cateringDataServerFn, deleteCateringOrderServerFn, readCateringPdfServerFn, saveCateringOrderServerFn, type CateringData,
 } from "~/server/catering";
@@ -33,13 +32,7 @@ function readAsDataUrl(file: File): Promise<string> {
 }
 
 /** An amount in the row's measure: "4.5 kg", "750 ml", "3 bag", "30". */
-function amount(value: number, r: ReportRow): string {
-  const n = (x: number) => String(+x.toFixed(2));
-  if (r.measure === "g") return value >= 1000 ? `${n(value / 1000)} kg` : `${n(value)} g`;
-  if (r.measure === "ml") return formatMl(value);
-  if (r.measure === "unit") return `${n(value)} ${r.unit}`;
-  return n(value);
-}
+const amount = formatAmount;
 
 /** "650 lid × 30" for pieces, "Chicken thigh 4.5 kg" for weights and volumes. */
 function usesText(r: ReportRow): string {

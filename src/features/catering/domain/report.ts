@@ -1,3 +1,4 @@
+import { formatMl } from "~/features/menu/domain/units";
 import type { RecipeMeasure } from "~/features/menu/domain/units";
 import type { ContentsMeasure } from "~/features/stock/domain/types";
 import { matchDish, type CateringOrder, type Extra } from "./needs";
@@ -113,4 +114,18 @@ export function toBuy(orders: CateringOrder[], menu: ReportMenuItem[], stock: Re
   return finish(totals, stock)
     .map((row) => ({ ...row, by: by.get(`${row.stockItemId}:${row.measure}`)! }))
     .sort((a, b) => a.by.localeCompare(b.by) || a.name.localeCompare(b.name));
+}
+
+/** What Home's card lists: rows still to buy, or whose stock can't be checked, by date then name. */
+export function stillToBuy<T extends ReportRow & { by: string }>(rows: T[]): T[] {
+  return rows.filter((row) => row.short === null || row.short > 0).sort((a, b) => a.by.localeCompare(b.by) || a.name.localeCompare(b.name));
+}
+
+/** "3.26 kg", "400 g", "1.3 L", "2 tin": an amount in the row's own measure. */
+export function formatAmount(value: number, row: Pick<ReportRow, "measure" | "unit">): string {
+  const n = (x: number) => String(+x.toFixed(2));
+  if (row.measure === "g") return value >= 1000 ? `${n(value / 1000)} kg` : `${n(value)} g`;
+  if (row.measure === "ml") return formatMl(value);
+  if (row.measure === "unit") return `${n(value)} ${row.unit}`;
+  return n(value);
 }

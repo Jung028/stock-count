@@ -224,6 +224,12 @@ run("parity with the Voice Stock Prototype", () => {
     await dialog().getByRole("list", { name: "Nasi Lemak (Individual Box) uses" }).getByText("Condensed milk × 5 tin").waitFor();
     await expect(dialog().getByLabel("Total for this order").locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 7 tin/);
     await dialog().getByRole("button", { name: "Close" }).first().click();
+    // Home lists what is still to buy for catering, and links to the full list.
+    await visit(page, "/");
+    const toBuy = page.getByRole("region", { name: "To buy for catering" });
+    await expect(toBuy.locator('[data-home-buy="Condensed milk"]').innerText()).resolves.toMatch(/buy 2.2 tin/);
+    await toBuy.locator('[data-home-buy="Condensed milk"]').click();
+    await page.getByRole("region", { name: "To buy" }).waitFor();
   });
 
   test("P-16 Home › Scan as you go: demo reads, flags are fixed, count is saved", async () => {
