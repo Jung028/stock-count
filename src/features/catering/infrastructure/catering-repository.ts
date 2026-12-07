@@ -1,51 +1,32 @@
 import { sql } from "~/shared/infrastructure/db";
-import type { Counts } from "~/features/catering/domain/types";
-import type { CateringSource, PackOrder, PackRules } from "~/features/catering/domain/packing";
+import type { CateringLine, CateringOrder } from "~/features/catering/domain/needs";
 
-export type { CateringSource };
-
-/** A saved catering order. Lines keep the options the customer picked (e.g. "Extra Mixed Veg"). */
-export type SavedCateringOrder = PackOrder;
-
-export async function listCateringOrders(): Promise<SavedCateringOrder[]> {
-  const rows = await sql`select * from catering_orders order by delivery_date, created_at`;
-  return rows.map((row: { id: string; source: CateringSource; delivery_date: Date; attendees: number | null; reference: string; lines: unknown }) => ({
+/** Uploaded catering orders, soonest first. */
+export async function listCateringOrders(): Promise<CateringOrder[]> {
+  const rows = await sql`
+    select id, order_ref, to_char(delivery_date, 'YYYY-MM-DD') as delivery_date, lines, created_at
+    from catering_orders order by delivery_date, created_at`;
+  return rows.map((row: { id: string; order_ref: string; delivery_date: string; lines: unknown; created_at: Date }) => ({
     id: row.id,
-    source: row.source,
-    deliveryDate: row.delivery_date.toISOString().slice(0, 10),
-    attendees: row.attendees,
-    reference: row.reference,
-    lines: ((typeof row.lines === "string" ? JSON.parse(row.lines) : row.lines) as { dish: string; qty?: number; quantity?: number; options?: string[] }[]).map(
-      (line) => ({ dish: line.dish, qty: line.qty ?? line.quantity ?? 0, options: line.options ?? [] }),
-    ),
+    orderRef: row.order_ref,
+    deliveryDate: row.delivery_date,
+    lines: ((typeof row.lines === "string" ? JSON.parse(row.lines) : row.lines) as Partial<CateringLine>[]).map((line) => ({
+      dish: line.dish ?? "",
+      qty: Number(line.qty ?? 0),
+      menuItemId: line.menuItemId ?? null,
+    })),
+    createdAt: row.created_at.toISOString(),
   }));
 }
 
-export async function addCateringOrder(order: Omit<SavedCateringOrder, "id">): Promise<void> {
+export async function addCateringOrder(order: Omit<CateringOrder, "id" | "createdAt">): Promise<string> {
+  const id = crypto.randomUUID();
   await sql`
-    insert into catering_orders (id, source, delivery_date, attendees, reference, lines)
-    values (${crypto.randomUUID()}, ${order.source}, ${order.deliveryDate}, ${order.attendees}, ${order.reference}, ${JSON.stringify(order.lines)}::jsonb)`;
+    insert into catering_orders (id, order_ref, delivery_date, lines)
+    values (${id}, ${order.orderRef}, ${order.deliveryDate}, ${JSON.stringify(order.lines)}::jsonb)`;
+  return id;
 }
 
 export async function deleteCateringOrder(id: string): Promise<void> {
   await sql`delete from catering_orders where id = ${id}`;
-}
-
-export async function cateringStock(): Promise<Counts> {
-  const rows = await sql`select item, qty from catering_stock`;
-  return Object.fromEntries(rows.map((row: { item: string; qty: number }) => [row.item, row.qty]));
-}
-
-export async function setCateringStock(item: string, qty: number): Promise<void> {
-  await sql`insert into catering_stock (item, qty) values (${item}, ${Math.max(0, Math.floor(qty))}) on conflict (item) do update set qty = excluded.qty`;
-}
-
-/** The packing rules, once the manager has changed them. Null means the prototype's starting rules. */
-export async function cateringRules(): Promise<PackRules | null> {
-  const [row] = await sql`select value from settings where key = 'cateringRules'`;
-  return row ? (JSON.parse(row.value as string) as PackRules) : null;
-}
-
-export async function saveCateringRules(rules: PackRules): Promise<void> {
-  await sql`insert into settings (key, value) values ('cateringRules', ${JSON.stringify(rules)}) on conflict (key) do update set value = excluded.value`;
 }

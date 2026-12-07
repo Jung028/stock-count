@@ -13,7 +13,7 @@ import { getSettings, saveSettings } from "~/shared/infrastructure/settings-repo
 import { deleteInvoice, invoiceAdds, invoiceFile, listInvoices, setInvoiceHeader } from "~/features/count/infrastructure/invoice-repository";
 import { save } from "~/features/count/infrastructure/draft-repository";
 import { onHand } from "~/features/stock/infrastructure/movement-repository";
-import { addCateringOrder, cateringRules, cateringStock, deleteCateringOrder, listCateringOrders, saveCateringRules, setCateringStock } from "~/features/catering/infrastructure/catering-repository";
+import { addCateringOrder, deleteCateringOrder, listCateringOrders } from "~/features/catering/infrastructure/catering-repository";
 import { clearAllData } from "~/shared/infrastructure/clear-all";
 
 let milkId = 0;
@@ -26,7 +26,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await sql`drop table if exists catering_orders, catering_stock, settings, orders, cup_sizes, menu_categories, menu_ingredients, order_marks, sales, recipe_lines, menu_item_sizes, menu_items, movements, draft_lines, drafts, stock_item_aliases, stock_items, suppliers cascade`;
+  await sql`drop table if exists catering_orders, menu_item_extras, settings, orders, cup_sizes, menu_categories, menu_ingredients, order_marks, sales, recipe_lines, menu_item_sizes, menu_items, movements, draft_lines, drafts, stock_item_aliases, stock_items, suppliers cascade`;
   await sql`drop view if exists stock_on_hand`;
 });
 
@@ -137,16 +137,12 @@ describe("settings, invoices, catering", () => {
     expect((await onHand()).find((row) => row.itemId === milkId)?.qty ?? 0).toBe(before - 12);
     expect(await listInvoices()).toEqual([]);
   });
-  test("catering orders and stock", async () => {
-    await addCateringOrder({ source: "buffet", deliveryDate: "2026-12-10", attendees: 20, reference: "Sample", lines: [{ dish: "Beef rendang", qty: 20, options: ["Extra Mixed Veg"] }] });
+  test("catering orders", async () => {
+    const lines = [{ dish: "Nasi Lemak", qty: 5, menuItemId: null }];
+    const id = await addCateringOrder({ orderRef: "RPPLG716551", deliveryDate: "2026-12-10", lines });
     const [order] = await listCateringOrders();
-    expect(order).toMatchObject({ source: "buffet", deliveryDate: "2026-12-10", attendees: 20, lines: [{ dish: "Beef rendang", qty: 20, options: ["Extra Mixed Veg"] }] });
-    expect(await cateringRules()).toBeNull();
-    await saveCateringRules({ "buffet:beef rendang": { source: "buffet", label: "Beef rendang", lines: [], guess: false, ignore: [] } });
-    expect(Object.keys((await cateringRules())!)).toEqual(["buffet:beef rendang"]);
-    await setCateringStock("TRAY", 7.6);
-    expect(await cateringStock()).toEqual({ TRAY: 7 });
-    await deleteCateringOrder(order!.id);
+    expect(order).toMatchObject({ id, orderRef: "RPPLG716551", deliveryDate: "2026-12-10", lines });
+    await deleteCateringOrder(id);
     expect(await listCateringOrders()).toEqual([]);
   });
   test("clear all data empties everything", async () => {
