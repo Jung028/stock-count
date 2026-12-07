@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { inputClass } from "~/components/ui/controls";
+import { Pill, inputClass } from "~/components/ui/controls";
+import { Dialog } from "~/components/ui/dialog";
+import { TextButton } from "~/components/flows/parts";
 import { Icon } from "~/components/ui/icons";
 import { useToast } from "~/components/ui/toast";
 import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
 import { shortDay } from "~/features/orders/domain/delivery-schedule";
-import type { CateringLine, Need } from "~/features/catering/domain/needs";
+import type { CateringLine, CateringOrder, Need } from "~/features/catering/domain/needs";
+import type { OrderReport, ReportRow } from "~/features/catering/domain/report";
+import { formatMl } from "~/features/menu/domain/units";
 import {
   cateringDataServerFn, deleteCateringOrderServerFn, readCateringPdfServerFn, saveCateringOrderServerFn, type CateringData,
 } from "~/server/catering";
@@ -26,6 +30,62 @@ function readAsDataUrl(file: File): Promise<string> {
   });
 }
 
+function amount(value: number, row: ReportRow): string {
+  const n = (x: number) => String(+x.toFixed(2));
+  if (row.measure === "g") return value >= 1000 ? `${n(value / 1000)} kg` : `${n(value)} g`;
+  if (row.measure === "ml") return formatMl(value);
+  if (row.measure === "unit") return `${n(value)} ${row.unit}`;
+  return n(value);
+}
+
+function ReportRows({ title, rows, empty }: { title: string; rows: ReportRow[]; empty: string }) {
+  return (
+    <div>
+      <div className={sectionTitle}>{title}</div>
+      <div className={card}>
+        {rows.length === 0 && <p className="px-4 py-3.5 text-muted">{empty}</p>}
+        {rows.map((r) => (
+          <div key={`${r.stockItemId}:${r.measure}`} data-report-row={r.name} className={row}>
+            <span className="font-semibold">{r.name}</span>
+            <span className="text-[15px] tabular-nums">
+              <span className="text-muted">need {amount(r.need, r)} · have {r.have === null ? "—" : amount(r.have, r)} · </span>
+              {r.short === null ? <span className="text-muted">check</span> : r.short > 0 ? <b className="text-bad-text">short {amount(r.short, r)}</b> : <span className="font-semibold text-ok-text">enough</span>}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OrderDialog({ order, report, onClose, onDelete }: { order: CateringOrder; report: OrderReport; onClose: () => void; onDelete: () => void }) {
+  return (
+    <Dialog
+      title={`${shortDay(order.deliveryDate)}${order.orderRef ? ` · #${order.orderRef}` : ""}`}
+      subtitle={`${order.lines.reduce((sum, line) => sum + line.qty, 0)} items`}
+      onClose={onClose}
+      footer={<TextButton danger onClick={onDelete}>Delete order</TextButton>}
+    >
+      <div>
+        <div className={sectionTitle}>Dishes</div>
+        <div className={card}>
+          {report.dishes.map((dish, index) => (
+            <div key={index} className={row}>
+              <span className="font-semibold">
+                {dish.dish} × {dish.qty}
+              </span>
+              {dish.status === "not-on-menu" && <Pill tone="warn">Not on your menu</Pill>}
+              {dish.status === "no-recipe" && <Pill tone="warn">No recipe</Pill>}
+            </div>
+          ))}
+        </div>
+      </div>
+      <ReportRows title="Ingredients needed" rows={report.ingredients} empty="No recipes for these dishes yet." />
+      <ReportRows title="Packaging & extras" rows={report.extras} empty="No extras set for these dishes." />
+    </Dialog>
+  );
+}
+
 function groupByDate(needs: Need[]): [string, Need[]][] {
   const groups = new Map<string, Need[]>();
   for (const need of needs) groups.set(need.by, [...(groups.get(need.by) ?? []), need]);
@@ -41,6 +101,7 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
   const [reading, setReading] = useState(false);
   const [readError, setReadError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [openOrder, setOpenOrder] = useState<string | null>(null);
 
   const reload = () => cateringDataServerFn().then(setData);
   useEffect(() => {
@@ -89,6 +150,7 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
 
   async function remove(id: string) {
     await deleteCateringOrderServerFn({ data: id });
+    setOpenOrder(null);
     await reload();
     toast("Order deleted");
   }
@@ -235,18 +297,27 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
           <div className={sectionTitle}>Upcoming orders</div>
           <div className={card}>
             {data.orders.map((order) => (
-              <div key={order.id} data-catering-order={order.orderRef || order.id} className={row}>
+              <button key={order.id} type="button" data-catering-order={order.orderRef || order.id} className={`${row} w-full text-left hover:bg-soft`} onClick={() => setOpenOrder(order.id)}>
                 <span>
                   <b>{shortDay(order.deliveryDate)}</b>
                   <span className="text-muted">
                     {order.orderRef ? ` · #${order.orderRef}` : ""} · {order.lines.reduce((sum, line) => sum + line.qty, 0)} items
                   </span>
                 </span>
-                <button type="button" className={outlinedActionSmall} onClick={() => remove(order.id)}>Delete</button>
-              </div>
+                <Icon name="chev" size={18} />
+              </button>
             ))}
           </div>
         </section>
+      )}
+
+      {data && openOrder && data.reports[openOrder] && (
+        <OrderDialog
+          order={data.orders.find((order) => order.id === openOrder)!}
+          report={data.reports[openOrder]}
+          onClose={() => setOpenOrder(null)}
+          onDelete={() => remove(openOrder)}
+        />
       )}
     </>
   );

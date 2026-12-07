@@ -2,18 +2,24 @@ import { createServerFn } from "@tanstack/react-start";
 import { addCateringOrder, deleteCateringOrder, listCateringOrders } from "~/features/catering/infrastructure/catering-repository";
 import { readCateringPdf } from "~/features/catering/infrastructure/ai-catering-reader";
 import { cateringNeeds, matchDish, piecesOnHand, type CateringLine, type CateringOrder, type NeedsResult } from "~/features/catering/domain/needs";
+import { relinkOrders, orderReport, type OrderReport, type ReportStock } from "~/features/catering/domain/report";
+import { portionOf } from "~/features/menu/domain/units";
 import { listCatalog } from "~/features/menu/infrastructure/menu-catalog-repository";
 import { loadStockRows } from "./internal/stock-rows";
 import { localToday } from "./internal/local-today";
 
-export type CateringData = { orders: CateringOrder[]; result: NeedsResult; menu: { id: number; name: string }[] };
+export type CateringData = { orders: CateringOrder[]; result: NeedsResult; menu: { id: number; name: string }[]; reports: Record<string, OrderReport> };
 
 export const cateringDataServerFn = createServerFn({ method: "GET" }).handler(async (): Promise<CateringData> => {
-  const [orders, catalog, stock] = await Promise.all([listCateringOrders(), listCatalog(), loadStockRows()]);
+  const [saved, catalog, stock] = await Promise.all([listCateringOrders(), listCatalog(), loadStockRows()]);
+  const orders = relinkOrders(saved, catalog);
+  const reportMenu = catalog.map((item) => ({ ...item, portion: portionOf(item.sizes[0]?.ml ?? null, item.yieldMl) }));
+  const reportStock: ReportStock = new Map(stock.map((row) => [row.id, { qty: row.qty, unit: row.unit, contentsMeasure: row.contentsMeasure, contentsSize: row.contentsSize }]));
   return {
     orders,
     result: cateringNeeds(orders, catalog, piecesOnHand(stock), localToday()),
     menu: catalog.map((item) => ({ id: item.id, name: item.name })),
+    reports: Object.fromEntries(orders.map((order) => [order.id, orderReport(order, reportMenu, reportStock)])),
   };
 });
 
