@@ -171,7 +171,8 @@ function EditItemDialog({
   const [qty, setQty] = useState(String(row.qty));
   const [unit, setUnit] = useState(row.unit);
   const [contentsSize, setContentsSize] = useState(row.contentsMeasure === "each" ? "" : String(row.contentsSize || ""));
-  const [contentsMeasure, setContentsMeasure] = useState<ContentsMeasure>(row.contentsMeasure);
+  // "each" means nothing inside is tracked; the field then starts empty with g picked.
+  const [contentsMeasure, setContentsMeasure] = useState<ContentsMeasure>(row.contentsMeasure === "each" ? "g" : row.contentsMeasure);
   const [packSize, setPackSize] = useState(row.packSize ? String(row.packSize) : "");
   const [threshold, setThreshold] = useState(row.thresholdQty ? String(row.thresholdQty) : "");
   const [target, setTarget] = useState(row.targetQty ? String(row.targetQty) : "");
@@ -208,8 +209,9 @@ function EditItemDialog({
           patch: {
             name: finalName,
             unit,
-            contentsMeasure,
-            contentsSize: contentsMeasure === "each" ? 1 : Number(contentsSize) || 0,
+            // Left empty: the unit itself is what gets tracked.
+            contentsMeasure: Number(contentsSize) > 0 ? contentsMeasure : "each",
+            contentsSize: Number(contentsSize) > 0 ? Number(contentsSize) : 1,
             packSize: Number(packSize) > 1 ? Number(packSize) : null,
             thresholdQty: below,
             targetQty: Number(target) || below,
@@ -266,14 +268,12 @@ function EditItemDialog({
             min={0}
             inputMode="decimal"
             value={contentsSize}
-            disabled={contentsMeasure === "each"}
             onChange={(event) => setContentsSize(event.target.value)}
             placeholder="e.g. 395"
           />
           <select className={`${inputClass} w-auto`} value={contentsMeasure} onChange={(event) => setContentsMeasure(event.target.value as ContentsMeasure)} aria-label="g or ml">
             <option value="g">g</option>
             <option value="ml">ml</option>
-            <option value="each">each</option>
           </select>
         </div>
       </Field>
