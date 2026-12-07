@@ -86,3 +86,11 @@ describe("piecesOnHand", () => {
     expect([...onHand]).toEqual([[1, 100], [2, 3], [3, 7]]);
   });
 });
+
+describe("matchDish with catering names", () => {
+  test("matches a catering name, ignoring case and spacing", () => {
+    const menu = [{ id: 3, name: "Hainanese Chicken Rice", aliases: ["Hainanese Chicken with Rice (Individual Box)"] }];
+    expect(matchDish("  hainanese  chicken with rice (individual box) ", menu)).toBe(3);
+    expect(matchDish("Hainanese Chicken Rice", menu)).toBe(3);
+  });
+});

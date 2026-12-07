@@ -20,7 +20,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await sql`drop table if exists movements, sales, recipe_lines, menu_item_sizes, menu_items, stock_item_aliases, stock_items, suppliers cascade`;
+  await sql`drop table if exists menu_item_aliases, menu_item_extras, movements, sales, recipe_lines, menu_item_sizes, menu_items, stock_item_aliases, stock_items, suppliers cascade`;
 });
 
 test("logSale lowers stock on hand by recipe amount times quantity", async () => {

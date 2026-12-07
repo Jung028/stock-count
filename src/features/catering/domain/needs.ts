@@ -15,10 +15,10 @@ function key(name: string): string {
   return name.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** The menu item a dish name from an order refers to, ignoring case and spacing. */
-export function matchDish(dish: string, menu: { id: number; name: string }[]): number | null {
+/** The menu item a dish name from an order refers to: its own name or one of its catering names, ignoring case and spacing. */
+export function matchDish(dish: string, menu: { id: number; name: string; aliases?: string[] }[]): number | null {
   const wanted = key(dish);
-  return menu.find((item) => key(item.name) === wanted)?.id ?? null;
+  return menu.find((item) => key(item.name) === wanted || (item.aliases ?? []).some((alias) => key(alias) === wanted))?.id ?? null;
 }
 
 /** Order qty × extras per serving, summed over orders on or after today, compared with stock on hand. */

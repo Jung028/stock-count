@@ -13,6 +13,7 @@ import { formatMl } from "~/features/menu/domain/units";
 import {
   addCateringDishServerFn, cateringDataServerFn, deleteCateringOrderServerFn, readCateringPdfServerFn, saveCateringOrderServerFn, type CateringData,
 } from "~/server/catering";
+import { linkCateringNameServerFn } from "~/server/menu";
 
 /** A dish on the order being checked. `typed` lines were added by hand, so their name can be edited. */
 type ReviewLine = { dish: string; qty: number; typed: boolean };
@@ -58,7 +59,34 @@ function StockLine({ r, extra }: { r: ReportRow; extra?: ReactNode }) {
   );
 }
 
-type DishActions = { onAddToMenu: (dish: string) => void; setUpLink: boolean };
+type DishActions = {
+  menu: { id: number; name: string }[];
+  onLink: (dish: string, menuItemId: number) => void;
+  onAddToMenu: (dish: string) => void;
+  setUpLink: boolean;
+};
+
+/** For a dish not on the menu: link its name to a menu item, or add it as a new one. */
+function LinkOrAdd({ dish, actions }: { dish: string; actions: DishActions }) {
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      {actions.menu.length > 0 && (
+        <select
+          aria-label={`Link ${dish} to a menu item`}
+          className="h-11 max-w-[260px] min-w-0 rounded-xl border border-edge bg-white px-3 text-[15px] font-semibold"
+          value=""
+          onChange={(event) => event.target.value && actions.onLink(dish, Number(event.target.value))}
+        >
+          <option value="">Link to menu item…</option>
+          {actions.menu.map((item) => (
+            <option key={item.id} value={item.id}>{item.name}</option>
+          ))}
+        </select>
+      )}
+      <button type="button" className={outlinedActionSmall} onClick={() => actions.onAddToMenu(dish)}>Add as new</button>
+    </span>
+  );
+}
 
 /** What one dish uses, shown under it when opened. */
 function DishUses({ dish, report, menuItemId, actions }: { dish: string; report: OrderReport["dishes"][number]; menuItemId: number | null; actions: DishActions }) {
@@ -66,7 +94,7 @@ function DishUses({ dish, report, menuItemId, actions }: { dish: string; report:
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
         <span className="text-muted">Not on your menu</span>
-        <button type="button" className={outlinedActionSmall} onClick={() => actions.onAddToMenu(dish)}>Add to menu</button>
+        <LinkOrAdd dish={dish} actions={actions} />
       </div>
     );
   }
@@ -206,6 +234,16 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
     }
   }
 
+  async function link(dish: string, menuItemId: number) {
+    try {
+      await linkCateringNameServerFn({ data: { menuItemId, name: dish } });
+      await reload();
+      toast(`${dish} linked to ${menu.find((item) => item.id === menuItemId)?.name ?? "the menu item"}`);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function save() {
     if (!review) return;
     setSaving(true);
@@ -252,6 +290,7 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
     </>
   );
 
+  const linkActions = { menu: menu.map(({ id, name }) => ({ id, name })), onLink: (dish: string, menuItemId: number) => void link(dish, menuItemId) };
   const upcoming = data?.orders.filter((order) => order.deliveryDate >= data.today) ?? [];
   const lastDate = upcoming.at(-1)?.deliveryDate;
   const shownOrder = data && openOrder ? data.orders.find((order) => order.id === openOrder) : undefined;
@@ -310,7 +349,7 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
                     </button>
                   </div>
                   {open && line.dish.trim() && (
-                    <DishUses dish={line.dish} report={dish} menuItemId={reviewLines[index]?.menuItemId ?? null} actions={{ onAddToMenu: (name) => void addToMenu(name, false), setUpLink: false }} />
+                    <DishUses dish={line.dish} report={dish} menuItemId={reviewLines[index]?.menuItemId ?? null} actions={{ ...linkActions, onAddToMenu: (name) => void addToMenu(name, false), setUpLink: false }} />
                   )}
                 </div>
               );
@@ -355,7 +394,7 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
                 <span>
                   <b>{dish}</b> <span className="text-muted">· Not on your menu</span>
                 </span>
-                <button type="button" className={outlinedActionSmall} onClick={() => void addToMenu(dish, true)}>Add to menu</button>
+                <LinkOrAdd dish={dish} actions={{ ...linkActions, onAddToMenu: (name) => void addToMenu(name, true), setUpLink: true }} />
               </div>
             ))}
             {setup.noExtras.map((item) => (
@@ -393,7 +432,7 @@ export function CateringPage({ header }: { header: (actions?: ReactNode) => Reac
         <OrderDialog
           order={shownOrder}
           report={orderReport(shownOrder, menu, stock)}
-          actions={{ onAddToMenu: (dish) => void addToMenu(dish, true), setUpLink: true }}
+          actions={{ ...linkActions, onAddToMenu: (dish) => void addToMenu(dish, true), setUpLink: true }}
           onClose={() => setOpenOrder(null)}
           onDelete={() => remove(shownOrder.id)}
         />

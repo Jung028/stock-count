@@ -93,7 +93,10 @@ export async function startApp(): Promise<App> {
   };
 }
 
-/** Fake speech: anything the test sets on window.__speech is "heard" when the mic starts. */
+/**
+ * Fake speech: anything the test sets on window.__speech is "heard" soon after the mic starts.
+ * Like the real recognizer in continuous mode, it keeps listening until stop().
+ */
 const FAKE_SPEECH = `
   class FakeRecognition {
     constructor() { this.continuous = false; this.interimResults = false; this.lang = "en-AU"; }
@@ -102,10 +105,9 @@ const FAKE_SPEECH = `
       setTimeout(() => {
         const result = [{ transcript: text }]; result.isFinal = true;
         this.onresult && this.onresult({ resultIndex: 0, results: [result] });
-        this.onend && this.onend();
       }, 150);
     }
-    stop() { this.onend && this.onend(); }
+    stop() { setTimeout(() => this.onend && this.onend(), 0); }
     abort() {}
   }
   window.SpeechRecognition = FakeRecognition;

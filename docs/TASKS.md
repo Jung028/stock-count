@@ -49,6 +49,7 @@ Each feature task has its own branch, spec, plan and tests. Work the tasks in ID
 | T-069 | 6 | Platform: cost tracker, budget guard, eval suite, PII redaction, audit log | NFR-16, NFR-17, NFR-18 | chore/agentic-platform | T-062, T-064 | blocked |
 | T-070 | 3 | Match the Voice Stock Prototype (design and interaction) | NFR-05 | feature/reference-ui | T-031 | done |
 | T-071 | 3 | Catering from an order PDF (per-dish extras) | FR-29 to FR-31 | feature/reference-ui | T-070 | done |
+| T-072 | 3 | Voice reading: listen until Stop, show words live, Claude reads them against your own names (count and menu) | FR-01 to FR-03, FR-09 | feature/reference-ui | T-071 | done |
 
 Every feature task also needs: spec written, plan written, unit tests, integration test (see Definition of done). Track those in the task's own spec and plan files, not in this table.
 

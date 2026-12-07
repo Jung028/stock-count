@@ -125,3 +125,13 @@ Approved by the user, after their screenshots of the review screen and the order
 5. **Storage fix:** JSON lines in `catering_orders` and `orders` were saved as a JSON string (`"[...]"`) instead of an array. Writes now bind the array properly, and an idempotent migration converts existing rows.
 
 Approach: the server sends the orders, a report-ready menu (recipe, extras, portion) and stock levels. The page works out matching, per-dish rows, order totals and To buy with the pure functions in `catering/domain/report.ts`, because the review must update as quantities change, before anything is saved.
+
+## Addendum 3 (2026-12-07): catering names linked to menu items
+
+Approved by the user. Catering platforms name dishes differently from the menu, so the two are linked through a relationship table.
+
+1. **New table** `menu_item_aliases(id, menu_item_id → menu_items on delete cascade, alias text)`, unique on `lower(alias)`. One menu item can have many catering names; each name belongs to one menu item. Names are stored trimmed, with runs of spaces collapsed.
+2. **Matching** (`matchDish`) compares the dish name with the menu item's name and with each of its catering names, ignoring case and spacing.
+3. **A dish not on the menu** (in the order review, the order popup and Needs setting up) offers **Link to menu item** (a picker; saves the dish name as a catering name of the chosen item) and **Add as new** (the existing one-tap Add to menu).
+4. **The Menu item popup** gets a **Catering names** section: the list, ✕ to unlink a name, and **+ Add name**.
+5. Linking a name already linked elsewhere moves it (no error). Deleting a menu item removes its names. Saved orders match again on the next load (`relinkOrders`).

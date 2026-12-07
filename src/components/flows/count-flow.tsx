@@ -6,7 +6,7 @@ import { Chip, Pill, type PillTone } from "~/components/ui/controls";
 import { useToast } from "~/components/ui/toast";
 import { BASE_UNITS } from "~/components/ui/unit-select";
 import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
-import { createSpeechInput } from "~/features/count/infrastructure/speech-input";
+import { createSpeechInput, type SpeechInput } from "~/features/count/infrastructure/speech-input";
 import { confirmCountServerFn, draftFromRowsServerFn, parseCountServerFn, type ReviewedLine } from "~/server/count";
 import { setPhotoServerFn, stockRowsServerFn, type StockRow } from "~/server/stock";
 import { Alert, ChoiceCard, MicButton, PhotoButton, ProgressBar, RoundButton, TextButton } from "./parts";
@@ -65,6 +65,9 @@ export default function CountFlow({ request, onClose, onDone }: FlowProps) {
   const [manual, setManual] = useState(manualStart);
   const [stock, setStock] = useState<StockRow[]>([]);
   const [listening, setListening] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [words, setWords] = useState("");
+  const speech = useRef<SpeechInput | null>(null);
   const [heard, setHeard] = useState<Heard[]>([]);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>(() => (manualStart ? [blankRow()] : []));
@@ -103,35 +106,58 @@ export default function CountFlow({ request, onClose, onDone }: FlowProps) {
 
   const units = [...new Set([...BASE_UNITS, ...stock.map((item) => item.unit)])];
 
-  function listen() {
-    if (listening) return;
-    let speech;
+  /** Mic button: the first tap starts listening; the next tap stops and reads what was said. */
+  async function listen() {
+    if (reading) return;
+    if (listening) {
+      const said = await speech.current?.stop();
+      speech.current = null;
+      setListening(false);
+      if (said?.trim()) await readWords(said);
+      else toast("Didn't hear anything. Tap the mic and try again, or type it in.");
+      return;
+    }
+    let input: SpeechInput;
     try {
-      speech = createSpeechInput();
+      input = createSpeechInput();
     } catch {
       toast("Speech is not available in this browser. Use Type it in.");
       return;
     }
-    setListening(true);
-    speech.onText(async (text) => {
-      try {
-        const result = await parseCountServerFn({ data: text });
-        setDraftId(result.draftId);
-        const frame = mode === "video" ? grabFrame(video.current) : null;
-        const lines = result.lines.map((line): Heard => {
-          const item = stock.find((entry) => entry.id === line.stockItemId) ?? findItem(stock, line.name);
-          return { name: item?.name ?? line.name, quote: item ? `“${line.name} ${line.quantity} ${line.unit}”` : "New item · no match", quantity: line.quantity, unit: line.unit, item, photo: frame };
-        });
-        if (lines.length === 0) toast("Didn't catch any items. Try “kopi powder, sixteen packs”.");
-        setHeard((before) => [...before, ...lines]);
-      } finally {
-        setListening(false);
-      }
+    input.onError((message) => {
+      speech.current = null;
+      setListening(false);
+      toast(message);
     });
-    speech.start();
-    // If nothing comes back, stop showing "Listening…".
-    window.setTimeout(() => setListening(false), 12_000);
+    speech.current = input;
+    setWords("");
+    setListening(true);
+    input.start(setWords);
   }
+
+  async function readWords(said: string) {
+    setReading(true);
+    try {
+      const result = await parseCountServerFn({ data: said });
+      setDraftId(result.draftId);
+      const frame = mode === "video" ? grabFrame(video.current) : null;
+      const lines = result.lines.map((line): Heard => {
+        const item = stock.find((entry) => entry.id === line.stockItemId) ?? findItem(stock, line.name);
+        const from = line.heard || `${line.name} ${line.quantity} ${line.unit}`;
+        return { name: item?.name ?? line.name, quote: item ? `heard “${from}”` : `New item · heard “${from}”`, quantity: line.quantity, unit: line.unit, item, photo: frame };
+      });
+      if (lines.length === 0) toast("Didn't catch any items. Try “kopi powder, sixteen packs”.");
+      setHeard((before) => [...before, ...lines]);
+      setWords("");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err));
+    } finally {
+      setReading(false);
+    }
+  }
+
+  // Stop listening if the dialog closes mid-sentence.
+  useEffect(() => () => void speech.current?.stop(), []);
 
   function toReview() {
     setRows(
@@ -277,8 +303,15 @@ export default function CountFlow({ request, onClose, onDone }: FlowProps) {
             <span className="absolute left-6 top-5 text-[12px] font-bold tracking-[0.08em] text-white">{listening ? <><span className="text-[#ff5a5a]">●</span> REC</> : "CAMERA READY"}</span>
           </div>
         )}
-        <MicButton on={listening} icon={isVideo ? "video" : "mic"} label={isVideo ? "Record video" : "Record"} onClick={listen} />
-        <p className="text-center font-semibold text-muted">{listening ? (isVideo ? "Recording…" : "Listening…") : isVideo ? "Tap to start filming" : "Tap to start"}</p>
+        <MicButton on={listening} icon={isVideo ? "video" : "mic"} label={listening ? "Stop" : isVideo ? "Record video" : "Record"} onClick={() => void listen()} />
+        <p className="text-center font-semibold text-muted">
+          {reading ? "Reading what you said…" : listening ? (isVideo ? "Recording… tap to stop" : "Listening… tap to stop") : isVideo ? "Tap to start filming" : "Tap to start"}
+        </p>
+        {(listening || reading) && words && (
+          <p className="rounded-2xl bg-soft px-4 py-3 text-[16px] text-ink" aria-live="polite" data-live-words>
+            “{words}”
+          </p>
+        )}
         {heard.length > 0 && (
           <div className="flex flex-col overflow-hidden rounded-2xl border border-line">
             {heard.map((line, index) => (
@@ -298,7 +331,7 @@ export default function CountFlow({ request, onClose, onDone }: FlowProps) {
             <Icon name="back" size={16} />
             Change method
           </button>
-          <button type="button" className={mainActionSmall} disabled={heard.length === 0} onClick={toReview}>
+          <button type="button" className={mainActionSmall} disabled={heard.length === 0 || listening || reading} onClick={toReview}>
             Review {heard.length} lines
           </button>
         </div>

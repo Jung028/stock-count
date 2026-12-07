@@ -50,6 +50,8 @@ run("parity with the Voice Stock Prototype", () => {
     await dialog().getByRole("button", { name: /Audio/ }).click();
     await page.evaluate(() => ((window as unknown as { __speech: string }).__speech = "kopi powder, sixteen packs"));
     await button("Record").click();
+    await expect(dialog().locator("[data-live-words]").innerText()).resolves.toBe("“kopi powder, sixteen packs”");
+    await button("Stop").click();
     await dialog().getByText("Sure").waitFor();
     await button(/Review 1 lines/).click();
     await dialog().getByRole("heading", { name: "Review count" }).waitFor();
@@ -110,6 +112,20 @@ run("parity with the Voice Stock Prototype", () => {
     await button(/Add 1 item to menu/).click();
     await page.waitForURL(/\/menu$/);
     await page.locator('[data-menu-row="Kopi"]').waitFor();
+  });
+
+  test("P-07b Menu › Import menu › Say it: listens until Stop, then reads the words into a draft", async () => {
+    await visit(page, "/menu");
+    await button("Import menu").click();
+    await dialog().getByRole("group").getByRole("button", { name: "Say it" }).click();
+    await page.evaluate(() => ((window as unknown as { __speech: string }).__speech = "Teh tarik: black tea eight grams, condensed milk thirty grams"));
+    await button("Record").click();
+    await expect(dialog().locator("[data-live-words]").innerText()).resolves.toContain("Teh tarik: black tea eight grams");
+    await button("Stop").click();
+    await dialog().getByRole("heading", { name: "Draft menu" }).waitFor({ timeout: 10_000 });
+    await dialog().getByText("Teh tarik", { exact: true }).waitFor();
+    await dialog().getByText(/2 ingredients/).waitFor();
+    await dialog().getByRole("button", { name: "Close" }).first().click();
   });
 
   test("P-08 Menu › item: sold, sizes, ingredients and Edit recipe", async () => {
@@ -190,15 +206,23 @@ run("parity with the Voice Stock Prototype", () => {
     await page.getByRole("textbox", { name: "Order number" }).fill("P15");
     await page.getByRole("textbox", { name: "Dish" }).first().fill("Nasi Lemak (Individual Box)");
     await page.getByRole("spinbutton", { name: "Qty" }).first().fill("5");
+    // A second dish under the catering platform's own name, linked to the menu item while checking the order.
+    await button("Add dish").click();
+    await page.getByRole("textbox", { name: "Dish" }).nth(1).fill("NL Box");
+    await page.getByRole("spinbutton", { name: "Qty" }).nth(1).fill("2");
+    await button("What NL Box uses").click();
+    await page.getByRole("combobox", { name: "Link NL Box to a menu item" }).selectOption({ label: "Nasi Lemak (Individual Box)" });
+    await toast("NL Box linked to Nasi Lemak (Individual Box)");
+    await page.getByRole("list", { name: "NL Box uses" }).getByText("Condensed milk × 2 tin").waitFor();
     await button("Save order").click();
     await toast("Order saved");
-    await expect(page.locator('[data-catering-order="P15"]').innerText()).resolves.toMatch(/5 items/);
+    await expect(page.locator('[data-catering-order="P15"]').innerText()).resolves.toMatch(/7 items/);
     await page.getByRole("region", { name: "Needs setting up" }).getByText("No extras set").waitFor();
-    await expect(page.getByRole("region", { name: "To buy" }).locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 5 tin/);
+    await expect(page.getByRole("region", { name: "To buy" }).locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 7 tin/);
     await page.locator('[data-catering-order="P15"]').click();
     await dialog().getByRole("button", { name: /Nasi Lemak \(Individual Box\) × 5/ }).click();
     await dialog().getByRole("list", { name: "Nasi Lemak (Individual Box) uses" }).getByText("Condensed milk × 5 tin").waitFor();
-    await expect(dialog().getByLabel("Total for this order").locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 5 tin/);
+    await expect(dialog().getByLabel("Total for this order").locator('[data-report-row="Condensed milk"]').innerText()).resolves.toMatch(/need 7 tin/);
     await dialog().getByRole("button", { name: "Close" }).first().click();
   });
 

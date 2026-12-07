@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Dialog } from "~/components/ui/dialog";
 import { Icon } from "~/components/ui/icons";
 import { Pill, Segmented, type PillTone } from "~/components/ui/controls";
 import { useToast } from "~/components/ui/toast";
 import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
-import { createSpeechInput } from "~/features/count/infrastructure/speech-input";
-import { parseMenuText, type ParsedMenuItem } from "~/features/menu/domain/parse-menu-text";
+import { createSpeechInput, type SpeechInput } from "~/features/count/infrastructure/speech-input";
+import type { ParsedMenuItem } from "~/features/menu/domain/parse-menu-text";
 import type { RecipeMeasure } from "~/features/menu/domain/units";
-import { menuDataServerFn, saveMenuServerFn, type DraftMenuItem } from "~/server/menu";
+import { menuDataServerFn, readMenuTextServerFn, saveMenuServerFn, type DraftMenuItem } from "~/server/menu";
 import { DropZone, MicButton, PhotoButton, ReadingBar, TextButton } from "./parts";
 import { LinkPicker, type PickableItem } from "./link-picker";
 import type { FlowProps } from "./flow-host";
@@ -115,6 +115,10 @@ export default function ImportFlow({ request, onClose, onDone }: FlowProps) {
   const [source, setSource] = useState("");
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
+  const [words, setWords] = useState("");
+  const speech = useRef<SpeechInput | null>(null);
+  // Stop listening if the dialog closes mid-sentence.
+  useEffect(() => () => void speech.current?.stop(), []);
   const [items, setItems] = useState<Item[]>(() => (request.key === "menu-add" ? [blankItem()] : []));
   const [onlyNeeds, setOnlyNeeds] = useState(false);
   const [newCategories, setNewCategories] = useState<string[]>([]);
@@ -165,22 +169,47 @@ export default function ImportFlow({ request, onClose, onDone }: FlowProps) {
     read(file.name, [blankItem()]);
   }
 
-  function listen() {
-    if (listening) return;
-    let speech;
+  /** Claude reads the words (spoken or pasted) into menu items, matched to stock and menu names. */
+  async function readWords(name: string, said: string) {
+    setSource(name);
+    setStep("reading");
     try {
-      speech = createSpeechInput();
+      const { items: parsed, byAi } = await readMenuTextServerFn({ data: said });
+      if (!byAi) toast("Read with simple word rules, as the AI couldn't be reached. Check each item.");
+      setItems(parsed.length ? fromParsed(parsed, stock) : [blankItem()]);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err));
+      setItems([blankItem()]);
+    }
+    setStep("draft");
+  }
+
+  /** Mic button: the first tap starts listening; the next tap stops and reads what was said. */
+  async function listen() {
+    if (listening) {
+      const said = await speech.current?.stop();
+      speech.current = null;
+      setListening(false);
+      if (said?.trim()) await readWords("Voice recording", said);
+      else toast("Didn't hear anything. Tap the mic and try again, or use Paste text.");
+      return;
+    }
+    let input: SpeechInput;
+    try {
+      input = createSpeechInput();
     } catch {
       toast("Speech is not available in this browser. Use Paste text.");
       return;
     }
-    setListening(true);
-    speech.onText((spoken) => {
+    input.onError((message) => {
+      speech.current = null;
       setListening(false);
-      read("Voice recording", fromParsed(parseMenuText(spoken), stock));
+      toast(message);
     });
-    speech.start();
-    window.setTimeout(() => setListening(false), 12_000);
+    speech.current = input;
+    setWords("");
+    setListening(true);
+    input.start(setWords);
   }
 
   function updateItem(index: number, patch: Partial<Item>) {
@@ -266,9 +295,15 @@ export default function ImportFlow({ request, onClose, onDone }: FlowProps) {
         )}
         {tab === "say" && (
           <div className="rounded-2xl border border-line p-5 text-center">
-            <MicButton on={listening} label="Record" onClick={listen} />
-            <div className="font-semibold text-muted">{listening ? "Listening…" : "Tap and name each drink, then what goes in it"}</div>
-            <div className="mt-2 text-hint text-muted">Like “Teh tarik: black tea eight grams, condensed milk thirty grams, fresh milk a hundred mil”.</div>
+            <MicButton on={listening} label={listening ? "Stop" : "Record"} onClick={() => void listen()} />
+            <div className="font-semibold text-muted">{listening ? "Listening… tap to stop" : "Tap and name each drink, then what goes in it"}</div>
+            {listening && words ? (
+              <p className="mt-3 rounded-2xl bg-soft px-4 py-3 text-left text-[16px] text-ink" aria-live="polite" data-live-words>
+                “{words}”
+              </p>
+            ) : (
+              <div className="mt-2 text-hint text-muted">Like “Teh tarik: black tea eight grams, condensed milk thirty grams, fresh milk a hundred mil”.</div>
+            )}
           </div>
         )}
         {tab === "paste" && (
@@ -284,7 +319,7 @@ export default function ImportFlow({ request, onClose, onDone }: FlowProps) {
               />
             </label>
             <div className="flex justify-end">
-              <button type="button" className={mainActionSmall} onClick={() => (text.trim() ? read("Pasted text", fromParsed(parseMenuText(text), stock)) : toast("Paste your menu first."))}>
+              <button type="button" className={mainActionSmall} onClick={() => (text.trim() ? void readWords("Pasted text", text) : toast("Paste your menu first."))}>
                 Read menu
               </button>
             </div>

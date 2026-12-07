@@ -14,6 +14,8 @@ export interface HeardLine {
   name: string;
   quantity: number;
   unit: string;
+  /** The words this line came from, when Claude read it. */
+  heard: string;
   stockItemId: number | null;
 }
 
@@ -27,7 +29,7 @@ export const parseCountServerFn = createServerFn({ method: "POST" })
     await save(draft);
     return {
       draftId: draft.id,
-      lines: parsed.map((line, index) => ({ name: line.name, quantity: line.quantity, unit: line.unit, stockItemId: matched[index]?.stockItemId ?? null })),
+      lines: parsed.map((line, index) => ({ name: line.name, quantity: line.quantity, unit: line.unit, heard: line.heard ?? "", stockItemId: matched[index]?.stockItemId ?? null })),
     };
   });
 

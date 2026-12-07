@@ -6,6 +6,8 @@ import { matchDish, type CateringOrder, type Extra } from "./needs";
 export type ReportMenuItem = {
   id: number;
   name: string;
+  /** Catering names that also mean this item. */
+  aliases?: string[];
   portion: number;
   ingredients: { stockItemId: number; name: string; amount: number; measure: RecipeMeasure }[];
   extras: Extra[];
@@ -23,7 +25,7 @@ export type DishStatus = "ok" | "not-on-menu" | "no-recipe";
 export type OrderReport = { dishes: { dish: string; qty: number; status: DishStatus; rows: ReportRow[] }[]; ingredients: ReportRow[]; extras: ReportRow[] };
 
 /** Lines whose menu item is gone (or never matched) are matched again by dish name. */
-export function relinkOrders(orders: CateringOrder[], menu: { id: number; name: string }[]): CateringOrder[] {
+export function relinkOrders(orders: CateringOrder[], menu: { id: number; name: string; aliases?: string[] }[]): CateringOrder[] {
   const ids = new Set(menu.map((item) => item.id));
   return orders.map((order) => ({
     ...order,

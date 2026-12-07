@@ -135,3 +135,13 @@ describe("toBuy", () => {
     expect(rows).toEqual([]);
   });
 });
+
+describe("relinkOrders with catering names", () => {
+  test("a line pointing at nothing matches once its name is linked", () => {
+    const [relinked] = relinkOrders(
+      [order([{ dish: "Nasi Lemak (Individual Box)", qty: 5, menuItemId: null }])],
+      [{ id: 10, name: "Nasi Lemak", aliases: ["Nasi Lemak (Individual Box)"] }],
+    );
+    expect(relinked!.lines[0]!.menuItemId).toBe(10);
+  });
+});
