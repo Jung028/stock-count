@@ -6,6 +6,8 @@ export interface StockStatusInput {
   daysLeft: number | null;
   counted: boolean;
   onOrder: boolean;
+  /** Settings: stock that lasts fewer days than this shows as Low. */
+  warnDays?: number;
 }
 
 export function stockStatus(row: StockStatusInput): { tone: StatusTone; label: string } {
@@ -14,6 +16,7 @@ export function stockStatus(row: StockStatusInput): { tone: StatusTone; label: s
   if (row.qty <= 0) return { tone: "bad", label: "Out" };
   if (row.daysLeft !== null && row.daysLeft < 1) return { tone: "bad", label: "Out soon" };
   if (row.qty < row.thresholdQty) return { tone: "warn", label: "Low" };
+  if (row.warnDays !== undefined && row.daysLeft !== null && row.daysLeft < row.warnDays) return { tone: "warn", label: "Low" };
   return { tone: "ok", label: "OK" };
 }
 

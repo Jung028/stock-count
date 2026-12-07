@@ -13,7 +13,7 @@ import { getSettings, saveSettings } from "~/shared/infrastructure/settings-repo
 import { deleteInvoice, invoiceAdds, invoiceFile, listInvoices, setInvoiceHeader } from "~/features/count/infrastructure/invoice-repository";
 import { save } from "~/features/count/infrastructure/draft-repository";
 import { onHand } from "~/features/stock/infrastructure/movement-repository";
-import { addCateringOrder, cateringStock, deleteCateringOrder, listCateringOrders, setCateringStock } from "~/features/catering/infrastructure/catering-repository";
+import { addCateringOrder, cateringRules, cateringStock, deleteCateringOrder, listCateringOrders, saveCateringRules, setCateringStock } from "~/features/catering/infrastructure/catering-repository";
 import { clearAllData } from "~/shared/infrastructure/clear-all";
 
 let milkId = 0;
@@ -138,9 +138,12 @@ describe("settings, invoices, catering", () => {
     expect(await listInvoices()).toEqual([]);
   });
   test("catering orders and stock", async () => {
-    await addCateringOrder({ source: "buffet", deliveryDate: "2026-12-10", attendees: 20, reference: "Sample", lines: [{ dish: "Beef rendang", quantity: 20 }] });
+    await addCateringOrder({ source: "buffet", deliveryDate: "2026-12-10", attendees: 20, reference: "Sample", lines: [{ dish: "Beef rendang", qty: 20, options: ["Extra Mixed Veg"] }] });
     const [order] = await listCateringOrders();
-    expect(order).toMatchObject({ source: "buffet", deliveryDate: "2026-12-10", attendees: 20, lines: [{ dish: "Beef rendang", quantity: 20 }] });
+    expect(order).toMatchObject({ source: "buffet", deliveryDate: "2026-12-10", attendees: 20, lines: [{ dish: "Beef rendang", qty: 20, options: ["Extra Mixed Veg"] }] });
+    expect(await cateringRules()).toBeNull();
+    await saveCateringRules({ "buffet:beef rendang": { source: "buffet", label: "Beef rendang", lines: [], guess: false, ignore: [] } });
+    expect(Object.keys((await cateringRules())!)).toEqual(["buffet:beef rendang"]);
     await setCateringStock("TRAY", 7.6);
     expect(await cateringStock()).toEqual({ TRAY: 7 });
     await deleteCateringOrder(order!.id);

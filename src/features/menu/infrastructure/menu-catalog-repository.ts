@@ -8,7 +8,7 @@ export async function listCatalog(): Promise<CatalogItem[]> {
   const items = await sql`select id, name, category, yield_ml from menu_items order by id desc`;
   const sizes = await sql`select id, menu_item_id, label, ml from menu_item_sizes order by sort_order, id`;
   const ingredients = await sql`
-    select mi.menu_item_id, mi.stock_item_id, mi.amount, mi.measure, si.name
+    select mi.menu_item_id, mi.stock_item_id, mi.amount, mi.measure, si.name, si.unit
     from menu_ingredients mi join stock_items si on si.id = mi.stock_item_id
     order by mi.sort_order, mi.id`;
   const sold = await sql`
@@ -29,9 +29,10 @@ export async function listCatalog(): Promise<CatalogItem[]> {
         .map((size: { id: string; label: string; ml: string | null }) => ({ id: Number(size.id), label: size.label, ml: size.ml === null ? null : Number(size.ml) })),
       ingredients: ingredients
         .filter((line: { menu_item_id: string }) => Number(line.menu_item_id) === id)
-        .map((line: { stock_item_id: string; amount: string; measure: RecipeMeasure; name: string }) => ({
+        .map((line: { stock_item_id: string; amount: string; measure: RecipeMeasure; name: string; unit: string }) => ({
           stockItemId: Number(line.stock_item_id),
           name: line.name,
+          unit: line.unit,
           amount: Number(line.amount),
           measure: line.measure,
         })),

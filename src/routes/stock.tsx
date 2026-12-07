@@ -1,86 +1,26 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { useState } from "react";
-import { list, listAliases, updateItem, type StockItemPatch } from "~/features/stock/infrastructure/stock-item-repository";
-import { onHand, latestDeliveryDates } from "~/features/stock/infrastructure/movement-repository";
-import { latestOrderMarks } from "~/features/orders/infrastructure/order-mark-repository";
-import { list as listSuppliers } from "~/features/orders/infrastructure/supplier-repository";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import type { ContentsMeasure } from "~/features/stock/domain/types";
-import { matchesSearch, stockStatus, type StatusTone } from "~/features/stock/ui/stock-status";
+import { matchesSearch } from "~/features/stock/ui/stock-status";
 import { NavShell, PageBody } from "~/components/nav-shell";
 import { Field, IconTile, PageHeader, Pill, SearchField, inputClass } from "~/components/ui/controls";
 import { Dialog } from "~/components/ui/dialog";
 import { Icon } from "~/components/ui/icons";
-import { notBuiltYet, useToast } from "~/components/ui/toast";
-import { mainActionSmall, outlinedAction, pressable } from "~/components/ui-classes";
+import { useToast } from "~/components/ui/toast";
+import { mainActionSmall, outlinedAction, outlinedActionSmall, pressable } from "~/components/ui-classes";
+import { useOpenFlow } from "~/components/flows/flow-host";
+import { PhotoButton } from "~/components/flows/parts";
+import { shrinkImage } from "~/components/flows/photo";
+import { aliasServerFn, setPhotoServerFn, setQuantityServerFn, stockRowsServerFn, updateItemServerFn, type StockRow } from "~/server/stock";
 
-export interface StockScreenRow {
-  id: number;
-  name: string;
-  unit: string;
-  contentsMeasure: ContentsMeasure;
-  contentsSize: number;
-  packSize: number | null;
-  thresholdQty: number;
-  targetQty: number;
-  supplierName: string | null;
-  otherNames: string[];
-  qty: number;
-  counted: boolean;
-  daysLeft: number | null;
-  status: { tone: StatusTone; label: string };
-}
-
-const stockScreenServerFn = createServerFn({ method: "GET" }).handler(async (): Promise<StockScreenRow[]> => {
-  const [items, levels, aliases, marks, deliveries, suppliers] = await Promise.all([
-    list(),
-    onHand(),
-    listAliases(),
-    latestOrderMarks(),
-    latestDeliveryDates(),
-    listSuppliers(),
-  ]);
-  const levelById = new Map(levels.map((row) => [row.itemId, row]));
-  const supplierName = new Map(suppliers.map((supplier) => [supplier.id, supplier.name]));
-  return items
-    .map((item) => {
-      const level = levelById.get(item.id);
-      const mark = marks.get(item.id);
-      const delivery = deliveries.get(item.id);
-      const onOrder = mark !== undefined && (delivery === undefined || delivery < mark);
-      const qty = level?.qty ?? 0;
-      const daysLeft = level?.daysLeft ?? null;
-      const counted = level !== undefined;
-      return {
-        ...item,
-        supplierName: item.supplierId === null ? null : (supplierName.get(item.supplierId) ?? null),
-        otherNames: aliases.get(item.id) ?? [],
-        qty,
-        counted,
-        daysLeft,
-        status: stockStatus({ qty, thresholdQty: item.thresholdQty, daysLeft, counted, onOrder }),
-      };
-    })
-    .sort((a, b) => (a.daysLeft ?? 99) - (b.daysLeft ?? 99) || a.name.localeCompare(b.name));
-});
-
-function checkPatch(patch: StockItemPatch): StockItemPatch {
-  const name = patch.name.trim();
-  if (name === "") throw new Error("Add a name for this item.");
-  const numbers = [patch.contentsSize, patch.thresholdQty, patch.targetQty, patch.packSize ?? 0];
-  if (numbers.some((value) => !Number.isFinite(value) || value < 0)) throw new Error("Amounts can't be negative.");
-  if (patch.targetQty > 0 && patch.targetQty < patch.thresholdQty) throw new Error("Order up to must be at least Order when below.");
-  return { ...patch, name, unit: patch.unit.trim() || "each" };
-}
-
-const updateItemServerFn = createServerFn({ method: "POST" })
-  .validator((data: { id: number; patch: StockItemPatch }) => ({ id: data.id, patch: checkPatch(data.patch) }))
-  .handler(({ data }) => updateItem(data.id, data.patch));
+export type StockScreenRow = StockRow;
 
 export const Route = createFileRoute("/stock")({
   component: StockPage,
-  loader: () => stockScreenServerFn(),
+  loader: () => stockRowsServerFn(),
 });
+
+const SHOW_NAMES_KEY = "stock.showOtherNames";
 
 function daysText(daysLeft: number | null): string {
   if (daysLeft === null) return "—";
@@ -88,18 +28,36 @@ function daysText(daysLeft: number | null): string {
   return `${Math.floor(daysLeft)}d`;
 }
 
-function itemDetail(row: StockScreenRow): string {
+function itemDetail(row: StockRow): string {
   if (!row.counted) return "Not counted yet";
   const size = row.contentsMeasure === "each" ? "" : ` · ${row.contentsSize} ${row.contentsMeasure} each`;
   return `${row.qty} ${row.unit}${size}`;
 }
 
-function StockPage() {
-  const rows = Route.useLoaderData() as StockScreenRow[];
+function usePhotoSaver() {
+  const router = useRouter();
   const toast = useToast();
+  return async (id: number, file: File) => {
+    try {
+      await setPhotoServerFn({ data: { id, photo: await shrinkImage(file) } });
+      await router.invalidate();
+      toast("Photo updated");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err));
+    }
+  };
+}
+
+function StockPage() {
+  const rows = Route.useLoaderData() as StockRow[];
+  const openFlow = useOpenFlow();
+  const savePhoto = usePhotoSaver();
   const [query, setQuery] = useState("");
-  const [editing, setEditing] = useState<StockScreenRow | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [showNames, setShowNames] = useState(true);
+  useEffect(() => setShowNames(localStorage.getItem(SHOW_NAMES_KEY) !== "false"), []);
   const shown = rows.filter((row) => matchesSearch(query, row.name, row.otherNames));
+  const editingRow = rows.find((row) => row.id === editing) ?? null;
 
   return (
     <NavShell active="stock">
@@ -110,18 +68,18 @@ function StockPage() {
           subtitle="What you have and how long it lasts."
           actions={
             <>
-              <Link to="/invoice" className={outlinedAction}>
+              <button type="button" className={outlinedAction} onClick={() => openFlow("invoice")}>
                 <Icon name="up" size={18} />
                 Upload invoice
-              </Link>
-              <button type="button" className={outlinedAction} onClick={() => toast(notBuiltYet("adding an item by hand. Count it or add it from an invoice."))}>
+              </button>
+              <button type="button" className={outlinedAction} onClick={() => openFlow("count-manual")}>
                 <Icon name="plus" size={18} />
                 Add item
               </button>
-              <Link to="/count" className={mainActionSmall}>
+              <button type="button" className={mainActionSmall} onClick={() => openFlow("count")}>
                 <Icon name="mic" size={18} />
                 Count a shelf
-              </Link>
+              </button>
             </>
           }
         />
@@ -129,33 +87,25 @@ function StockPage() {
         <SearchField value={query} onChange={setQuery} placeholder="Search stock" />
 
         <div className="overflow-hidden rounded-2xl border border-edge bg-white">
-          {shown.length === 0 && (
-            <p className="p-[18px] text-sub text-muted">{rows.length ? "No items match." : "No stock yet. Tap Count a shelf, or Upload invoice."}</p>
-          )}
+          {shown.length === 0 && <p className="p-[18px] text-sub text-muted">{rows.length ? "No items match." : "No stock yet. Tap Count a shelf, or Add item."}</p>}
           {shown.map((row, index) => (
             <div
               key={row.id}
+              data-stock-row={row.name}
               className="flex animate-rise-in items-center gap-3 border-b border-line px-4 py-3 last:border-b-0"
               style={{ animationDelay: `${Math.min(index, 10) * 30}ms` }}
             >
-              <button
-                type="button"
-                aria-label={`Take new photo for ${row.name}`}
-                title="Take new photo"
-                onClick={() => toast(notBuiltYet("item photos"))}
-                className={`relative ${pressable}`}
-              >
-                <IconTile name="stock" size={40} />
-                <span className="absolute -bottom-1 -right-1 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-white bg-link text-white">
+              <PhotoButton className={`relative block h-10 w-10 shrink-0 ${pressable}`} onFile={(file) => savePhoto(row.id, file)}>
+                <span className="sr-only">Take new photo for {row.name}</span>
+                {row.photo ? <img src={row.photo} alt="" className="block h-10 w-10 rounded-xl object-cover" /> : <IconTile name="stock" size={40} />}
+                <span className="absolute -bottom-1 -right-1 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-white bg-sky text-ink">
                   <Icon name="video" size={10} />
                 </span>
-              </button>
-              <button type="button" onClick={() => setEditing(row)} className="min-w-0 flex-1 text-left">
+              </PhotoButton>
+              <button type="button" onClick={() => setEditing(row.id)} className="min-w-0 flex-1 text-left">
                 <span className="block truncate font-bold text-ink">{row.name}</span>
                 <span className="block text-hint text-muted">{itemDetail(row)}</span>
-                {row.otherNames.length > 0 && (
-                  <span className="block truncate text-[12px] text-link">Also called: {row.otherNames.join(", ")}</span>
-                )}
+                {showNames && row.otherNames.length > 0 && <span className="block truncate text-[12px] text-link">Also called: {row.otherNames.join(", ")}</span>}
                 <span className="mt-1 block sm:hidden">
                   <Pill tone={row.status.tone}>{row.status.label}</Pill>
                 </span>
@@ -172,7 +122,7 @@ function StockPage() {
               <button
                 type="button"
                 aria-label={`Edit ${row.name}`}
-                onClick={() => setEditing(row)}
+                onClick={() => setEditing(row.id)}
                 className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line hover:bg-soft ${pressable}`}
               >
                 <Icon name="edit" size={15} />
@@ -181,17 +131,35 @@ function StockPage() {
           ))}
         </div>
       </PageBody>
-      {editing && <EditItemDialog row={editing} onClose={() => setEditing(null)} />}
+      {editingRow && (
+        <EditItemDialog
+          row={editingRow}
+          showNames={showNames}
+          onShowNames={(value) => {
+            setShowNames(value);
+            localStorage.setItem(SHOW_NAMES_KEY, String(value));
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </NavShell>
   );
 }
 
-function EditItemDialog({ row, onClose }: { row: StockScreenRow; onClose: () => void }) {
+function sameName(a: string, b: string): boolean {
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
+function EditItemDialog({ row, showNames, onShowNames, onClose }: { row: StockRow; showNames: boolean; onShowNames: (value: boolean) => void; onClose: () => void }) {
   const router = useRouter();
   const toast = useToast();
+  const savePhoto = usePhotoSaver();
   const [name, setName] = useState(row.name);
+  const [others, setOthers] = useState<string[]>(row.otherNames);
+  const [newName, setNewName] = useState("");
+  const [qty, setQty] = useState(String(row.qty));
   const [unit, setUnit] = useState(row.unit);
-  const [contentsSize, setContentsSize] = useState(String(row.contentsSize || ""));
+  const [contentsSize, setContentsSize] = useState(row.contentsMeasure === "each" ? "" : String(row.contentsSize || ""));
   const [contentsMeasure, setContentsMeasure] = useState<ContentsMeasure>(row.contentsMeasure);
   const [packSize, setPackSize] = useState(row.packSize ? String(row.packSize) : "");
   const [threshold, setThreshold] = useState(row.thresholdQty ? String(row.thresholdQty) : "");
@@ -203,15 +171,31 @@ function EditItemDialog({ row, onClose }: { row: StockScreenRow; onClose: () => 
   const upTo = Number(target) || below;
   const levelSummary = below > 0 ? `Order when below ${below} ${unit}, up to ${upTo} ${unit}.` : "Leave empty if you do not need a suggestion.";
 
+  function addOther() {
+    const value = newName.trim();
+    if (value && !others.some((other) => sameName(other, value)) && !sameName(value, name)) setOthers([...others, value]);
+    setNewName("");
+  }
+
+  function makeMain(index: number) {
+    const chosen = others[index]!;
+    setOthers(others.map((other, at) => (at === index ? name : other)));
+    setName(chosen);
+  }
+
   async function save() {
     setSaving(true);
     setProblem("");
     try {
+      const finalName = name.trim();
+      const viaOtherName = !sameName(finalName, row.name) && row.otherNames.some((other) => sameName(other, finalName));
+      // An other name made main: it swaps places with the main name, which stays as an other name.
+      if (viaOtherName) await aliasServerFn({ data: { id: row.id, alias: finalName, action: "main" } });
       await updateItemServerFn({
         data: {
           id: row.id,
           patch: {
-            name,
+            name: finalName,
             unit,
             contentsMeasure,
             contentsSize: contentsMeasure === "each" ? 1 : Number(contentsSize) || 0,
@@ -221,6 +205,11 @@ function EditItemDialog({ row, onClose }: { row: StockScreenRow; onClose: () => 
           },
         },
       });
+      const before = viaOtherName ? [...row.otherNames.filter((other) => !sameName(other, finalName)), row.name] : row.otherNames;
+      for (const other of before) if (!others.some((kept) => sameName(kept, other))) await aliasServerFn({ data: { id: row.id, alias: other, action: "remove" } });
+      for (const other of others) if (!before.some((had) => sameName(had, other))) await aliasServerFn({ data: { id: row.id, alias: other, action: "add" } });
+      const newQty = Number(qty);
+      if (qty.trim() !== "" && Number.isFinite(newQty) && newQty !== row.qty) await setQuantityServerFn({ data: { id: row.id, qty: Math.max(0, newQty) } });
       await router.invalidate();
       onClose();
       toast("Item saved");
@@ -251,8 +240,8 @@ function EditItemDialog({ row, onClose }: { row: StockScreenRow; onClose: () => 
         <input className={`${inputClass} font-bold`} value={name} onChange={(event) => setName(event.target.value)} />
       </Field>
       <div className="grid grid-cols-2 gap-2.5">
-        <Field label="In stock now" note="Change it with a count.">
-          <input className={`${inputClass} bg-soft`} value={row.counted ? row.qty : "Not counted"} readOnly />
+        <Field label="In stock now">
+          <input className={inputClass} type="number" min={0} step="any" value={qty} onChange={(event) => setQty(event.target.value)} />
         </Field>
         <Field label="Counted in">
           <input className={inputClass} value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="e.g. carton" />
@@ -265,7 +254,7 @@ function EditItemDialog({ row, onClose }: { row: StockScreenRow; onClose: () => 
             type="number"
             min={0}
             inputMode="decimal"
-            value={contentsMeasure === "each" ? "" : contentsSize}
+            value={contentsSize}
             disabled={contentsMeasure === "each"}
             onChange={(event) => setContentsSize(event.target.value)}
             placeholder="e.g. 395"
@@ -277,7 +266,7 @@ function EditItemDialog({ row, onClose }: { row: StockScreenRow; onClose: () => 
           </select>
         </div>
       </Field>
-      <Field label="Usually bought in packs of (optional)" note="If you buy it in cartons or boxes, say how many are in one.">
+      <Field label="Usually bought in packs of (optional)" note="If you buy it in cartons or boxes, say how many are in one. An invoice fills this in for you.">
         <input className={inputClass} type="number" min={0} inputMode="numeric" value={packSize} onChange={(event) => setPackSize(event.target.value)} placeholder="e.g. 12" />
       </Field>
       <div className="flex flex-col gap-1.5">
@@ -293,22 +282,45 @@ function EditItemDialog({ row, onClose }: { row: StockScreenRow; onClose: () => 
         </div>
         <p className="text-hint text-muted">{levelSummary}</p>
       </div>
+      <PhotoButton className={`${outlinedActionSmall} self-start`} onFile={(file) => savePhoto(row.id, file)}>
+        <Icon name="video" size={14} />
+        {row.photo ? "Take new photo" : "Add photo"}
+      </PhotoButton>
       <div className="flex flex-col gap-1.5">
         <p className="text-hint font-bold text-muted">Also called</p>
-        <p className="text-hint text-muted">Other names for this same item: on invoices, in recipes, or when you count.</p>
+        <p className="text-hint text-muted">Other names for this same item: on invoices, in recipes, or when you count. They all add to one stock number.</p>
         <div className="flex flex-wrap gap-2">
-          {row.otherNames.length === 0 && <span className="text-sub text-muted">None yet.</span>}
-          {row.otherNames.map((other) => (
-            <span key={other} className="rounded-full bg-soft px-3 py-1 text-[13px] font-bold text-ink">
+          {others.length === 0 && <span className="text-sub text-muted">None yet.</span>}
+          {others.map((other, index) => (
+            <span key={other} className="inline-flex items-center gap-1.5 rounded-full bg-sky-soft px-3 py-1 text-[13px] font-bold text-ink" data-other-name={other}>
               {other}
+              <button type="button" title="Show this name everywhere" className="text-[11px] font-bold text-link underline" onClick={() => makeMain(index)}>
+                Make main
+              </button>
+              <button type="button" aria-label={`Remove ${other}`} className="grid h-6 w-6 place-items-center" onClick={() => setOthers(others.filter((_, at) => at !== index))}>
+                <Icon name="x" size={12} />
+              </button>
             </span>
           ))}
         </div>
-        <button type="button" className={`${outlinedAction} self-start`} onClick={() => toast(notBuiltYet("editing other names here. They are saved when you link a name in a count or invoice."))}>
-          <Icon name="plus" size={16} />
-          Add another name
+      </div>
+      <div className="flex gap-2">
+        <input
+          className={inputClass}
+          value={newName}
+          onChange={(event) => setNewName(event.target.value)}
+          onKeyDown={(event) => event.key === "Enter" && addOther()}
+          placeholder="Add another name, e.g. COND MILK 395G"
+          aria-label="Add another name"
+        />
+        <button type="button" className={mainActionSmall} onClick={addOther}>
+          Add
         </button>
       </div>
+      <label className="flex items-center gap-2.5 text-[14px]">
+        <input type="checkbox" checked={showNames} onChange={(event) => onShowNames(event.target.checked)} />
+        Show other names on the Stock list
+      </label>
       {row.supplierName && <p className="text-hint text-muted">Supplier: {row.supplierName}</p>}
       {problem && (
         <p role="alert" className="rounded-xl bg-bad-bg px-3.5 py-2.5 text-sub font-bold text-bad-text">

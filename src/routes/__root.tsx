@@ -9,6 +9,7 @@ import { getLowStock } from "~/features/orders/application/get-low-stock";
 import { buildOrders } from "~/features/orders/application/build-orders";
 import { navBadgeCounts } from "~/components/nav-badge-counts";
 import { ToastProvider } from "~/components/ui/toast";
+import { FlowProvider } from "~/components/flows/flow-host";
 import "../styles.css";
 
 // Fails soft: a throw here would replace the whole document; the screen's own loader reports the real error.
@@ -49,7 +50,9 @@ function RootComponent() {
   return (
     <RootDocument>
       <ToastProvider>
-        <Outlet />
+        <FlowProvider>
+          <Outlet />
+        </FlowProvider>
       </ToastProvider>
     </RootDocument>
   );

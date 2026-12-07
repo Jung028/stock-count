@@ -54,3 +54,37 @@ export function shortDay(iso: string): string {
   const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][date.getUTCMonth()];
   return `${WEEKDAY_NAMES[date.getUTCDay()]} ${date.getUTCDate()} ${month}`;
 }
+
+/** The prototype's words for the delivery days: "Weekdays (Mon to Fri)", "Every 3 days", "Mon, Wed, Fri". */
+export function scheduleDays(schedule: DeliverySchedule): string {
+  if (schedule.mode === "any") return "Any day, on request";
+  if (schedule.mode === "none") return "No delivery days set yet";
+  if (schedule.mode === "every") return (schedule.every ?? 1) > 1 ? `Every ${schedule.every} days` : "Every day";
+  const days = [...schedule.days].sort((a, b) => a - b);
+  if (days.length === 7) return "Every day";
+  if (days.length === 5 && !days.includes(0) && !days.includes(6)) return "Weekdays (Mon to Fri)";
+  return days.map((day) => WEEKDAY_NAMES[day]).join(", ") || "No days chosen";
+}
+
+/** "Order by the day before". */
+export function scheduleLead(schedule: DeliverySchedule): string {
+  const lead = schedule.leadDays;
+  return `Order by ${lead === 0 ? "the same day" : lead === 1 ? "the day before" : `${lead} days before`}`;
+}
+
+/** "Today · Mon 7 Dec", "Tomorrow · Tue 8 Dec", "Wed 9 Dec". */
+export function deliveryDayLabel(iso: string, today: string): string {
+  const diff = Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  return `${diff === 0 ? "Today · " : diff === 1 ? "Tomorrow · " : ""}${shortDay(iso)}`;
+}
+
+/** The day to order by for a delivery on `iso`. */
+export function orderByDay(iso: string, schedule: DeliverySchedule): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - schedule.leadDays);
+  return shortDay(date.toISOString().slice(0, 10));
+}
+
+export function deliversOn(schedule: DeliverySchedule, iso: string): boolean {
+  return schedule.mode !== "days" || schedule.days.includes(new Date(`${iso}T00:00:00Z`).getUTCDay());
+}

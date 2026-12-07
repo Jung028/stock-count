@@ -2,7 +2,7 @@ import type { ParsedLine } from "~/features/count/domain/types";
 
 const ANTHROPIC_MODEL = "claude-haiku-4-5";
 
-const PROMPT = `This image is a photographed supplier invoice. Read it and reply with only a JSON object of the exact shape:
+const PROMPT = `This is a supplier invoice (a photo or a PDF). Read it and reply with only a JSON object of the exact shape:
 {"date": "YYYY-MM-DD", "lines": [{"name": string, "quantity": number, "unit": string}]}
 "date" is the invoice date. "lines" is one entry per line item on the invoice. Reply with only the JSON object, nothing else.`;
 
@@ -40,7 +40,9 @@ export async function readInvoicePhoto(
         {
           role: "user",
           content: [
-            { type: "image", source: { type: "base64", media_type: mimeType, data } },
+            mimeType === "application/pdf"
+              ? { type: "document", source: { type: "base64", media_type: mimeType, data } }
+              : { type: "image", source: { type: "base64", media_type: mimeType, data } },
             { type: "text", text: PROMPT },
           ],
         },

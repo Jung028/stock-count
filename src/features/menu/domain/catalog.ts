@@ -3,6 +3,8 @@ import type { RecipeMeasure } from "./units";
 export interface CatalogIngredient {
   stockItemId: number;
   name: string;
+  /** The stock item's own unit, shown when the measure is "unit". */
+  unit: string;
   amount: number;
   measure: RecipeMeasure;
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isProblems } from "~/routes/invoice";
+import { isProblems } from "~/features/count/domain/confirm-outcome";
 import type { Movement } from "~/features/stock/domain/types";
 import type { LineProblem } from "~/features/stock/domain/line-problems";
 

@@ -19,6 +19,10 @@ describe("stockStatus", () => {
   test("under its level reads Low", () => {
     expect(stockStatus({ ...base, qty: 3 })).toEqual({ tone: "warn", label: "Low" });
   });
+  test("lasting fewer days than the warning setting reads Low", () => {
+    expect(stockStatus({ ...base, daysLeft: 2, warnDays: 3 })).toEqual({ tone: "warn", label: "Low" });
+    expect(stockStatus({ ...base, daysLeft: 4, warnDays: 3 })).toEqual({ tone: "ok", label: "OK" });
+  });
   test("otherwise OK", () => {
     expect(stockStatus(base)).toEqual({ tone: "ok", label: "OK" });
   });

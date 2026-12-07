@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { formatMl, portionOf, toStockUnits } from "~/features/menu/domain/units";
 import { parseMenuText } from "~/features/menu/domain/parse-menu-text";
-import { describeSchedule, nextDeliveryDates, shortDay } from "~/features/orders/domain/delivery-schedule";
+import { deliveryDayLabel, deliversOn, describeSchedule, nextDeliveryDates, orderByDay, scheduleDays, scheduleLead, shortDay } from "~/features/orders/domain/delivery-schedule";
 import { orderMessageText, suggestOrderQty } from "~/features/orders/domain/order-suggestion";
 
 describe("toStockUnits", () => {
@@ -58,6 +58,17 @@ describe("delivery schedule", () => {
     expect(describeSchedule(mwf)).toBe("Delivers Mon, Wed, Fri · order 1 day before");
     expect(shortDay("2026-12-09")).toBe("Wed 9 Dec");
   });
+  test("the prototype's words", () => {
+    expect(scheduleDays(mwf)).toBe("Mon, Wed, Fri");
+    expect(scheduleDays({ ...mwf, days: [1, 2, 3, 4, 5] })).toBe("Weekdays (Mon to Fri)");
+    expect(scheduleDays({ mode: "every", days: [], every: 3, leadDays: 0 })).toBe("Every 3 days");
+    expect(scheduleDays({ mode: "any", days: [], every: null, leadDays: 0 })).toBe("Any day, on request");
+    expect(scheduleLead(mwf)).toBe("Order by the day before");
+    expect(deliveryDayLabel("2026-12-07", "2026-12-07")).toBe("Today · Mon 7 Dec");
+    expect(deliveryDayLabel("2026-12-08", "2026-12-07")).toBe("Tomorrow · Tue 8 Dec");
+    expect(orderByDay("2026-12-09", mwf)).toBe("Tue 8 Dec");
+    expect(deliversOn(mwf, "2026-12-08")).toBe(false);
+  });
 });
 
 describe("orders", () => {
@@ -66,7 +77,25 @@ describe("orders", () => {
   test("no level set means no suggestion", () => expect(suggestOrderQty(0, 0, 0, null)).toBe(0));
   test("friendly and short messages", () => {
     const lines = [{ name: "Fresh milk", quantity: 18, unit: "carton" }];
-    expect(orderMessageText("Metro Dairy", "Wed 9 Dec", lines, "Friendly")).toBe("Hi Metro Dairy, please deliver on Wed 9 Dec:\n- Fresh milk: 18 carton\nThank you!");
-    expect(orderMessageText("Metro Dairy", null, lines, "Short")).toBe("Order:\n- Fresh milk: 18 carton");
+    expect(orderMessageText("Metro Dairy", "Wed 9 Dec", lines, "Friendly", "Kopi & Co")).toBe("Hi Metro Dairy, order for Kopi & Co:\n- Fresh milk: 18 carton\nDelivery Wed 9 Dec\nThanks!");
+    expect(orderMessageText("Metro Dairy", null, lines, "Short")).toBe("Order:\n- Fresh milk: 18 carton\nDelivery day to be confirmed");
+  });
+});
+
+describe("invoiceTotal", () => {
+  test("adds quantity times price and rounds to cents", async () => {
+    const { invoiceTotal } = await import("~/features/count/domain/invoice-total");
+    expect(invoiceTotal([{ quantity: 1, price: 45 }, { quantity: 2, price: 52.105 }, { quantity: 3, price: null }])).toBe(149.21);
+    expect(invoiceTotal([])).toBe(0);
+  });
+});
+
+describe("suggestForWeek", () => {
+  test("below the level: back up to the target", async () => {
+    const { suggestForWeek } = await import("~/features/orders/domain/order-suggestion");
+    expect(suggestForWeek({ qty: 2, thresholdQty: 6, targetQty: 12, daysLeft: 1, counted: true })).toBe(10);
+    expect(suggestForWeek({ qty: 8, thresholdQty: 6, targetQty: 12, daysLeft: 1, counted: true })).toBe(0);
+    expect(suggestForWeek({ qty: 9, thresholdQty: 0, targetQty: 0, daysLeft: 2, counted: true })).toBe(23);
+    expect(suggestForWeek({ qty: 0, thresholdQty: 0, targetQty: 0, daysLeft: null, counted: false })).toBeNull();
   });
 });

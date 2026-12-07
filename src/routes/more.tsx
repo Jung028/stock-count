@@ -1,19 +1,30 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { list as listStock } from "~/features/stock/infrastructure/stock-item-repository";
 import { onHand } from "~/features/stock/infrastructure/movement-repository";
 import { list as listSuppliers } from "~/features/orders/infrastructure/supplier-repository";
 import { listConfirmed } from "~/features/count/infrastructure/draft-repository";
 import { salesByItem } from "~/features/sales/infrastructure/sale-repository";
-import { sizeUsage } from "~/features/menu/infrastructure/menu-repository";
 import { recentActivity, type ActivityRow } from "~/features/home/infrastructure/activity-repository";
 import { NavShell, PageBody } from "~/components/nav-shell";
-import { Chip, Field, ListRow, PageHeader, Pill, StatCard, inputClass } from "~/components/ui/controls";
+import { Field, ListRow, PageHeader, Pill, StatCard, inputClass } from "~/components/ui/controls";
 import { Dialog } from "~/components/ui/dialog";
 import { Icon, type IconName } from "~/components/ui/icons";
-import { notBuiltYet, useToast } from "~/components/ui/toast";
-import { mainActionSmall, outlinedAction, outlinedActionSmall, pressable } from "~/components/ui-classes";
+import { useToast } from "~/components/ui/toast";
+import { mainActionSmall, outlinedAction, outlinedActionSmall } from "~/components/ui-classes";
+import { useOpenFlow } from "~/components/flows/flow-host";
+import { TextButton } from "~/components/flows/parts";
+import { DeliveryDaysDialog } from "~/components/flows/delivery-days-dialog";
+import { listInvoices, type InvoiceSummary } from "~/features/count/infrastructure/invoice-repository";
+import { listCatalog, listCupSizes } from "~/features/menu/infrastructure/menu-catalog-repository";
+import { getSettings, type AppSettings } from "~/shared/infrastructure/settings-repository";
+import { scheduleDays, scheduleLead, shortDay } from "~/features/orders/domain/delivery-schedule";
+import { deleteInvoiceServerFn, invoiceAddsServerFn, invoiceFileServerFn } from "~/server/invoice";
+import { deleteCupServerFn, saveCupServerFn } from "~/server/menu";
+import { clearAllServerFn, saveSettingsServerFn } from "~/server/settings";
+import { listOrders } from "~/features/orders/infrastructure/order-repository";
+import { CateringPage } from "~/components/catering/catering-page";
 
 const SUBS = {
   reports: { title: "Sales and reports", icon: "bars" },
@@ -34,27 +45,43 @@ function isSubKey(value: unknown): value is SubKey {
 }
 
 const moreDataServerFn = createServerFn({ method: "GET" }).handler(async () => {
-  const [counts, invoices, suppliers, stock, levels, sales, sizes, activity] = await Promise.all([
+  const [counts, invoices, suppliers, stock, levels, sales, cups, catalog, activity, settings, orders] = await Promise.all([
     listConfirmed("count"),
-    listConfirmed("invoice"),
+    listInvoices(),
     listSuppliers(),
     listStock(),
     onHand(),
     salesByItem(7),
-    sizeUsage(),
+    listCupSizes(),
+    listCatalog(),
     recentActivity(50),
+    getSettings(),
+    listOrders(),
   ]);
+  // Suppliers named on orders and invoices are listed too, even before they have delivery days.
+  const named = [...suppliers.map((supplier) => supplier.name)];
+  for (const name of [...orders.map((order) => order.supplierName), ...invoices.map((invoice) => invoice.supplierName)]) {
+    if (name && !named.some((known) => known.toLowerCase() === name.toLowerCase())) named.push(name);
+  }
   return {
     counts,
     invoices,
-    suppliers: suppliers.map((supplier) => ({
-      ...supplier,
-      itemCount: stock.filter((item) => item.supplierId === supplier.id).length,
-    })),
-    stockOuts: levels.filter((level) => level.qty <= 0 || (level.daysLeft !== null && level.daysLeft < 1)).length,
+    suppliers: named.map((name) => {
+      const supplier = suppliers.find((known) => known.name === name);
+      return {
+        name,
+        schedule: supplier?.schedule && supplier.schedule.mode !== "none" ? supplier.schedule : null,
+        itemCount: supplier ? stock.filter((item) => item.supplierId === supplier.id).length : 0,
+      };
+    }),
+    stockOuts: levels.filter((level) => level.daysLeft !== null && level.daysLeft < 1).length,
     sales,
-    sizes,
+    cups: cups.map((cup) => ({
+      ...cup,
+      usedIn: catalog.filter((item) => item.sizes.some((size) => size.label.toLowerCase() === cup.name.toLowerCase())).length,
+    })),
     activity,
+    settings,
   };
 });
 
@@ -135,7 +162,6 @@ function activityText(row: ActivityRow): string {
 }
 
 function SubPage({ sub, data }: { sub: SubKey; data: MoreData }) {
-  const toast = useToast();
   const { title } = SUBS[sub];
   const header = (actions?: ReactNode) => <PageHeader eyebrow="Admin" title={title} back={<BackToMore />} actions={actions} />;
 
@@ -154,7 +180,7 @@ function SubPage({ sub, data }: { sub: SubKey; data: MoreData }) {
         </div>
         <section className="flex flex-col gap-3.5 rounded-2xl border border-edge bg-white p-[18px]">
           <p className="font-bold text-ink">Top drinks</p>
-          {top.length === 0 && <p className="text-sub text-muted">No sales yet. Log a sale from Home.</p>}
+          {top.length === 0 && <p className="text-sub text-muted">No sales yet. Log a sale from the Menu tab.</p>}
           {top.map((row) => (
             <div key={row.menuItemId} className="grid grid-cols-[minmax(0,150px)_1fr_44px] items-center gap-3">
               <span className="truncate">{row.name}</span>
@@ -169,36 +195,7 @@ function SubPage({ sub, data }: { sub: SubKey; data: MoreData }) {
     );
   }
 
-  if (sub === "invoices") {
-    return (
-      <>
-        {header(
-          <>
-            <Link to="/invoice" className={outlinedAction}>
-              <Icon name="plus" size={18} />
-              Add manually
-            </Link>
-            <Link to="/invoice" className={mainActionSmall}>
-              <Icon name="up" size={18} />
-              Upload invoice
-            </Link>
-          </>,
-        )}
-        <ListCard>
-          {data.invoices.length === 0 && <EmptyList>No invoices yet. Tap Upload invoice.</EmptyList>}
-          {data.invoices.map((invoice) => (
-            <ListRow
-              key={invoice.id}
-              icon="file"
-              title={`Invoice · ${invoice.date ? dateFormat.format(new Date(`${invoice.date}T00:00:00`)) : dateFormat.format(new Date(invoice.confirmedAt))}`}
-              subtitle={`${invoice.lineCount} line${invoice.lineCount === 1 ? "" : "s"} · added ${dateTimeFormat.format(new Date(invoice.confirmedAt))}`}
-              right={<Pill tone="ok">Matched</Pill>}
-            />
-          ))}
-        </ListCard>
-      </>
-    );
-  }
+  if (sub === "invoices") return <InvoicesPage header={header} invoices={data.invoices} />;
 
   if (sub === "history") {
     return (
@@ -233,43 +230,12 @@ function SubPage({ sub, data }: { sub: SubKey; data: MoreData }) {
     return (
       <>
         {header()}
-        <div className="flex flex-col gap-2 rounded-2xl bg-soft p-[18px]">
-          <p className="font-bold text-ink">Not built yet</p>
-          <p className="text-sub text-muted">
-            Catering lids works out how many containers, lids and labels a catering order needs. It comes after orders and menu are finished.
-          </p>
-        </div>
+        <CateringPage />
       </>
     );
   }
 
-  if (sub === "cups") {
-    return (
-      <>
-        {header()}
-        <button type="button" className={`${mainActionSmall} self-start`} onClick={() => toast(notBuiltYet("adding a cup size here. Add sizes on a menu item."))}>
-          <Icon name="plus" size={16} />
-          Add size
-        </button>
-        <ListCard>
-          {data.sizes.length === 0 && <EmptyList>No cup sizes yet. They appear when you add sizes to a menu item.</EmptyList>}
-          {data.sizes.map((size) => (
-            <ListRow
-              key={size.label}
-              icon="menu"
-              title={size.label}
-              subtitle={`used in ${size.menuItemCount} menu item${size.menuItemCount === 1 ? "" : "s"}`}
-              right={
-                <button type="button" className={outlinedActionSmall} onClick={() => toast(notBuiltYet("editing cup sizes"))}>
-                  Edit
-                </button>
-              }
-            />
-          ))}
-        </ListCard>
-      </>
-    );
-  }
+  if (sub === "cups") return <CupsPage header={header} cups={data.cups} />;
 
   if (sub === "people") {
     return (
@@ -297,34 +263,362 @@ function SubPage({ sub, data }: { sub: SubKey; data: MoreData }) {
     );
   }
 
-  return <SettingsPage header={header} />;
+  return <SettingsPage header={header} settings={data.settings} />;
 }
 
-function SettingsPage({ header }: { header: () => ReactNode }) {
+type Header = (actions?: ReactNode) => ReactNode;
+
+function money(value: number): string {
+  return `$${value.toFixed(2)}`;
+}
+
+function invoiceSubtitle(invoice: InvoiceSummary): string {
+  const date = invoice.date ? shortDay(invoice.date).replace(/^\w+ /, "") : dateFormat.format(new Date(invoice.confirmedAt));
+  return `${invoice.invoiceNo || "No number"} · ${date}`;
+}
+
+function InvoicesPage({ header, invoices }: { header: Header; invoices: InvoiceSummary[] }) {
+  const openFlow = useOpenFlow();
+  const [viewing, setViewing] = useState<InvoiceSummary | null>(null);
+  const [deleting, setDeleting] = useState<InvoiceSummary | null>(null);
+  return (
+    <>
+      {header(
+        <>
+          <button type="button" className={outlinedAction} onClick={() => openFlow("invoice-manual")}>
+            <Icon name="plus" size={18} />
+            Add manually
+          </button>
+          <button type="button" className={mainActionSmall} onClick={() => openFlow("invoice")}>
+            <Icon name="up" size={18} />
+            Upload invoice
+          </button>
+        </>,
+      )}
+      <ListCard>
+        {invoices.length === 0 && <EmptyList>No invoices yet. Tap Upload invoice.</EmptyList>}
+        {invoices.map((invoice) => (
+          <div key={invoice.id} className="flex min-h-14 items-center gap-3 border-b border-line px-4 py-3 last:border-b-0" data-invoice-row={invoice.supplierName ?? ""}>
+            <button
+              type="button"
+              className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
+              disabled={!invoice.hasFile}
+              onClick={() => setViewing(invoice)}
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-soft text-ink">
+                <Icon name="file" size={18} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block truncate">{invoice.supplierName || "Invoice"}</b>
+                <span className="block text-hint text-muted">{invoiceSubtitle(invoice)}</span>
+              </span>
+              <b>{money(invoice.total)}</b>
+              <Pill tone="ok">Matched</Pill>
+              {invoice.hasFile && <Icon name="chev" size={18} className="text-muted" />}
+            </button>
+            <TextButton danger onClick={() => setDeleting(invoice)}>
+              Delete
+            </TextButton>
+          </div>
+        ))}
+      </ListCard>
+      {viewing && <InvoiceFileDialog invoice={viewing} onClose={() => setViewing(null)} />}
+      {deleting && <DeleteInvoiceDialog invoice={deleting} onClose={() => setDeleting(null)} />}
+    </>
+  );
+}
+
+function InvoiceFileDialog({ invoice, onClose }: { invoice: InvoiceSummary; onClose: () => void }) {
+  const [file, setFile] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    invoiceFileServerFn({ data: invoice.id }).then(setFile, () => setFile(null));
+  }, [invoice.id]);
+  return (
+    <Dialog title={invoice.supplierName || "Invoice"} subtitle={invoiceSubtitle(invoice)} onClose={onClose} wide>
+      {file === undefined && <p className="text-muted">Opening…</p>}
+      {file === null && <p className="text-muted">No file was saved with this invoice.</p>}
+      {file?.startsWith("data:application/pdf") && <iframe src={file} title="Invoice PDF" className="h-[68vh] w-full rounded-xl border border-line" />}
+      {file && !file.startsWith("data:application/pdf") && <img src={file} alt="Invoice" className="w-full rounded-xl border border-line" />}
+    </Dialog>
+  );
+}
+
+function DeleteInvoiceDialog({ invoice, onClose }: { invoice: InvoiceSummary; onClose: () => void }) {
+  const router = useRouter();
   const toast = useToast();
+  const [adds, setAdds] = useState<{ itemName: string; unit: string; qty: number }[] | null>(null);
+  const [option, setOption] = useState<"back" | "keep">("back");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    invoiceAddsServerFn({ data: invoice.id }).then(setAdds, () => setAdds([]));
+  }, [invoice.id]);
+
+  async function remove() {
+    setBusy(true);
+    try {
+      await deleteInvoiceServerFn({ data: { id: invoice.id, takeOut: option === "back" && (adds?.length ?? 0) > 0 } });
+      await router.invalidate();
+      onClose();
+      toast("Invoice deleted");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const choice = (value: "back" | "keep", title: string, note: string) => (
+    <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-line p-4">
+      <input className="mt-1" type="radio" name="invopt" checked={option === value} onChange={() => setOption(value)} />
+      <span>
+        <b>{title}</b>
+        <span className="block text-[13px] text-muted">{note}</span>
+      </span>
+    </label>
+  );
+
+  return (
+    <Dialog
+      title="Delete this invoice?"
+      subtitle={`${invoice.supplierName || "Invoice"} · ${invoiceSubtitle(invoice)} · ${money(invoice.total)}`}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className={outlinedAction} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className={`${mainActionSmall} border-bad-text bg-bad-text`} disabled={busy || adds === null} onClick={remove}>
+            Delete invoice
+          </button>
+        </>
+      }
+    >
+      {adds === null ? (
+        <p className="text-muted">Checking what it added…</p>
+      ) : adds.length ? (
+        <>
+          <div className="flex flex-col gap-1.5 rounded-2xl border border-line p-4">
+            <b className="text-[14px]">This invoice added to your stock:</b>
+            {adds.map((add, index) => (
+              <div key={index} className="flex justify-between text-[14px]">
+                <span>{add.itemName}</span>
+                <b>
+                  +{add.qty} {add.unit}
+                </b>
+              </div>
+            ))}
+          </div>
+          {choice("back", "Delete and take these amounts out of stock", "Use this if the invoice was wrong or never arrived.")}
+          {choice("keep", "Delete the invoice only", "Stock stays as it is. Use this if the goods did arrive.")}
+        </>
+      ) : (
+        <p className="text-muted">This invoice has no stock changes saved, so only the invoice is removed.</p>
+      )}
+    </Dialog>
+  );
+}
+
+function SuppliersPage({ header, suppliers }: { header: Header; suppliers: MoreData["suppliers"] }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState<MoreData["suppliers"][number] | { name: ""; schedule: null } | null>(null);
+  return (
+    <>
+      {header(
+        <button type="button" className={mainActionSmall} onClick={() => setEditing({ name: "", schedule: null })}>
+          <Icon name="plus" size={18} />
+          Add supplier
+        </button>,
+      )}
+      <ListCard>
+        {suppliers.length === 0 && <EmptyList>No suppliers yet. They appear when you make an order or upload an invoice.</EmptyList>}
+        {suppliers.map((supplier) => (
+          <ListRow
+            key={supplier.name}
+            icon="truck"
+            title={supplier.name}
+            subtitle={supplier.schedule ? `${scheduleDays(supplier.schedule)} · ${scheduleLead(supplier.schedule)}` : "No delivery days set yet"}
+            right={
+              <button type="button" className={outlinedActionSmall} onClick={() => setEditing(supplier)}>
+                {supplier.schedule ? "Edit" : "Set days"}
+              </button>
+            }
+          />
+        ))}
+      </ListCard>
+      {editing && (
+        <DeliveryDaysDialog
+          name={editing.name}
+          schedule={editing.schedule}
+          onClose={() => setEditing(null)}
+          onSaved={async () => {
+            setEditing(null);
+            await router.invalidate();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+const CUP_UNITS = { ml: 1, L: 1000, "fl oz": 29.5735 } as const;
+type CupUnit = keyof typeof CUP_UNITS;
+
+function cupText(ml: number): string {
+  return ml >= 1000 ? `${+(ml / 1000).toFixed(2)} L` : `${+ml.toFixed(1)} ml`;
+}
+
+function CupsPage({ header, cups }: { header: Header; cups: MoreData["cups"] }) {
+  const [editing, setEditing] = useState<MoreData["cups"][number] | "new" | null>(null);
+  return (
+    <>
+      {header()}
+      <button type="button" className={`${mainActionSmall} self-start`} onClick={() => setEditing("new")}>
+        <Icon name="plus" size={16} />
+        Add size
+      </button>
+      <ListCard>
+        {cups.length === 0 && <EmptyList>No cup sizes yet. Add one here, or when you add sizes to a recipe.</EmptyList>}
+        {cups.map((cup) => (
+          <ListRow
+            key={cup.id}
+            icon="menu"
+            title={cup.name}
+            subtitle={`${cupText(cup.ml)} · ${cup.usedIn ? `used in ${cup.usedIn} menu item${cup.usedIn === 1 ? "" : "s"}` : "not used yet"}`}
+            right={
+              <button type="button" className={outlinedActionSmall} onClick={() => setEditing(cup)}>
+                Edit
+              </button>
+            }
+          />
+        ))}
+      </ListCard>
+      {editing && <CupDialog cup={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
+
+function CupDialog({ cup, onClose }: { cup: MoreData["cups"][number] | null; onClose: () => void }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [name, setName] = useState(cup?.name ?? "");
+  const [amount, setAmount] = useState(cup ? String(cup.ml) : "");
+  const [unit, setUnit] = useState<CupUnit>("ml");
+  const ml = Math.round((Number(amount) || 0) * CUP_UNITS[unit] * 10) / 10;
+
+  async function save() {
+    if (!name.trim() || !(ml > 0)) {
+      toast("Add a name and the size");
+      return;
+    }
+    try {
+      await saveCupServerFn({ data: { id: cup?.id ?? null, name, ml } });
+      await router.invalidate();
+      onClose();
+      toast("Size saved. Future sales use it.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function remove() {
+    await deleteCupServerFn({ data: cup!.id });
+    await router.invalidate();
+    onClose();
+  }
+
+  return (
+    <Dialog
+      title={cup ? "Edit size" : "Add size"}
+      subtitle="Name the cup and say how much it holds."
+      onClose={onClose}
+      footer={
+        <>
+          {cup && !cup.usedIn && <TextButton danger onClick={remove}>Remove</TextButton>}
+          <button type="button" className={outlinedAction} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className={mainActionSmall} onClick={save}>
+            Save size
+          </button>
+        </>
+      }
+    >
+      <Field label="Name">
+        <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Large" />
+      </Field>
+      <Field label="Size" note={unit !== "ml" && ml > 0 ? `= ${ml} ml. Recipes use ml inside.` : undefined}>
+        <div className="flex gap-2">
+          <input className={inputClass} type="number" min={0} step="any" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="e.g. 400" />
+          <select className={`${inputClass} w-auto`} value={unit} onChange={(event) => setUnit(event.target.value as CupUnit)} aria-label="Unit">
+            {Object.keys(CUP_UNITS).map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </select>
+        </div>
+      </Field>
+      {cup && (
+        <div className="rounded-2xl border border-warn-text/40 p-4 text-[13px] leading-[1.5]">
+          <b>Heads up:</b> a change applies to future sales only. Counts and sales you already logged keep the old size.
+          {cup.usedIn ? ` It will update ${cup.usedIn} menu item${cup.usedIn === 1 ? "" : "s"}.` : ""}
+        </div>
+      )}
+    </Dialog>
+  );
+}
+
+function SettingsPage({ header, settings }: { header: Header; settings: AppSettings }) {
+  const toast = useToast();
+  const router = useRouter();
+  const navigate = useNavigate();
+  const [businessName, setBusinessName] = useState(settings.businessName);
+  const [warnDays, setWarnDays] = useState(settings.warnDays);
+  const [messageStyle, setMessageStyle] = useState(settings.messageStyle);
+
+  async function save() {
+    await saveSettingsServerFn({ data: { businessName, warnDays, messageStyle } });
+    await router.invalidate();
+    toast("Saved");
+  }
+
+  async function clearAll() {
+    await clearAllServerFn();
+    await router.invalidate();
+    await navigate({ to: "/" });
+    toast("All data cleared");
+  }
+
   return (
     <>
       {header()}
       <section className="flex flex-col gap-4 rounded-2xl border border-edge bg-white p-[18px]">
         <Field label="Business name">
-          <input className={inputClass} placeholder="e.g. Kopi & Co · Sydney" />
+          <input className={inputClass} value={businessName} onChange={(event) => setBusinessName(event.target.value)} placeholder="e.g. Kopi & Co · Sydney" />
         </Field>
         <Field label="Warn me when stock lasts less than">
-          <select className={inputClass} defaultValue="3 days">
-            <option>3 days</option>
-            <option>5 days</option>
-            <option>7 days</option>
+          <select className={inputClass} value={warnDays} onChange={(event) => setWarnDays(Number(event.target.value))}>
+            {[3, 5, 7].map((days) => (
+              <option key={days} value={days}>
+                {days} days
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Order message style">
-          <select className={inputClass} defaultValue="Friendly">
+          <select className={inputClass} value={messageStyle} onChange={(event) => setMessageStyle(event.target.value as AppSettings["messageStyle"])}>
             <option>Friendly</option>
             <option>Short</option>
           </select>
         </Field>
         <div className="flex justify-end">
-          <button type="button" className={mainActionSmall} onClick={() => toast(notBuiltYet("saving settings"))}>
+          <button type="button" className={mainActionSmall} onClick={save}>
             Save changes
+          </button>
+        </div>
+      </section>
+      <section className="flex flex-col gap-2.5 rounded-2xl border border-edge bg-white p-[18px]">
+        <b>Test data</b>
+        <p className="text-muted">Clear everything to start again from an empty app.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={`${outlinedActionSmall} border-bad-text text-bad-text`} onClick={clearAll}>
+            Clear all data
           </button>
         </div>
       </section>
@@ -332,141 +626,5 @@ function SettingsPage({ header }: { header: () => ReactNode }) {
         Sign out
       </Link>
     </>
-  );
-}
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const PRESETS: { label: string; days: number[] }[] = [
-  { label: "Every day", days: [0, 1, 2, 3, 4, 5, 6] },
-  { label: "Weekdays", days: [1, 2, 3, 4, 5] },
-  { label: "Mon, Wed, Fri", days: [1, 3, 5] },
-  { label: "Tue, Thu", days: [2, 4] },
-];
-
-function SuppliersPage({ header, suppliers }: { header: (actions?: ReactNode) => ReactNode; suppliers: MoreData["suppliers"] }) {
-  const toast = useToast();
-  const [editing, setEditing] = useState<string | null>(null);
-  return (
-    <>
-      {header()}
-      <button type="button" className={`${mainActionSmall} self-start`} onClick={() => setEditing("")}>
-        <Icon name="plus" size={16} />
-        Add supplier
-      </button>
-      <ListCard>
-        {suppliers.length === 0 && <EmptyList>No suppliers yet. They appear when you make an order or upload an invoice.</EmptyList>}
-        {suppliers.map((supplier) => {
-          const days = supplier.deliveryDay ? `Delivers ${supplier.deliveryDay}` : "No delivery days set yet";
-          const lead = supplier.leadDays !== null ? ` · order ${supplier.leadDays} day${supplier.leadDays === 1 ? "" : "s"} ahead` : "";
-          return (
-            <ListRow
-              key={supplier.id}
-              icon="truck"
-              title={supplier.name}
-              subtitle={`${days}${lead} · ${supplier.itemCount} item${supplier.itemCount === 1 ? "" : "s"}`}
-              right={
-                <button type="button" className={outlinedActionSmall} onClick={() => setEditing(supplier.name)}>
-                  {supplier.deliveryDay ? "Edit" : "Set days"}
-                </button>
-              }
-            />
-          );
-        })}
-      </ListCard>
-      {editing !== null && (
-        <DeliveryDaysDialog
-          name={editing}
-          onClose={() => setEditing(null)}
-          onSave={() => toast(notBuiltYet("saving delivery days"))}
-        />
-      )}
-    </>
-  );
-}
-
-function DeliveryDaysDialog({ name, onClose, onSave }: { name: string; onClose: () => void; onSave: () => void }) {
-  const [supplier, setSupplier] = useState(name);
-  const [mode, setMode] = useState<"days" | "every" | "any">("days");
-  const [days, setDays] = useState<number[]>([1, 3, 5]);
-  const [every, setEvery] = useState(2);
-  const [lead, setLead] = useState(1);
-  const toggle = (day: number) => setDays((current) => (current.includes(day) ? current.filter((d) => d !== day) : [...current, day].sort()));
-
-  return (
-    <Dialog
-      title={name ? `Delivery days · ${name}` : "Add supplier"}
-      subtitle="When they deliver, and how early you must order."
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className={outlinedAction} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="button" className={mainActionSmall} onClick={onSave}>
-            Save
-          </button>
-        </>
-      }
-    >
-      {!name && (
-        <Field label="Supplier name">
-          <input className={inputClass} value={supplier} onChange={(event) => setSupplier(event.target.value)} placeholder="e.g. Metro Dairy" />
-        </Field>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <Chip on={mode === "days"} onClick={() => setMode("days")}>
-          On set weekdays
-        </Chip>
-        <Chip on={mode === "every"} onClick={() => setMode("every")}>
-          Every few days
-        </Chip>
-        <Chip on={mode === "any"} onClick={() => setMode("any")}>
-          Any day
-        </Chip>
-      </div>
-      {mode === "days" && (
-        <>
-          <div className="flex flex-wrap gap-2">
-            {WEEKDAYS.map((label, day) => (
-              <Chip key={label} on={days.includes(day)} onClick={() => toggle(day)}>
-                {label}
-              </Chip>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            {PRESETS.map((preset) => (
-              <button key={preset.label} type="button" className={`min-h-11 text-sub font-bold text-link underline ${pressable}`} onClick={() => setDays(preset.days)}>
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {mode === "every" && (
-        <Field label="Delivers every">
-          <div className="flex items-center gap-2">
-            <input className={`${inputClass} w-24`} type="number" min={1} value={every} onChange={(event) => setEvery(Math.max(1, Number(event.target.value) || 1))} />
-            <span className="text-sub text-muted">days</span>
-          </div>
-        </Field>
-      )}
-      <Field label="Order deadline">
-        <select className={inputClass} value={lead} onChange={(event) => setLead(Number(event.target.value))}>
-          <option value={0}>Same day as delivery</option>
-          <option value={1}>1 day before</option>
-          <option value={2}>2 days before</option>
-          <option value={3}>3 days before</option>
-        </select>
-      </Field>
-      <p className="rounded-xl bg-soft px-3.5 py-2.5 text-sub text-ink">
-        {mode === "any"
-          ? "Delivers any day you order."
-          : mode === "every"
-            ? `Delivers every ${every} days. Order ${lead === 0 ? "the same day" : `${lead} day${lead === 1 ? "" : "s"} before`}.`
-            : days.length
-              ? `Delivers ${days.map((day) => WEEKDAYS[day]).join(", ")}. Order ${lead === 0 ? "the same day" : `${lead} day${lead === 1 ? "" : "s"} before`}.`
-              : "Pick at least one delivery day."}
-      </p>
-    </Dialog>
   );
 }

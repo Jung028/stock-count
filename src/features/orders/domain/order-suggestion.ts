@@ -15,13 +15,21 @@ export interface MessageLine {
 
 export type MessageStyle = "Friendly" | "Short";
 
-/** The text sent to a supplier. */
-export function orderMessageText(supplierName: string, deliveryLabel: string | null, lines: MessageLine[], style: MessageStyle): string {
+/** The text sent to a supplier, as the prototype words it. deliveryLabel is "Wed 9 Dec", or null when no day is picked. */
+export function orderMessageText(supplierName: string, deliveryLabel: string | null, lines: MessageLine[], style: MessageStyle, businessName = ""): string {
   const items = lines.map((line) => `- ${line.name}: ${line.quantity} ${line.unit}`);
-  if (style === "Short") return [`Order${deliveryLabel ? ` for ${deliveryLabel}` : ""}:`, ...items].join("\n");
-  return [
-    `Hi ${supplierName}, please deliver${deliveryLabel ? ` on ${deliveryLabel}` : ""}:`,
-    ...items,
-    "Thank you!",
-  ].join("\n");
+  const delivery = `Delivery ${deliveryLabel ?? "day to be confirmed"}`;
+  if (style === "Short") return [`Order${businessName ? ` for ${businessName}` : ""}:`, ...items, delivery].join("\n");
+  return [`Hi ${supplierName}, order for ${businessName || "us"}:`, ...items, delivery, "Thanks!"].join("\n");
+}
+
+/** The New order suggestion: back up to the level when below it; with no level, enough for 7 days. Null when there is nothing to go on. */
+export function suggestForWeek(row: { qty: number; thresholdQty: number; targetQty: number; daysLeft: number | null; counted: boolean }): number | null {
+  if (!row.counted) return null;
+  if (row.thresholdQty > 0) {
+    if (row.qty >= row.thresholdQty) return 0;
+    return Math.max(0, Math.ceil((row.targetQty > 0 ? row.targetQty : row.thresholdQty) - row.qty));
+  }
+  if (row.daysLeft === null || !(row.qty > 0)) return null;
+  return Math.max(0, Math.ceil((row.qty / row.daysLeft) * 7 - row.qty));
 }
