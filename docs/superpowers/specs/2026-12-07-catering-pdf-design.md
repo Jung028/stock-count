@@ -97,3 +97,19 @@ Drop `catering_stock` and the `cateringRules` settings key. Extras stock lives i
 - Uploading never changes stock; past-dated orders drop out of the totals.
 - No regex fallback for reading PDFs. Manual entry covers failures.
 - A review step comes before saving an uploaded order.
+
+## Addendum (2026-12-07): order report
+
+Approved by the user after the first build.
+
+1. Tapping an order under **Upcoming orders** opens a popup with:
+   - the order's dishes (each flagged "Not on your menu" or "No recipe" when that applies);
+   - **Ingredients needed**: each dish's recipe × qty, summed per ingredient across the order;
+   - **Packaging & extras**: extras × qty, summed.
+   - **Delete** moves into this popup.
+2. Each ingredient row shows the total in the recipe's own measure (g/kg merge as g, ml/L as ml, each, or the stock unit), plus what is on hand converted to that measure and how much is short.
+3. One catering dish is one serving. For a batch recipe (`yield_ml`), it is the item's first size's share of the batch (`portionOf`).
+4. The "Buy before" list stays packaging only.
+5. If an order line's `menuItemId` no longer exists, the line is matched again by dish name (`matchDish`). This way, deleting and re-adding a dish doesn't break saved orders.
+
+Approach: a pure domain function builds the report on the server for each order; the page only displays it. The alternatives were computing it in the browser, which needs the whole catalog and stock sent to it, or saving reports, which go stale as soon as recipes change. Both were rejected.
